@@ -360,7 +360,7 @@ GROWTH = [("lichen_1", 0.16, 0.035, 0.9), ("lichen_2", 0.16, 0.035, 0.9), ("moss
 DROPPED = ["shoe", "boot", "rag", "bottle", "cup", "comb", "spoon", "coins"]
 DROPPED_PER_M2 = 0.012
 EDGE = 1.4          # (the band along the walls' feet where things gather, metres in from them)
-KEEP_CLEAR = {"START": 2.5, "MP": 2.2, "MSG": 1.4, "WS": 1.4, "OB": 1.4, "SG": 2.0, "AG": 3.0, "EYED": 3.5, "HOLD": 6.0}
+KEEP_CLEAR = {"IW": 1.3, "SIGN": 1.3, "START": 2.5, "MP": 2.2, "MSG": 1.4, "WS": 1.4, "OB": 1.4, "SG": 2.0, "AG": 3.0, "EYED": 3.5, "HOLD": 6.0}
 
 
 def scatter(plan, marks, chamber, rng):
@@ -583,6 +583,92 @@ def build_gate_wall(H, MT, a, b, rng):
     return ob
 
 
+def build_illusory_wall(H, MT, a, b, rng, name, to=None):
+    """An illusory wall (the homage to the Souls games: the level's IW markers): a lump of the living stone right across
+    a way, from a to b (its ends run on into the walls), as tall as a wall: the way looks to end there. Struck, it fades
+    (IllusoryWall: the game dissolves it). The seal's shape, taller and thicker; the kept pressing out of it. Its own
+    object, named for its marker's place in the file's order (IllusoryWall0, 1...)."""
+    fbm = H["fbm"]
+    a, b = np.array(a, float), np.array(b, float)
+    along = (b - a) / np.linalg.norm(b - a)
+    side = np.array([-along[1], along[0]])
+    L = float(np.linalg.norm(b - a)) + 2.4
+    start = a - along * 1.2
+    bodies = [(rng.uniform(0.2, 0.8) * L, rng.uniform(0.15, 0.9), rng.uniform(0.35, 0.6), rng.uniform(0.08, 0.16))
+              for _ in range(int(L / 1.1))]
+    seed = 81 + sum(map(ord, name))
+    ss = np.linspace(0, L, int(L / 0.12) + 1)
+    ts = np.linspace(0, 1, 31)
+    top = 0.5   # (the floor)
+    V = []
+    for s_ in ss:
+        for t in ts:
+            ang = math.pi * t
+            r = 1.0 + 0.12 * float(fbm(s_ * 0.9, t * 2.0, 1.7, 2, seed=seed)) + 0.035 * float(fbm(s_ * 4.0, t * 7.0, 2.9, 1, seed=seed + 1))
+            for bs, bt, bz, bo in bodies:
+                d2 = ((s_ - bs) / bz) ** 2 + ((t - bt) / (bz * 0.5)) ** 2
+                r += bo * math.exp(-d2 ** 1.3)
+            x = -0.75 * math.cos(ang) * r
+            u = top - 0.45 + 3.6 * math.sin(ang) ** 0.6 * r
+            p = start + along * s_ + side * x
+            V.append((p[0], p[1], u))
+    V = np.array(V)
+    nt = len(ts)
+    T = []
+    for i in range(len(ss) - 1):
+        for j in range(nt - 1):
+            p, q = i * nt + j, (i + 1) * nt + j
+            T += [(p, p + 1, q + 1), (p, q + 1, q)]
+    centre = np.array([*((a + b) / 2), top - 0.6])
+    mesh = H["Mesh"]()
+    mesh.patch(V, np.array(T), MT["wall"], True, V - centre)
+    if to is not None:
+        # What's behind it stays unseen till it's struck (the user's, 2026-11-17): a lid of the rock mass's dark top over
+        # the way from it to `to` (the next wall, or the way's end), and on the camera's side (south: it looks north)
+        # a face down to the floor, so from above it reads as solid rock. Part of the wall: it fades with it.
+        mid = (a + b) / 2
+        run = np.array(to, float) - mid
+        far = float(np.linalg.norm(run)) + 0.4
+        fwd = run / max(1e-6, np.linalg.norm(run))
+        side = np.array([-fwd[1], fwd[0]])
+        if side[1] > 0:
+            side = -side             # (towards the camera: south)
+        half = float(np.linalg.norm(b - a)) / 2 + 1.4
+        lid_u, ns, nw = top + 3.3, max(2, int(far / 0.5) + 1), 9
+        LV, LT = [], []
+        for i in range(ns):
+            for j in range(nw):
+                p = mid + fwd * (far * i / (ns - 1)) + side * (-half + 2 * half * j / (nw - 1))
+                LV.append((p[0], p[1], lid_u))
+        for i in range(ns - 1):
+            for j in range(nw - 1):
+                q, r_ = i * nw + j, (i + 1) * nw + j
+                LT += [(q, r_, r_ + 1), (q, r_ + 1, q + 1)]
+        mesh.patch(np.array(LV), np.array(LT), MT["dark"], False, (0.0, 0.0, 1.0))
+        FV, FT = [], []
+        for i in range(ns):
+            p = mid + fwd * (far * i / (ns - 1)) + side * half
+            FV += [(p[0], p[1], lid_u), (p[0], p[1], top - 0.1)]
+        for i in range(ns - 1):
+            q = 2 * i
+            FT += [(q, q + 2, q + 3), (q, q + 3, q + 1)]
+        mesh.patch(np.array(FV), np.array(FT), MT["dark"], False, (side[0], side[1], 0.0))
+    ob = mesh.build(name)
+    print(f"[hold_drawn] {name}: an illusory wall {L:.1f} m across the way, up to 3.6 m" + (f"; what's behind it hidden for {np.linalg.norm(np.array(to, float) - (a + b) / 2):.1f} m" if to is not None else ""))
+    return ob
+
+
+def hidden_to(marks, floors, m):
+    """How far behind an illusory wall to keep hidden: to the next wall along (the nearest other IW further from the way
+    in), or else the end of the way it stands on (the path's end point nearest it)."""
+    walls = [w for w in marks if w["code"] == "IW"]
+    i = walls.index(m)
+    if i + 1 < len(walls):
+        return (walls[i + 1]["e"], walls[i + 1]["n"])
+    ends = [tuple(p) for f in floors if f["type"] == "path" for p in (f["points"][0], f["points"][-1])]
+    return min(ends, key=lambda p: math.hypot(p[0] - m["e"], p[1] - m["n"]))
+
+
 H_PLAN_SAMPLE = None
 
 
@@ -628,6 +714,10 @@ def build():
         if m["code"] == "AG" and chamber is not None:
             ea, eb = chord(plan, m["e"], m["n"])
             seals.append(build_seal(H, MT, ea, eb, random.Random(4401)))
+        elif m["code"] == "IW":
+            ea, eb = chord(plan, m["e"], m["n"])
+            k = sum(1 for o in seals if o.name.startswith("IllusoryWall"))
+            seals.append(build_illusory_wall(H, MT, ea, eb, random.Random(4500 + k), f"IllusoryWall{k}", hidden_to(marks, floors, m)))
         elif m["code"] == "SG":
             ea, eb = chord(plan, m["e"], m["n"])
             wall = build_gate_wall(H, MT, ea, eb, random.Random(4402 + len(seals)))

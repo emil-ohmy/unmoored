@@ -262,8 +262,15 @@ public static partial class MainSceneBuilder
             slam.inner.position = NailTip($"Thumb{side}b");
             trails.Add(sweep);
             trails.Add(slam);
+            // Turned (phase two): the head that comes down in the hand's place, its whole pale face smeared.
+            trails.Add(Swoosh(go, "Head" + side, "HoldKept_Breathe", SouredSwoosh, 0.25f, "HoldWall_Breathe", 0f, "HeadSlam" + side, "HeadSweep" + side));
         }
+        // Turned: the great hand where the face was, smashing down (its nails to its palm: a broad band).
+        trails.Add(Swoosh(go, "FaceHand", "TheHoldNail", SouredSwoosh, 0.25f, "HoldKept_Breathe", 0f, "Smash"));
         boss.trails = trails.ToArray();
+        boss.boneFaceHand = Bone(go, "FaceHand");
+        boss.boneHeadL = Bone(go, "HeadL");
+        boss.boneHeadR = Bone(go, "HeadR");
         HoldPart Part(string name, float radius)
         {
             var part = new GameObject(name, typeof(CharacterController), typeof(Animation));

@@ -185,7 +185,8 @@ namespace MyGame.Tests
         public IEnumerator ItsPieces_AreAllThere_AsTheLevelHasThem()
         {
             int doors = Markers("EYED").Length;
-            Assert.AreEqual(Markers("MSG").Length, Count<FloorMessage>(), "a message on the floor for each");
+            Assert.AreEqual(Markers("MSG").Length + Markers("SIGN").Length, Count<FloorMessage>(), "a message on the floor, or a signpost, for each");
+            Assert.AreEqual(Markers("IW").Length, Count<IllusoryWall>(), "the illusory walls");
             Assert.AreEqual(Markers("VOICE").Length, Count<VoiceLine>(), "the voice, where the level has it");
             Assert.AreEqual(Markers("MRN").Length, Count<Mourner>(), "the Mourner, on the hidden way");
             Assert.AreEqual(Markers("KP").Length, Count<Kept>(), "the Kept");
@@ -251,10 +252,9 @@ namespace MyGame.Tests
                 }
             }
             Assert.AreEqual(along.Count, along.Count(m => m.Read > 0), "every message on the way read");
-            Assert.AreEqual(1, messages.Count, "one message left on the floor, for old times' sake");
-            Assert.AreEqual("Try finger.", messages[0].message);
+            Assert.AreEqual(Markers("MSG").Length + Markers("SIGN").Length, messages.Count, "the floor's messages and the signposts");
             Assert.AreEqual(voicesAlong.Count, voicesAlong.Count(v => v.Spoken), "the voice heard all along the way");
-            Assert.GreaterOrEqual(voicesAlong.Count, 4, "the tutorial in the voice along the way");
+            Assert.GreaterOrEqual(voicesAlong.Count, 3, "the tutorial in the voice along the way (dodge and strike, the post, healing)");
             var keptAlong = UnityEngine.Object.FindObjectsByType<Kept>(FindObjectsSortMode.None)
                 .Where(k => way.Min(p => Vector2.Distance(p, Flat(k.transform.position))) < 8f).ToList();
             Assert.GreaterOrEqual(keptAlong.Count, 4, "the Kept wait along the way");
@@ -307,7 +307,7 @@ namespace MyGame.Tests
         {
             var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
             var seal = UnityEngine.Object.FindAnyObjectByType<HoldSeal>();
-            Vector3 stand = hold.arenaCentre + Vector3.back * 3f + Vector3.up * 0.05f;
+            Vector3 stand = hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f; // (inside where it wakes: its chamber's smaller now)
             apprentice.Teleport(stand);
             apprentice.maxHealth = 100000f; // (whatever it lands on you: the fight itself is the Hold lab's)
             apprentice.RestoreFully();
@@ -474,6 +474,278 @@ namespace MyGame.Tests
             yield return new WaitForSeconds(0.5f);
             Assert.IsTrue(apprentice.Equipment.Met(LedgerEntry.Mourner), "written in the Ledger");
             Assert.AreEqual("Written in the Ledger: the Mourner", UnityEngine.Object.FindAnyObjectByType<Hud>().LastWritten);
+        }
+
+        // The homage to the Souls games (the user's): by the grotto a signpost, "There might be illusionary walls."; strike
+        // the wall behind it and it fades away; behind it a message; and so on, four walls, three messages; behind the last,
+        // an Obol cache. Each wall holds the way till it's struck.
+        [UnityTest]
+        public IEnumerator TheIllusoryWalls_FadeWhenStruck_AndHideAnObolCache()
+        {
+            // (the grotto's own out of the way: the walls are what's tested)
+            var mourner = UnityEngine.Object.FindAnyObjectByType<Mourner>();
+            foreach (var k in UnityEngine.Object.FindObjectsByType<Kept>(FindObjectsSortMode.None))
+                if (Vector3.Distance(k.transform.position, mourner.transform.position) < 15f)
+                    k.gameObject.SetActive(false);
+            mourner.gameObject.SetActive(false);
+            var sign = UnityEngine.Object.FindObjectsByType<FloorMessage>(FindObjectsSortMode.None).First(m => m.message.StartsWith("There might be"));
+            apprentice.Teleport(sign.transform.position + Vector3.right * 0.8f + Vector3.up * 0.1f);
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(sign, apprentice.Nearby, "the signpost in reach");
+            Assert.AreEqual("Read the sign", sign.PromptLabel);
+            yield return Interact();
+            Assert.AreEqual("There might be illusionary walls.", UnityEngine.Object.FindAnyObjectByType<Hud>().FoundBanner.Text.text);
+            var walls = UnityEngine.Object.FindObjectsByType<IllusoryWall>(FindObjectsSortMode.None)
+                .OrderBy(w => Vector3.Distance(w.transform.position, sign.transform.position)).ToList();
+            Assert.AreEqual(4, walls.Count);
+            var messages = UnityEngine.Object.FindObjectsByType<FloorMessage>(FindObjectsSortMode.None)
+                .Where(m => m != sign && Vector3.Distance(m.transform.position, walls[0].transform.position) < 16f && m.prompt != "Read the sign")
+                .OrderBy(m => Vector3.Distance(m.transform.position, sign.transform.position)).ToList();
+            CollectionAssert.AreEqual(new[] { "Don't give up skeleton.", "Amazing chest ahead", "Try finger?" }, messages.Select(m => m.message).ToArray());
+            var cache = UnityEngine.Object.FindObjectsByType<ObolCache>(FindObjectsSortMode.None)
+                .OrderBy(c => Vector3.Distance(c.transform.position, walls[3].transform.position)).First();
+            for (int i = 0; i < walls.Count; i++)
+            {
+                var wall = walls[i];
+                // (along the corridor: towards the next wall, or the cache behind the last)
+                Vector2 on = Flat(i + 1 < walls.Count ? walls[i + 1].transform.position : cache.transform.position) - Flat(wall.transform.position);
+                Vector3 dir = new Vector3(on.x, 0f, on.y).normalized;
+                // Up to it: it holds the way.
+                yield return Walk(Flat(wall.transform.position - dir * 1.6f));
+                for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+                {
+                    input.Move = new Vector2(dir.x, dir.z);
+                    yield return null;
+                }
+                input.Move = Vector2.zero;
+                Assert.Less(Vector3.Dot(apprentice.transform.position - wall.transform.position, dir), 0f, $"wall {i + 1} holds the way");
+                // Struck: it fades away.
+                yield return null;
+                input.PressLight();
+                yield return new WaitForSeconds(wall.fadeFor + 0.5f);
+                Assert.IsTrue(wall.Gone, $"wall {i + 1} struck: gone");
+                Assert.IsFalse(wall.blocking.enabled, "and lets you by");
+                Assert.IsTrue(wall.stone.All(r => !r.enabled), "faded away");
+                if (i < messages.Count)
+                {
+                    yield return Walk(Flat(messages[i].transform.position), null, 0.5f);
+                    yield return null;
+                    Assert.AreEqual(messages[i], apprentice.Nearby, $"{messages[i].message}: in reach to read");
+                    yield return Interact();
+                    Assert.AreEqual(messages[i].message, UnityEngine.Object.FindAnyObjectByType<Hud>().FoundBanner.Text.text);
+                }
+            }
+            int obols = apprentice.Obols;
+            yield return Walk(Flat(cache.transform.position), null, 0.9f);
+            yield return null;
+            Assert.AreEqual(cache, apprentice.Nearby, "the Obol cache behind the last wall");
+            yield return Interact();
+            yield return new WaitForSeconds(1f);
+            Assert.Greater(apprentice.Obols, obols, "the amazing chest");
+        }
+
+        // (SHOTS=dir) The illusory walls from the game camera: by the signpost, the way looks to end; the first wall struck.
+        [UnityTest]
+        public IEnumerator TheIllusoryWalls_Captured()
+        {
+            string outDir = Environment.GetEnvironmentVariable("SHOTS");
+            if (string.IsNullOrEmpty(outDir))
+                Assert.Ignore("set SHOTS to capture");
+            Directory.CreateDirectory(outDir);
+            var mourner = UnityEngine.Object.FindAnyObjectByType<Mourner>();
+            foreach (var k in UnityEngine.Object.FindObjectsByType<Kept>(FindObjectsSortMode.None))
+                if (Vector3.Distance(k.transform.position, mourner.transform.position) < 15f)
+                    k.gameObject.SetActive(false);
+            mourner.gameObject.SetActive(false);
+            var cam = Camera.main;
+            void Shot(string name)
+            {
+                var rt = new RenderTexture(1600, 900, 24);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                File.WriteAllBytes(Path.Combine(outDir, $"walls-{name}.png"), tex.EncodeToPNG());
+                cam.targetTexture = null;
+                RenderTexture.active = null;
+                UnityEngine.Object.Destroy(tex);
+                rt.Release();
+            }
+            var walls = UnityEngine.Object.FindObjectsByType<IllusoryWall>(FindObjectsSortMode.None)
+                .OrderBy(w => w.transform.position.x).Reverse().ToList(); // (east to west: the grotto's first)
+            Vector3 dir = (walls[1].transform.position - walls[0].transform.position).normalized;
+            apprentice.Teleport(walls[0].transform.position - dir * 1.6f + Vector3.up * 0.1f);
+            yield return new WaitForSeconds(1.5f);
+            Shot("1-the-way-ends");
+            walls[0].Struck(apprentice, false);
+            yield return new WaitForSeconds(walls[0].fadeFor * 0.5f);
+            Shot("2-fading");
+            yield return new WaitForSeconds(walls[0].fadeFor);
+            Shot("3-behind-it");
+        }
+
+        // The Hold at half turns itself inside out (the user's direction, 2026-11-17): the face shrinks back into the stone
+        // and a great hand grows where it was, a head swells at each arm's end. Then it can't stop: every head that strikes
+        // the stone hurts it, and nothing you strike does (nor can you lock on): you survive it, and it breaks itself. It
+        // dies as it was (its face again: its mouth is the way out).
+        [UnityTest]
+        public IEnumerator TheHold_AtHalf_TurnsInsideOut_AndBreaksItselfOnTheStone()
+        {
+            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            // (in, to wake it; then at the chamber's far edge, as far from it as you can get: it reaches you there too)
+            Vector3 stand = hold.arenaCentre + Vector3.back * (hold.arenaRadius - 1.5f) + Vector3.up * 0.05f;
+            apprentice.Teleport(hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f);
+            apprentice.postHitInvulnerability = 0.3f;
+            apprentice.maxHealth = 100000f; // (whatever it lands on you: what's tested is that it reaches you, and breaks itself)
+            apprentice.RestoreFully();
+            for (float t = 0f; hold.State != TheHoldWall.Mood.Fighting; t += Time.deltaTime)
+            {
+                Assert.Less(t, 10f, "it wakes as you come in");
+                yield return null;
+            }
+            apprentice.Teleport(stand);
+            hold.Harm(hold.maxHealth); // (enough to kill it: held at half, for the turn)
+            Assert.AreEqual(0.5f, hold.HealthFraction, 0.001f, "never past half before it's turned");
+            for (float t = 0f; !hold.Turned; t += Time.deltaTime)
+            {
+                Assert.Less(t, hold.turnFor + 2f, "turned in time");
+                yield return null;
+            }
+            yield return null;
+            Assert.Less(hold.boneFace.localScale.x, 0.05f, "its face shrunk back into the stone");
+            Assert.Less(hold.boneHandL.localScale.x, 0.05f, "its hands shrunk away");
+            Assert.Greater(hold.boneFaceHand.localScale.x, 0.9f, "a great hand where its face was");
+            Assert.Greater(hold.boneHeadL.localScale.x, 0.9f, "a head at each arm's end");
+            Assert.Greater(hold.boneHeadR.localScale.x, 0.9f);
+            Assert.IsFalse(hold.handL.Out || hold.handR.Out || hold.face.Out, "nothing to lock on to");
+            float was = hold.HealthFraction;
+            foreach (var part in new[] { hold.handL, hold.handR, hold.face })
+                part.TakeHit(new Hit { Damage = 200f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+            Assert.AreEqual(was, hold.HealthFraction, 0.001f, "nothing you strike harms it now");
+            int struck = 0, blowsSeen = 0;
+            var landed = new System.Text.StringBuilder();
+            float health = apprentice.Health, slid = 0f;
+            for (float t = 0f; hold.IsAlive; t += Time.deltaTime)
+            {
+                Assert.Less(t, 75f, $"it breaks itself in time (at {hold.HealthFraction:P0}: {hold.SelfBlows} blows on the stone, {hold.Smashes} smashes)");
+                if (apprentice.Health < health - 0.01f)
+                    struck++;
+                health = apprentice.Health;
+                slid = Mathf.Max(slid, hold.Slide(true), hold.Slide(false));
+                if (hold.SelfBlows > blowsSeen)
+                {
+                    blowsSeen = hold.SelfBlows;
+                    Vector2 you = Flat(apprentice.transform.position);
+                    float dl = Vector2.Distance(Flat(hold.boneHandL.position), you), dr = Vector2.Distance(Flat(hold.boneHandR.position), you);
+                    bool l = dl < dr;
+                    Vector2 sh = Flat((l ? hold.shoulderL : hold.shoulderR).position), at = Flat((l ? hold.boneHandL : hold.boneHandR).position);
+                    landed.Append($" [{Mathf.Min(dl, dr):0.0}m off; slid {hold.Slide(l):0.0}; shoulder to you {Vector2.Distance(sh, you):0.0}, to it {Vector2.Distance(sh, at):0.0}, angle {Vector2.Angle(you - sh, at - sh):0}]");
+                }
+                if (Vector3.Distance(apprentice.transform.position, stand) > 2f)
+                    apprentice.Teleport(stand); // (stood there: it comes at you; its heads strike the stone)
+                yield return null;
+            }
+            Assert.GreaterOrEqual(hold.SelfBlows, 5, "beaten by its own blows on the stone");
+            Assert.Greater(slid, 0.5f, "its arms pushed out of the wall to reach you");
+            Assert.GreaterOrEqual(struck, 2, "no standing back out of its reach: its heads came down on you there (landed from you:" + landed + ")");
+            Assert.IsTrue(apprentice.IsAlive);
+            yield return new WaitForSeconds(2f);
+            Assert.Less(hold.TurnedBy, 0.05f, "it dies as it was: its face again");
+        }
+
+        // A hand hanging idle between its blows can be struck (the user's, 2026-11-17: it swiped on and on and gave no
+        // opening), for half what it takes lying stunned; a hand busy at a blow can't. A blow landing lights its skin.
+        [UnityTest]
+        public IEnumerator TheHold_AnIdleHand_CanBeStruck_ForLess()
+        {
+            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            apprentice.Teleport(hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f);
+            apprentice.maxHealth = 100000f;
+            apprentice.RestoreFully();
+            for (float t = 0f; hold.State != TheHoldWall.Mood.Fighting; t += Time.deltaTime)
+            {
+                Assert.Less(t, 10f, "it wakes as you come in");
+                yield return null;
+            }
+            bool sawBusy = false;
+            HoldPart idle = null;
+            for (float t = 0f; idle == null || !sawBusy; t += Time.deltaTime)
+            {
+                Assert.Less(t, 20f, $"a hand idle between blows (idle seen: {idle != null}), and one busy at a blow (seen: {sawBusy})");
+                foreach (var h in new[] { hold.handL, hold.handR })
+                {
+                    if (h.Out && !h.Idle && !h.Open)
+                    {
+                        sawBusy = true;
+                        Assert.IsFalse(h.Targetable, "a hand busy at a blow can't be struck");
+                    }
+                    if (h.Idle && idle == null)
+                        idle = h;
+                }
+                yield return null;
+            }
+            yield return new WaitUntil(() => idle.Idle);
+            Assert.IsTrue(idle.Targetable && !idle.OutOfReach, "an idle hand can be struck");
+            float was = hold.HealthFraction;
+            int wounds = hold.Wounds;
+            idle.TakeHit(new Hit { Damage = 20f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+            Assert.AreEqual(was - 20f * hold.idleVulnerability / hold.maxHealth, hold.HealthFraction, 0.001f, "struck idle: half");
+            Assert.AreEqual(wounds + 1, hold.Wounds, "the blow shows on it");
+        }
+
+        // (SHOTS=dir) The Hold turned, from the game camera: before; turning; turned; a head coming down; the great hand's smash.
+        [UnityTest]
+        public IEnumerator TheHold_Turned_Captured()
+        {
+            string outDir = Environment.GetEnvironmentVariable("SHOTS");
+            if (string.IsNullOrEmpty(outDir))
+                Assert.Ignore("set SHOTS to capture");
+            Directory.CreateDirectory(outDir);
+            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            var cam = Camera.main;
+            void Shot(string name)
+            {
+                var rt = new RenderTexture(1600, 900, 24);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                File.WriteAllBytes(Path.Combine(outDir, $"turn-{name}.png"), tex.EncodeToPNG());
+                cam.targetTexture = null;
+                RenderTexture.active = null;
+                UnityEngine.Object.Destroy(tex);
+                rt.Release();
+            }
+            IEnumerator Until(Func<bool> what, float within)
+            {
+                for (float t = 0f; !what() && t < within; t += Time.deltaTime)
+                    yield return null;
+            }
+            Vector3 stand = hold.arenaCentre + Vector3.back * 2.5f + Vector3.up * 0.05f;
+            apprentice.Teleport(stand);
+            apprentice.maxHealth = 100000f;
+            apprentice.RestoreFully();
+            yield return Until(() => hold.State == TheHoldWall.Mood.Fighting, 10f);
+            yield return new WaitForSeconds(1f);
+            Shot("1-before");
+            hold.Harm(hold.maxHealth);
+            yield return Until(() => hold.TurnedBy > 0.45f, 5f);
+            Shot("2-turning");
+            yield return Until(() => hold.Turned, 5f);
+            yield return new WaitForSeconds(0.3f);
+            Shot("3-turned");
+            int blows = hold.SelfBlows, smashes = hold.Smashes;
+            bool head = false, smash = false;
+            for (float t = 0f; t < 30f && (!head || !smash) && hold.IsAlive; t += Time.deltaTime)
+            {
+                if (!head && hold.SelfBlows > blows) { head = true; Shot("4-a-head-on-the-stone"); }
+                if (!smash && hold.Smashes > smashes) { smash = true; Shot("5-the-great-hand-smashes"); }
+                if (Vector3.Distance(apprentice.transform.position, stand) > 2f)
+                    apprentice.Teleport(stand);
+                yield return null;
+            }
         }
 
         // The shortcut back to the Mooring post: barred from the post's side; opened from the antechamber's, for good.

@@ -32,7 +32,8 @@ namespace MyGame
         public Vector3 InteractPosition => transform.position;
         public float InteractRadius => interactRadius;
         public bool Available => true;
-        public string PromptLabel => "Read the message";
+        public string prompt = "Read the message";          // (a signpost's: "Read the sign")
+        public string PromptLabel => prompt;
 
         public void Interact(Apprentice by)
         {

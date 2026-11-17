@@ -379,6 +379,32 @@ namespace MyGame
         }
 
         // Iron dragged over stone: a few sparks kicked up behind it.
+        // A blow landing on the Hold (its living stone, the kept pressed together): flakes of its pale skin and black ooze
+        // burst from where the oar struck, away from the striker, and a pale puff.
+        public void Wound(Vector3 at, Vector3 away, bool heavy)
+        {
+            away = new Vector3(away.x, 0f, away.z).normalized;
+            sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.up));
+            int n = heavy ? 34 : 22;
+            for (int i = 0; i < n; i++)
+            {
+                bool ooze = i % 3 == 0;
+                Vector3 v = away * Random.Range(1.5f, heavy ? 5.5f : 4f) + Random.insideUnitSphere * 1.6f + Vector3.up * Random.Range(1f, 3.5f);
+                sparks.Emit(new ParticleSystem.EmitParams
+                {
+                    position = at + Random.insideUnitSphere * 0.2f,
+                    velocity = v,
+                    startColor = ooze ? new Color(0.06f, 0.05f, 0.08f, 1f)
+                                      : Color.Lerp(new Color(0.62f, 0.58f, 0.7f, 1f), new Color(0.85f, 0.82f, 0.9f, 1f), Random.value),
+                    startSize = Random.Range(0.06f, ooze ? 0.16f : 0.12f),
+                    startLifetime = Random.Range(0.35f, 0.8f),
+                    applyShapeToPosition = false,
+                }, 1);
+            }
+            for (int i = 0; i < 3; i++)
+                Wisp(at + Random.insideUnitSphere * 0.3f, new Color(0.8f, 0.78f, 0.9f, 0.7f));
+        }
+
         public void Scrape(Vector3 position, Vector3 behind)
         {
             sparks.transform.SetPositionAndRotation(position, Quaternion.LookRotation((behind.normalized + Vector3.up * 0.7f).normalized));

@@ -220,11 +220,23 @@ what a Boss is (a name plate, a bar, big tells, windows to punish). At the way o
 crack of daylight, the cave itself won't let you go: a great face forms in the chamber's north wall, high up, and two
 enormous hands tear out of the stone either side of it. Rooted in the wall: a fight of patterns.
 - **The hands:** one rises and slams down where you stand (dodge); after a slam it lies stunned on the floor a while:
-  strike it (it hurts the whole). A hand sweeps low across the floor (vault it, or dodge). Wound a hand enough and it
+  strike it (it hurts the whole). A hand hanging idle between its blows can be struck too, for half. A hand sweeps low across the floor (vault it, or dodge). Wound a hand enough and it
   withdraws into the wall a while (one less to dodge); with both withdrawn, the face sags down into reach: strike it
   (great harm), until it heaves itself up and the hands tear out again. One health bar.
-- **Two phases:** first the hands alone; at half the face joins: it draws breath and the cave's breath gusts you back,
-  and it bites down at you if you're close under it; the hands quicker.
+- **Two phases:** first the hands alone (the face's breath and bite were its second phase till 2026-11-17).
+- **The turn, at half** (the user's direction, 2026-11-17: before it, the face sagged into reach at double harm and a
+  few seconds' blows ended the fight): it turns itself inside out. The face shrinks back into the stone and a great
+  hand grows out of the hollow where it was; the hands shrink away and a small head swells at each arm's end. Then it
+  can't stop: head-first slams at you one after another, a head swept along the floor, the great hand smashing down
+  before the wall when you're near it. **Every head that strikes the stone hurts it; nothing you strike does** (nor can
+  you lock on): a survival phase, dodging, till it has broken itself. It dies as it was (its face again: its mouth
+  is the way out). Turned, its arms stretch like tar to bring a head down wherever you are: there's no standing
+  back out of its reach (the user's play-test, 2026-11-17).
+
+**The Hold's homage to the Souls games** (the user's, 2026-11-17): a signpost at the hidden way ("Hidden path. / Not very
+hidden."); by the grotto another ("There might be illusionary walls."). Strike the grotto's wall behind it and it fades
+away: a corridor, a message on the floor ("Don't give up skeleton."), another wall, "Amazing chest ahead", another,
+"Try finger?", and behind the last an Obol cache. The tutorial's other lines are the voice in the dark.
 - **Beaten**, it lets go: the face sags to the floor, its mouth opens wide on the way out behind it, and you climb out
   to the Hub. No Ability (the Hook is the Anchoress's). Its farewell: **"LET GO"** / *It held on as long as it could.*
 

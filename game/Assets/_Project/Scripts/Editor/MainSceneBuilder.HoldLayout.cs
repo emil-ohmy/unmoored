@@ -198,6 +198,32 @@ public static partial class MainSceneBuilder
                 HoldShortcutAt(root, mid, dir, through, width);
         }
 
+        // Signposts (read, as a message on the floor: "title / line").
+        foreach (var m in Markers("SIGN"))
+        {
+            string label = m.label ?? "";
+            int cut = label.IndexOf(" / ", System.StringComparison.Ordinal);
+            SignpostAt(root, At(m), cut < 0 ? label : label.Substring(0, cut), cut < 0 ? "" : label.Substring(cut + 3));
+        }
+        // The illusory walls (the homage to the Souls games): hold_drawn.py's IllusoryWall0.. in the markers' order, each
+        // struck to fade away (IllusoryWall), its collider what holds the way till then.
+        int walls = 0;
+        foreach (var m in Markers("IW"))
+        {
+            var stone = cave.transform.Find($"IllusoryWall{walls++}");
+            if (stone == null)
+            {
+                Debug.LogWarning($"[MainSceneBuilder] no IllusoryWall{walls - 1} in the cave: run tools/build-models.sh hold_drawn");
+                continue;
+            }
+            var wall = new GameObject("Illusory Wall").AddComponent<IllusoryWall>();
+            wall.transform.SetParent(root, true);
+            wall.transform.position = At(m);
+            wall.stone = stone.GetComponentsInChildren<Renderer>();
+            wall.blocking = stone.GetComponentInChildren<Collider>();
+            wall.fadeSound = Clips("hold_breath_out");
+        }
+
         // The door of eyes, in its built wall.
         foreach (var d in spots.doors)
             EyeDoorAt(root, V(d.foot), new Vector3(d.@out[0], 0f, d.@out[1]).normalized);
@@ -377,6 +403,20 @@ public static partial class MainSceneBuilder
         door.triedSound = Clips("hold_eye_open");
         PointLight(door.transform, foot + outward * 2.4f + Vector3.up * 2.6f, 8f, 10f, Hex("#8590a8")).shadows = LightShadows.None;
         return door;
+    }
+
+    // A signpost (signpost.py): stood facing the camera (south), read as a message on the floor (its words come up).
+    static void SignpostAt(Transform parent, Vector3 at, string message, string line)
+    {
+        var go = Place("Environment/signpost", at, 0f);
+        go.name = "Signpost: " + message;
+        go.transform.SetParent(parent, true);
+        var msg = go.AddComponent<FloorMessage>();
+        msg.message = message;
+        msg.line = line;
+        msg.prompt = "Read the sign";
+        msg.interactRadius = 1.6f;
+        go.AddComponent<NavMeshIgnore>();
     }
 
     // A message on the floor: a faint warm scrawl you stand on and read (FloorMessage).

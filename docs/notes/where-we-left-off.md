@@ -50,6 +50,19 @@ Then (same day, the user's next notes):
 - **The level editor stays in sync** (level-editor.md, "Keeping the editor in sync"): the level file is the source of
   truth; the editor reloads on outside changes, the server refuses stale saves.
 
+2026-11-17: **the Hold (the Boss) reworked** after play-testing: its second phase is the turn (inside out: a great hand
+where the face was, a head on each arm; your blows do nothing, its heads breaking on the stone kill it; to reach
+you anywhere its arms slide out of the wall and the great hand lunges; stretching the forearms was tried and looked
+wrong, so the chamber was shrunk to r 6 instead). **The Souls homage** in the level: signposts, four illusory walls
+down a corridor west of the grotto (IW markers, hold_drawn.py's IllusoryWall0-3, IllusoryWall; a dark lid over the
+corridor hides what's behind each till it's struck), floor messages, an Obol cache; the old
+"Try finger." by the Boss is gone. Tests run silent now (Settings.Muted). Then: the "Boss is ahead" voice line is gone; a blow
+landing on the Hold shows (its skin flashes pale, flakes and black ooze burst: Effects.Wound); a hand hanging idle
+between blows can be struck, for half (HoldPart.Idle, idleVulnerability). Unity no longer takes input while
+another window has focus (InputSystem.inputsettings.asset). **End of the 2026-11-17 session: the user will finish the
+tutorial next session.** The hit effect hasn't been looked at from the game camera yet: ask how it reads. Only Lab_HoldLayout is rebuilt: the old Hold
+lab and the gallery still have the Boss's old form till the full rebuild before merging.
+
 **End of the 2026-11-16 session: the user says the tutorial (the Hold) is nearly done.** Open questions left with
 them: keep the grotto's Kept next to the Mourner?; the Mourner's own sounds; delete the stale Lab.unity (nothing
 builds or loads it).

@@ -373,6 +373,17 @@ def build_bones():
 
 
 BONES = build_bones()
+
+# ---------------------------------------------------------------- the turn (phase two)
+# At half its health it turns itself inside out (TheHoldWall.Turn: the game scales these; nothing keys them): where the
+# face was, a great hand grows out of the wall (FaceHand, from its wrist high over the face: the face shrinks back into
+# the stone); at each arm's end, where the hand was, a head (HeadL, HeadR, on the forearm at the wrist: the hand and its
+# fingers shrink away). The heads smash down where the hands did, and every blow on the stone hurts it.
+FACE_HAND_WRIST = (0.0, -0.3, 6.0)
+BONES["FaceHand"] = (FACE_HAND_WRIST, (0.0, -0.3, 5.0), "Root")
+for _side in SIDE_X:
+    _J, _E0, _W0 = arm_rest(_side)
+    BONES["Head" + _side] = (tuple(_W0), tuple(_W0 + Vector((0, -0.5, 0))), "Fore" + _side)
 FACE_BONES = ["Face", "Brow", "Jaw", "Throat", "EyeL", "EyeR", "LidTopL", "LidBottomL", "LidTopR", "LidBottomR"]
 
 
@@ -1382,6 +1393,46 @@ def report(ob):
             print(f"[the_hold] {name}: {note}")
 
 
+def turn_parts(wall, kept, nail, white, pupil, mouth):
+    """The turn's pieces (see above): the great hand, hung from its wrist in the wall over the face, palm out, four long
+    fingers down and a thumb, long nails; at each wrist a head (the face's look, small: a brow, two staring eyes, a slit
+    of a mouth), looking out along the arm."""
+    out = []
+    g = "FaceHand"
+    # (one hand, not parts: the wrist runs down into a broad flat palm; each finger grows out of a knuckle sunk in the
+    #  palm's lower edge, thickest there and tapering, so nothing reads as stuck on)
+    out.append(part("TurnWrist", kit.tube([(0, 0.4, 6.7), (0, -0.45, 5.95), (0, -0.95, 5.15)], [0.82, 0.74, 0.78], seg=12), wall, None,
+                    smooth=True, jitter=0.02, group=g))
+    out.append(part("TurnPalm", kit.sphere(18, 14), kept, M((0, -1.0, 4.5), scale=(1.28, 0.44, 1.12)), smooth=True, jitter=0.012, group=g))
+    out.append(part("TurnPalmBack", kit.sphere(14, 10), wall, M((0, -0.72, 4.65), scale=(1.12, 0.3, 0.95)), smooth=True, jitter=0.012, group=g))
+    for i, x in enumerate((-0.92, -0.31, 0.31, 0.92)):
+        short = 0.3 if i in (0, 3) else 0.0
+        knuckle = (x, -1.12, 3.62)
+        mid, tip = (x * 1.05, -1.42, 2.72 + short * 0.5), (x * 1.08, -1.75, 1.85 + short)
+        out.append(part("TurnKnuckle", kit.sphere(10, 8), kept, M(knuckle, scale=(0.32, 0.3, 0.3)), smooth=True, group=g))
+        out.append(part("TurnFinger", kit.tube([knuckle, mid, tip], [0.28, 0.22, 0.16], seg=10), kept, None, smooth=True, jitter=0.006, group=g))
+        out.append(part("TurnJoint", kit.sphere(8, 6), kept, M(mid, scale=(0.235, 0.235, 0.235)), smooth=True, group=g))
+        nail_tip = (tip[0], tip[1] - 0.22, tip[2] - 0.32)
+        out.append(part("TurnNail", kit.cone(6, 0.15, 0.0, (Vector(nail_tip) - Vector(tip)).length), nail, kit.along(tip, nail_tip), group=g))
+    thumb = [(1.08, -1.0, 4.45), (1.62, -1.32, 3.95), (1.86, -1.62, 3.38)]
+    out.append(part("TurnKnuckle", kit.sphere(10, 8), kept, M(thumb[0], scale=(0.34, 0.32, 0.34)), smooth=True, group=g))
+    out.append(part("TurnThumb", kit.tube(thumb, [0.3, 0.23, 0.17], seg=10), kept, None, smooth=True, jitter=0.006, group=g))
+    out.append(part("TurnNail", kit.cone(6, 0.15, 0.0, 0.36), nail, kit.along(thumb[-1], (1.95, -1.88, 3.12)), group=g))
+    for side in SIDE_X:
+        _, _, W0 = arm_rest(side)
+        c = W0 + Vector((0, -0.62, 0.05))
+        g = "Head" + side
+        out.append(part("TurnNeck", kit.tube([tuple(W0 + Vector((0, 0.35, 0))), tuple(W0 + Vector((0, -0.25, 0)))], [0.3, 0.42], seg=8),
+                        wall, None, smooth=True, group=g))
+        out.append(part("TurnHead", kit.sphere(14, 10), kept, M(tuple(c), scale=(0.62, 0.58, 0.7)), smooth=True, jitter=0.012, group=g))
+        out.append(part("TurnBrow", kit.sphere(10, 7), wall, M(tuple(c + Vector((0, -0.4, 0.24))), scale=(0.5, 0.17, 0.14)), smooth=True, group=g))
+        for ex in (-0.22, 0.22):
+            out.append(part("TurnEye", kit.sphere(10, 8), white, M(tuple(c + Vector((ex, -0.48, 0.07))), scale=(0.14, 0.1, 0.12)), smooth=True, group=g))
+            out.append(part("TurnPupil", kit.sphere(8, 6), pupil, M(tuple(c + Vector((ex, -0.57, 0.07))), scale=(0.055, 0.03, 0.055)), smooth=True, group=g))
+        out.append(part("TurnMouth", kit.sphere(10, 6), mouth, M(tuple(c + Vector((0, -0.5, -0.3))), scale=(0.32, 0.09, 0.08)), smooth=True, group=g))
+    return out
+
+
 def build():
     wall, kept = kit.mat("HoldWall_Breathe", "#3b3640"), kit.mat("HoldKept_Breathe", "#5b5361")
     white, iris, pupil = kit.mat("HoldEyeWhite", "#cdc8b8"), kit.mat("HoldEyeIris", "#3c4a41"), kit.mat("HoldEyePupil", "#060707")
@@ -1405,6 +1456,7 @@ def build():
         parts.append(closed("LidTop", lt, ltq, [0] * len(ltq), [kept], "LidTop" + side, M(c)))
         parts.append(closed("LidBottom", lb, lbq, [0] * len(lbq), [kept], "LidBottom" + side, M(c)))
         parts += arm_parts(side, wall, kept, nail)
+    parts += turn_parts(wall, kept, nail, white, pupil, mouth)
     mesh = kit.join(parts, "TheHold")
     armature = kit.rig("TheHoldRig", BONES)
     kit.skin(mesh, armature)

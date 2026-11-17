@@ -41,7 +41,7 @@ namespace MyGame
 
         public static readonly LedgerEntry TheHold = new LedgerEntry("the_hold", "The Hold, That Would Not Let Go", Rank.Boss, Hold, "the_hold",
             "At the way out, the cave itself: a great face in the stone and two hands that would not let you leave. Whatever it was made of, it had held on so long it had forgotten how not to.",
-            "A hand that slams down lies stunned a while: strike it. Wound both, and the face sags down within reach. Beaten, it let go.");
+            "A hand that slams down lies stunned a while: strike it (struck idle, it takes less). Wound both, and the face sags down within reach. At half it turns itself inside out, and there's nothing left to strike: keep out from under it, and let it break itself on the stone.");
 
         public static readonly LedgerEntry Laden = new LedgerEntry("laden", "The Laden", Rank.Soured, DrownedCity, "laden",
             "Each carries all it ever owned, roped in a heap on its back. Come close and it lifts the heap like a shield: it would sooner be crushed under it than set it down.",
