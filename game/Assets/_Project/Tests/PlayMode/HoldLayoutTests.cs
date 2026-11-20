@@ -52,6 +52,7 @@ namespace MyGame.Tests
         public IEnumerator LoadIt()
         {
             Application.targetFrameRate = -1;
+            Time.timeScale = 1f; // (a run cancelled mid-pause or mid-freeze leaves it at 0, and the Editor keeps it)
             Time.captureDeltaTime = 1f / 60f;
             yield return SceneManager.LoadSceneAsync("Lab_HoldLayout");
             yield return null;
@@ -328,9 +329,13 @@ namespace MyGame.Tests
             Assert.IsFalse(seal.Shut, "the way in open again");
             Assert.Less(seal.Raised, 0.01f, "the seal sunk back into the floor");
             float mouthE = hold.transform.position.x, outAt = hold.transform.position.z + 4f;
+            var exit = UnityEngine.Object.FindAnyObjectByType<SceneExit>();
+            apprentice.GainObols(37); // (carried out with you)
+            int carrying = apprentice.Obols;
+            float heard = AudioListener.volume; // (tests run muted: whatever it was)
             Vector3 last = apprentice.transform.position;
             float stuck = 0f;
-            for (float t = 0f; t < 20f && apprentice.transform.position.z < outAt; t += Time.deltaTime)
+            for (float t = 0f; t < 20f && apprentice.transform.position.z < outAt && !exit.Taken; t += Time.deltaTime)
             {
                 Vector3 p = apprentice.transform.position;
                 input.Move = new Vector2(Mathf.Clamp((mouthE - p.x) * 0.8f, -0.7f, 0.7f), 1f).normalized; // (up the middle)
@@ -344,7 +349,26 @@ namespace MyGame.Tests
                 yield return null;
             }
             input.Move = Vector2.zero;
-            Assert.GreaterOrEqual(apprentice.transform.position.z, outAt - 0.1f, $"out through its mouth, up into the cleft (got to {apprentice.transform.position})");
+            // Into its mouth: swallowed, walked on into the dark as the screen fades, and up into the Ferryman's hut (the
+            // Hub, its own scene), carrying what you carried.
+            Assert.IsTrue(exit.Taken, $"into its mouth: the way on (got to {apprentice.transform.position})");
+            Assert.AreEqual("Lab_HubLayout", SceneFader.Destination, "the Hub loading");
+            Assert.AreEqual(carrying, SaveSystem.Carried?.obols, "what you carry goes with you");
+            Assert.AreEqual("Lab_HubLayout", SaveSystem.Carried.scene);
+            Vector3 swallowedAt = apprentice.transform.position;
+            yield return new WaitForSeconds(0.6f);
+            Assert.Greater(apprentice.transform.position.z, swallowedAt.z + 0.3f, "walked on into the dark");
+            for (float t = 0f; t < 15f && SceneManager.GetActiveScene().name != "Lab_HubLayout"; t += Time.unscaledDeltaTime)
+                yield return null;
+            Assert.AreEqual("Lab_HubLayout", SceneManager.GetActiveScene().name, "the Hub");
+            for (float t = 0f; t < 10f && SceneFader.Busy; t += Time.unscaledDeltaTime)
+                yield return null;
+            var risen = UnityEngine.Object.FindAnyObjectByType<Apprentice>();
+            var hut = UnityEngine.Object.FindObjectsByType<AreaEntrance>().First(a => a.areaName == "The Ferryman's Isle");
+            Assert.Less(Vector3.Distance(risen.transform.position, hut.transform.position), 6f, "come up into his hut");
+            Assert.AreEqual(carrying, risen.Obols, "your Obols with you");
+            Assert.IsNull(SaveSystem.Carried, "put back, and let go");
+            Assert.AreEqual(heard, AudioListener.volume, 0.01f, "the sound back");
         }
 
         // The side way to the grotto: the Warm Stone (more health, for good), and the door of eyes: it won't open; every
@@ -607,12 +631,21 @@ namespace MyGame.Tests
             apprentice.Teleport(stand);
             hold.Harm(hold.maxHealth); // (enough to kill it: held at half, for the turn)
             Assert.AreEqual(0.5f, hold.HealthFraction, 0.001f, "never past half before it's turned");
+            // Its scream: you're held where you stand, braced, as it screams; rings burst from it.
+            yield return new WaitForSeconds(0.6f);
+            Assert.IsTrue(apprentice.Cowering, "braced against its scream: you can't move");
+            Assert.Greater(hold.ScreamLoud, 0f, "screaming");
+            Assert.Greater(Effects.Instance.LiveScreamRings, 0, "rings of it burst from its mouth");
+            Assert.IsTrue(MusicPlayer.Instance.IntroPlaying, "the music builds up under its scream");
+            Assert.AreEqual(2, MusicPlayer.Instance.FightPhase, "into phase two's");
             for (float t = 0f; !hold.Turned; t += Time.deltaTime)
             {
                 Assert.Less(t, hold.turnFor + 2f, "turned in time");
                 yield return null;
             }
             yield return null;
+            Assert.IsFalse(apprentice.Cowering, "free again once it's turned");
+            Assert.AreEqual(0f, hold.ScreamLoud, "its scream over");
             Assert.Less(hold.boneFace.localScale.x, 0.05f, "its face shrunk back into the stone");
             Assert.Less(hold.boneHandL.localScale.x, 0.05f, "its hands shrunk away");
             Assert.Greater(hold.boneFaceHand.localScale.x, 0.9f, "a great hand where its face was");
@@ -689,9 +722,18 @@ namespace MyGame.Tests
             Assert.IsTrue(idle.Targetable && !idle.OutOfReach, "an idle hand can be struck");
             float was = hold.HealthFraction;
             int wounds = hold.Wounds;
+            var heard = new List<string>();
+            System.Action<AudioClip, AudioSource> listen = (clip, _) => heard.Add(clip.name);
+            Sfx.Played += listen;
             idle.TakeHit(new Hit { Damage = 20f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
             Assert.AreEqual(was - 20f * hold.idleVulnerability / hold.maxHealth, hold.HealthFraction, 0.001f, "struck idle: half");
+            Sfx.Played -= listen;
             Assert.AreEqual(wounds + 1, hold.Wounds, "the blow shows on it");
+            Assert.IsTrue(heard.Exists(n => n.StartsWith("the_hold_impact")), "and sounds of stone (heard: " + string.Join(", ", heard) + ")");
+            foreach (var kept in UnityEngine.Object.FindObjectsByType<Soured>(FindObjectsInactive.Include))
+                if (kept is Kept || kept is Mourner)
+                    Assert.IsTrue(kept.impactSound != null && kept.impactSound.Length > 0 && kept.impactSound[0] != null
+                                  && kept.impactSound[0].name.StartsWith("kept_impact"), $"{kept.name}: struck, it sounds of wet clay");
         }
 
         // (SHOTS=dir) The Hold turned, from the game camera: before; turning; turned; a head coming down; the great hand's smash.

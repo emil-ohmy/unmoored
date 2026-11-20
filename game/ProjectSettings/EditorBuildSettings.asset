@@ -41,6 +41,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Lab_HoldLayout.unity
     guid: 7bc94efd8d68b4ee8b7cc51dec8f6e90
+  - enabled: 1
+    path: Assets/_Project/Scenes/Lab_HubLayout.unity
+    guid: 88c77ff2904ba4b49a92f0484e8a6084
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 49cc2b07ce4092840a2e2c8f22e27068, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

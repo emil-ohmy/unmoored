@@ -153,7 +153,7 @@ namespace MyGame
                     Say("Cleared.");
                 });
                 Add("Give the Apprentice...", "", "Charms, Charm slots, the Hook, Obols; Ferry Nails, Warm Stones, Held Breaths, Healing charges.", () => Go(Page.Give));
-                Add("Reset the Apprentice", "", "As they started: no Charms but the Tester's Knot, one slot, no Hook, no Obols, three Healing charges, the first oar, nothing found (the pieces lie where they were again), nothing in the Ledger.", ResetApprentice);
+                Add("Reset the Apprentice", "", "As they started: no Charms but the Tester's Knot, one slot, no Hook, no Obols, one Healing charge, the first oar, nothing found (the pieces lie where they were again), nothing in the Ledger.", ResetApprentice);
             }
             else if (page == Page.Formations)
             {
@@ -237,7 +237,7 @@ namespace MyGame
         void ResetApprentice()
         {
             apprentice.Equipment.ResetToStart();
-            apprentice.Restore(0, 3, false);
+            apprentice.Restore(0, 1, false);
             Lantern.DevLevels = 0;
             Object.FindAnyObjectByType<LabFinds>()?.PutBack(); // (everything found, where it was again)
             Say("As new. Or as new as anyone gets down here.");

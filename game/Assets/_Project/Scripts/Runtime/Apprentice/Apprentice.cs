@@ -84,7 +84,7 @@ namespace MyGame
         [Range(0f, 180f)] public float blockHalfAngle = 100f;
 
         [Header("Healing charges")]
-        public int maxHealingCharges = 3;
+        public int maxHealingCharges = 1; // (one at the start: the user's, 2026-11-18; Embers and the merchant's upgrade add more)
         public float healAmount = 18f;   // (45% of the starting health, as it was at 100)
         public float healDuration = 0.7f;
 
@@ -462,7 +462,10 @@ namespace MyGame
 
                 case State.Staggered:
                     if (stateTime >= stateDuration)
+                    {
+                        Cowering = false;
                         Enter(stateAfterStagger);
+                    }
                     break;
 
                 case State.Sinking:
@@ -1573,6 +1576,33 @@ namespace MyGame
 
         public bool HeldInTime { get; private set; }
 
+        // Cowed (a Boss's scream, the Hold's as it turns): braced behind the oar where they stand, a while; nothing
+        // they press does anything. Not a blow: no harm, nothing to slip. True if it took.
+        public bool Cower(float duration)
+        {
+            if (!IsAlive || CurrentState == State.Ceremony || CurrentState == State.Rowing || CurrentState == State.Sinking
+                || CurrentState == State.Waking)
+                return false;
+            stateAfterStagger = State.Free;
+            Enter(State.Staggered);
+            stateDuration = duration;
+            buffered = Act.None;
+            knockback = Vector3.zero;
+            clips.PlayOnce("Block", 0.3f); // (the guard up, held)
+            Cowering = true;
+            return true;
+        }
+
+        public bool Cowering { get; private set; }
+
+        // The scream over: free again at once.
+        public void StopCowering()
+        {
+            if (Cowering && CurrentState == State.Staggered)
+                stateDuration = 0f;
+            Cowering = false;
+        }
+
         // Slowed a while (caught in the Widow's veil, held in the stillness): walking `factor` as fast, `duration` long.
         public void Slow(float factor, float duration)
         {
@@ -1596,6 +1626,7 @@ namespace MyGame
 
         void EnterStagger(float duration, string clip)
         {
+            Cowering = false;
             if (HeldInTime)
                 ReleaseFromTime(); // (struck: knocked back into time)
             stateAfterStagger = State.Free;

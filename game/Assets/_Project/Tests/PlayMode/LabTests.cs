@@ -153,7 +153,7 @@ namespace MyGame.Tests
             Assert.AreEqual(2, apprentice.Equipment.charmSlots);
             Assert.IsTrue(apprentice.HasHook);
             Assert.AreEqual(500, apprentice.Obols);
-            Assert.AreEqual(4, apprentice.maxHealingCharges);
+            Assert.AreEqual(2, apprentice.maxHealingCharges);
             Menu.Do("Back");
             Menu.Do("Back");
             Menu.Do("Reset the Apprentice");
@@ -164,7 +164,7 @@ namespace MyGame.Tests
             Assert.AreEqual(1, apprentice.Equipment.charmSlots);
             Assert.IsFalse(apprentice.HasHook);
             Assert.AreEqual(0, apprentice.Obols);
-            Assert.AreEqual(3, apprentice.maxHealingCharges);
+            Assert.AreEqual(1, apprentice.maxHealingCharges);
             yield return null;
         }
 

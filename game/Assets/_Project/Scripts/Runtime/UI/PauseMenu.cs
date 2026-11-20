@@ -40,7 +40,8 @@ namespace MyGame
             ("Lock on / switch target", "Tab / Middle click, Scroll", "R3, Right stick"),
             ("Hook: hold to aim, let go", "F", "RB"),
             ("The belt: choose / use", "Left, Right / Up arrow", "D-pad left, right / up"),
-            ("The Apprentice (character)", "I / C", "Select"),
+            ("The Apprentice (character)", "I / C", "Select, LB / RB"),
+            ("The map (in the Hub)", "M", "Select"),
             ("Pause", "Esc", "Start"),
         };
 

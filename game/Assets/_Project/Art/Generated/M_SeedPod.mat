@@ -37,6 +37,7 @@ Material:
     - _ShadeThreshold: 0.05
     - _Specular: 0
     - _SpecularSize: 0.08
+    - _VertexColor: 0
     m_Colors:
     - _BaseColor: {r: 0.41960785, g: 0.3529412, b: 0.20392157, a: 1}
     - _DissolveEdgeColor: {r: 1.4, g: 3, b: 0.8, a: 1}

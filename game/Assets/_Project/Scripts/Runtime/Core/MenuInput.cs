@@ -4,11 +4,12 @@ using UnityEngine.InputSystem;
 namespace MyGame
 {
     // The controls in a menu (the title screen, the pause menu): up/down/left/right (keys, d-pad or stick, repeating
-    // while held), confirm, back, pause, the character screen, and turning its pages (LB / RB, Q / R). Works on real
+    // while held), confirm, back, pause, the character screen (I, C), the map (M; Select on a gamepad: where there's
+    // no chart, the character screen), and turning its pages (LB / RB, Q / R). Works on real
     // time, so it runs while the game is paused.
     public sealed class MenuInput : System.IDisposable
     {
-        readonly InputAction move, confirm, back, pause, delete, character, pagePrev, pageNext;
+        readonly InputAction move, confirm, back, pause, delete, character, map, pagePrev, pageNext;
         Vector2Int held;
         float nextRepeat;
 
@@ -18,6 +19,7 @@ namespace MyGame
         public bool PausePressed => pause.WasPressedThisFrame();
         public bool Delete => delete.WasPressedThisFrame();
         public bool CharacterPressed => character.WasPressedThisFrame();
+        public bool MapPressed => map.WasPressedThisFrame();
         public int PageStep => pageNext.WasPressedThisFrame() ? 1 : pagePrev.WasPressedThisFrame() ? -1 : 0;
 
         public MenuInput()
@@ -31,10 +33,11 @@ namespace MyGame
             back = Button("<Keyboard>/escape", "<Keyboard>/backspace", "<Gamepad>/buttonEast");
             pause = Button("<Keyboard>/escape", "<Gamepad>/start");
             delete = Button("<Keyboard>/delete", "<Keyboard>/x", "<Gamepad>/buttonWest");
-            character = Button("<Keyboard>/i", "<Keyboard>/c", "<Gamepad>/select");
+            character = Button("<Keyboard>/i", "<Keyboard>/c");
+            map = Button("<Keyboard>/m", "<Gamepad>/select");
             pagePrev = Button("<Keyboard>/q", "<Gamepad>/leftShoulder");
             pageNext = Button("<Keyboard>/r", "<Gamepad>/rightShoulder");
-            foreach (var a in new[] { move, confirm, back, pause, delete, character, pagePrev, pageNext })
+            foreach (var a in new[] { move, confirm, back, pause, delete, character, map, pagePrev, pageNext })
                 a.Enable();
         }
 

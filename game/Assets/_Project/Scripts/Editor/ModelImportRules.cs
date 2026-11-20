@@ -5,8 +5,9 @@ using UnityEngine;
 
 // Import rules for FBX files built by tools/build-models.sh into Assets/_Project/Art/Models/:
 //  - Characters/ import with Legacy animation clips; Environment/ import static, with mesh colliders.
-//  - Blender's material colours become MyGame/Toon materials; names ending in _Glow become emissive, and in _Metal
-//    metal (a glint from the moon and every lantern, a bright rim).
+//  - Blender's material colours become MyGame/Toon materials; names ending in _Glow become emissive, in _Metal
+//    metal (a glint from the moon and every lantern, a bright rim), and in _Vertex take their colour from the
+//    vertices; in _Ground are the Hub's ground (MyGame/Ground: what it is per vertex, drawn per pixel).
 //  - Unity does the axis conversion (bakeAxisConversion): rigged FBX are exported without Blender's
 //    bake_space_transform, which Blender flags as broken with armatures.
 //  - Smoothed normals are baked into the tangents for the Toon shader's outline pass.
@@ -96,6 +97,25 @@ public class ModelImportRules : AssetPostprocessor
         {
             material.SetVector("_EmissionColor", colour * GlowIntensity);
             material.SetFloat("_OutlineWidth", 0f);
+        }
+        if (description.materialName.EndsWith("_Ground"))
+        {
+            material.shader = Shader.Find("MyGame/Ground"); // (the Hub's ground: what it is per vertex, its look per pixel)
+            return;
+        }
+        if (description.materialName.EndsWith("_Vertex"))
+        {
+            material.SetFloat("_VertexColor", 1f); // (its colour painted on the vertices: the Hub's ground)
+            material.SetVector("_BaseColor", Vector4.one);
+            material.SetFloat("_OutlineWidth", 0f); // (ground: nothing to outline)
+        }
+        if (description.materialName.StartsWith("ShoreStone"))
+        {
+            // The Hub's pebbles: so small their facets mostly face away from the low moon, and an outline swallowed
+            // them: no outline, a soft shadow side, more of the sky's light (else they read as black lumps).
+            material.SetFloat("_OutlineWidth", 0f);
+            material.SetVector("_ShadowTint", new Vector4(0.86f, 0.85f, 0.92f, 1f));
+            material.SetFloat("_AmbientStrength", 0.9f);
         }
         if (description.materialName.EndsWith("_Breathe"))
             material.SetFloat("_Breathe", 1f); // (the Hold's living walls: they move with its breath; LivingWalls)

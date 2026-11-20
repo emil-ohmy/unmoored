@@ -10,6 +10,13 @@ namespace MyGame
         public float interactRadius = 1.5f;
         public string[] stockIds = { "eel_skin" };
         public string[] provisionIds = { "pitch_pot", "ember_tar", "way_back", "warm_broth", "bitter_root", "sodden_sack" }; // (as many as the Satchel takes)
+        public int embersForSale;             // Embers he has to sell (one more Healing charge each: the one stat ever
+                                              // bought, the user's, 2026-11-18; only in the Hub, once he's rowed home)
+        public int emberPrice = 600;
+        public string[] patter;               // what he says as his wares open (one at random; none: the slice's own)
+
+        public int EmbersSold { get; set; }   // (saved with his rescue: MerchantRescue)
+        public int EmbersLeft => Mathf.Max(0, embersForSale - EmbersSold);
 
         public IEnumerable<Provision> Provisions
         {
@@ -77,7 +84,10 @@ namespace MyGame
             wares = new List<Charm>(merchant.Stock);
             provisions = new List<Provision>(merchant.Provisions);
             // Its patter (the game's own voice: docs/brief.md, Tone and voice).
-            Say(BossFight.Beaten > 0 ? "Everything must go. Unlike some people." : "Wares for the crossing. Such as it is.");
+            if (merchant.patter != null && merchant.patter.Length > 0)
+                Say(merchant.patter[Random.Range(0, merchant.patter.Length)]);
+            else
+                Say(BossFight.Beaten > 0 ? "Everything must go. Unlike some people." : "Wares for the crossing. Such as it is.");
         }
 
         public override string Title => "The Merchant Soul";
@@ -100,6 +110,9 @@ namespace MyGame
                     rows.Add(new Row { Label = $"{p.Name}  ({carried}/{p.Cap})", Detail = carried >= p.Cap ? "Full" : $"{p.Price} Obols",
                                        Dim = carried >= p.Cap || apprentice.Obols < p.Price });
                 }
+                if (merchant.embersForSale > 0)
+                    rows.Add(new Row { Label = "Ember", Detail = merchant.EmbersLeft == 0 ? "Sold" : $"{merchant.emberPrice} Obols",
+                                       Dim = merchant.EmbersLeft == 0 || apprentice.Obols < merchant.emberPrice });
                 return rows;
             }
         }
@@ -107,10 +120,28 @@ namespace MyGame
         public override string Description => Selected < wares.Count
             ? wares[Selected].Description + (apprentice.Equipment.Owns(wares[Selected]) ? "" : "\nFit it at a Mooring post.")
             : Selected - wares.Count < provisions.Count ? $"{provisions[Selected - wares.Count].Description}\n{provisions[Selected - wares.Count].Effect}"
+            : EmberRow ? "A live coal in a pot, still warm. He won't say where he got it.\nOne more Healing charge, for good."
             : "Nothing left to sell.";
+
+        bool EmberRow => merchant.embersForSale > 0 && Selected == wares.Count + provisions.Count;
 
         protected override void Confirm(Row row)
         {
+            if (EmberRow)
+            {
+                if (merchant.EmbersLeft == 0)
+                    Say("That was the only one. I looked.");
+                else if (!apprentice.SpendObols(merchant.emberPrice))
+                    Say("Not enough Obols.");
+                else
+                {
+                    merchant.EmbersSold++;
+                    apprentice.AddHealingCharge();
+                    Sfx.Instance?.ObolClink(merchant.transform.position + Vector3.up);
+                    Say("Mind the heat. It's yours now. And so is the blame.");
+                }
+                return;
+            }
             if (Selected >= wares.Count)
             {
                 var p = provisions[Selected - wares.Count];

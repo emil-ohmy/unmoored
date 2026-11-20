@@ -78,6 +78,19 @@ namespace MyGame
         public void SoulAbsorb(Vector3 at) => Play(soulAbsorb, at, 0.9f, "soul_absorb");
         public void DeathToll(Vector3 at) => Play(deathToll, at, 1f, "death_toll");
         public void OarHit(Vector3 at, bool heavy) => Play(oarHit, at, heavy ? 1f : 0.8f, "oar_hit", heavy ? 0.82f : 1f);
+
+        // The oar landing on something with a texture of its own (Soured.impactSound): that on top, the oar under it.
+        public void OarHit(Vector3 at, bool heavy, AudioClip[] texture, float pitch = 1f)
+        {
+            if (texture == null || texture.Length == 0)
+            {
+                OarHit(at, heavy);
+                return;
+            }
+            Play(oarHit, at, heavy ? 0.6f : 0.45f, "oar_hit", heavy ? 0.82f : 1f);
+            Play(texture, at, heavy ? 1f : 0.85f, "impact", pitch * (heavy ? 0.85f : 1f));
+        }
+        public void Rustle(AudioClip[] set, Vector3 at, float volume) => Play(set, at, volume, "foliage_brush");
         public void Hurt(Vector3 at, float volume = 0.9f) => Play(hurt, at, volume, "apprentice_hurt");
         public void Heal(Vector3 at) => Play(heal, at, 0.8f, "heal");
         public void Splash(Vector3 at) => Play(splash, at, 1f, "splash");

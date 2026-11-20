@@ -95,6 +95,16 @@ game/Assets/_Project/
                                   lie where hold_drawn.py's scatter put them (spots.json's details), walked through.
                                   The tutorial is the voice (VoiceLine: VOICE markers, "line / hint", *marked* words in
                                   pale gold: UiKit.Info). The Mourner (mourner.py, Mourner) guards the hidden way (MRN)
+  Scenes/Lab_HubLayout.unity      the Hub, the level (Build Lab (The Hub, the level)): from Levels/the_hub.json, ~300 x 300 m
+                                  of still water and islands, rowed freely, built in increments (so far: the Ferryman's isle,
+                                  the respite, the merchant's rock). hub_drawn.py grows the islands round the level's floors
+                                  (shingle shores, turf, worn ways: the ground: MyGame/Ground ("_Ground" materials: what it is per vertex, crisp edges and its detail per pixel); a raised square walled round and flagged, its steps;
+                                  BUILT says which islands so far) and scatters what grows (hub_foliage: asphodel, poppies,
+                                  grass, ferns, willows, cypresses, dead trees, reeds, lilies) into the_hub.spots.json;
+                                  MainSceneBuilder.HubLayout places it all (the ruins: hub_ruins; the merchant's rescue:
+                                  MerchantRescue; the lamps lit with the square's lantern: LitWithPost; the low growth bends from you and the boat and rustles: FoliageSway; trees and stumps are solid; while rowing, the chart: ChartMap, its ink baked by tools/blender/chart.py into Art/Textures/hub_chart*.png). The water goes with the camera (WaterFollow); rowing, the camera leads the
+                                  bow (Boat.leadSeconds). You arrive from the Hold: walking into its mouth once it's let go
+                                  (SceneExit) carries you up into the Ferryman's hut (SaveSystem.Cross). HubLayoutTests
   Levels/<area>.json              level layouts from the level editor (tools/level-editor.sh; format "level/2": floors as
                                   paths, rounds, rectangles; set pieces as markers; notes): read every note before building
   Scenes/Lab_Gallery.unity        the animation gallery (Build Lab (Animation Gallery)): every rigged model in

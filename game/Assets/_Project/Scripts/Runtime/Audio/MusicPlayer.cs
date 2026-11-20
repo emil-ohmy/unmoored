@@ -51,7 +51,9 @@ namespace MyGame
         public int FightPhase { get; private set; } // the Boss track playing now (0: none)
         public float AmbientTarget { get; private set; }
 
-        AudioSource source, wokenSource;
+        AudioSource source, wokenSource, introSource;
+        public float introFadeOut = 0.6f; // the old phase's track, sinking under a phase's build-up
+        public bool IntroPlaying => introSource != null && introSource.isPlaying; // (tests)
         float wake;                                       // 0 the ambient as it was .. 1 woken
         readonly AudioSource[] fight = new AudioSource[2];
         int fightSlot;                                    // the player the phase now is on (they take turns)
@@ -70,6 +72,8 @@ namespace MyGame
             for (int i = 0; i < fight.Length; i++)
                 Setup(fight[i] = gameObject.AddComponent<AudioSource>());
             Setup(wokenSource = gameObject.AddComponent<AudioSource>());
+            Setup(introSource = gameObject.AddComponent<AudioSource>());
+            introSource.loop = false;
         }
 
         // The Area wakes (or, in a lab, sleeps again): its woken music takes over from where the ambient is in the loop.
@@ -128,7 +132,7 @@ namespace MyGame
                 else if (i == slot)
                     time = duckTime;                                           // ducking under the death toll
                 else
-                    time = boss != null ? phaseCrossfade : (victory ? 0.4f : 1.2f); // the old phase, or the fight's end
+                    time = boss != null ? (IntroPlaying ? introFadeOut : phaseCrossfade) : (victory ? 0.4f : 1.2f); // the old phase, or the fight's end
                 fightLevel[i] = Mathf.MoveTowards(fightLevel[i], target, fightVolume / Mathf.Max(time, 0.01f) * UiKit.DeltaTime);
                 fight[i].volume = fightLevel[i] * Settings.Music;
                 if (fight[i].isPlaying && fightLevel[i] <= 0f && i != slot)
@@ -136,6 +140,13 @@ namespace MyGame
             }
             if (boss == null)
                 FightPhase = 0;
+            if (IntroPlaying)
+            {
+                if (boss == null)
+                    introSource.Stop(); // (the fight over mid-way: a death)
+                else
+                    introSource.volume = fightVolume * duck * Settings.Music;
+            }
 
             bool fightMusic = boss != null && boss.Music != null && boss.Music.Length > 0; // (a miniboss has none: the Area's plays on)
             AmbientTarget = fightMusic || UiKit.Now < quietUntil ? 0f : volume * duck;
@@ -180,6 +191,19 @@ namespace MyGame
             fightSlot = 1 - fightSlot;
             var s = fight[fightSlot];
             s.clip = clip;
+            var intro = (b as IBossPhaseIntro)?.PhaseIntro(phase);
+            if (intro != null)
+            {
+                // Its build-up now, the old track sinking fast under it; the phase's loop from its top as it ends.
+                introSource.clip = intro;
+                introSource.volume = fightVolume * Settings.Music;
+                introSource.Play();
+                s.Stop();
+                s.timeSamples = 0;
+                s.PlayScheduled(AudioSettings.dspTime + (double)intro.samples / intro.frequency);
+                fightLevel[fightSlot] = fightVolume; // (silent till it starts)
+                return;
+            }
             int samples = fight[from].isPlaying && fight[from].clip != null ? fight[from].timeSamples : 0;
             s.Play();
             s.timeSamples = Mathf.Clamp(samples, 0, clip.samples - 1);

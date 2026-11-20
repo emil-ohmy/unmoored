@@ -1,0 +1,806 @@
+"""The Hub, the level: its islands grown from the floors of the level drawn in the level editor
+(game/Assets/_Project/Levels/the_hub.json, format "level/2": floors as paths, rounds and rectangles, in metres; everything
+that isn't floor is deep water, rowed freely), not taken literally: each shore wanders, shingle slopes into the water,
+turf on top in patches, worn ways between the places on it (its landing, its buildings, its lantern).
+
+Built in increments (the user's, 2026-11-18): only the islands holding one of BUILT's markers so far: the Ferryman's
+isle (HUT: you come up into his hut), the respite (MP: its lantern on the old square) and the merchant's islet (WRK: his
+wreck). The rest of the level's floors wait.
+
+How floors read:
+- top 0.5: ground (the quay's level); a narrow path (3.5 m or less) at 0.5 is a jetty of planks over the water (the
+  builder lays it: spots' "jetties"), not land; a landing (DK) anywhere else gets a landing stage from the shore out to
+  it (a beach is no place to moor: the boat runs aground);
+- top 2.4: raised ground: a round or rect is an old paved square, walled round (a retaining wall of the hamlet's
+  stone, its foot on the ground below); a path at 2.4 is the steps up to it, cheeked either side;
+- an island holding the merchant's wreck (WRK) is bare rock: no turf, its top rough.
+Everything else is generated round the markers (kept clear of what stands on them; the ground levelled under each
+building): the ways (worn earth between the places: a spanning tree of them), and the growing things (hub_foliage:
+grass, asphodel, poppies, ferns, bushes, willows by the shore, cypresses, dead trees; reeds and lilies in the
+shallows; rocks along the shores). Nothing tall stands just south of a way or a building (the camera looks north).
+Where everything went, and each marker's ground height, it writes to Levels/the_hub.spots.json for the scene builder."""
+import json
+import math
+import os
+import random
+import zlib
+
+import bmesh
+import bpy
+import numpy as np
+
+import chart
+import masonry as m
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LEVEL = os.path.normpath(os.path.join(HERE, "..", "..", "..", "game", "Assets", "_Project", "Levels", "the_hub.json"))
+SPOTS = LEVEL.replace(".json", ".spots.json")
+TEXTURES = os.path.normpath(os.path.join(HERE, "..", "..", "..", "game", "Assets", "_Project", "Art", "Textures"))
+CHART_NAMES = {"ferryman": "The Ferryman's Isle", "respite": "The Waiting Hamlet", "rock": "The Merchant's Rock"}
+
+BUILT = ("HUT", "MP", "WRK")  # this increment's islands: those holding one of these
+STEP = 0.5                    # the ground's grid (m)
+GROUND = 0.5                  # the ground's top (the quay's level)
+SHORE = 2.2                   # the shingle: from this far inland of the shore line down to the waterline
+TILE = 16.0                   # the ground in tiles this size (each lit by the lights near it)
+CLEAR = {"HUT": 5.5, "RU": 6.5, "MP": 3.0, "BN": 1.6, "ME": 3.0, "LT": 1.2, "DK": 3.5, "BOAT": 3.0, "WRK": 4.5,
+         "LG": 3.0, "START": 2.0, "SEAL": 1.0, "RW": 3.5, "CG": 2.2, "LA": 1.5, "AR": 1.5}  # (kept clear of growing things)
+SEGMENT, LANDING = 4.76, 3.2  # (a jetty's walk piece, with its gap; its landing's length: the builder's jetty.py pieces)
+LEVELLED = {"PIER": (2.2, 2.2), "HUT": (3.9, 3.4), "RU": (6.0, 6.0), "MP": (2.6, 2.6), "BN": (1.2, 1.2), "ME": (1.8, 1.8), "LT": (0.8, 0.8),
+            "LG": (2.0, 2.0), "RW": (3.0, 3.0), "CG": (1.6, 1.6), "LA": (1.2, 1.2), "AR": (1.2, 1.2)}   # (the ground made flat under them: half-sizes, e and n)
+HUT_AT = (0.0, 0.0)  # (where the Ferryman's hut stands: set as the level is read)
+RESPITE_AT = (0.0, 0.0)  # (the respite's lantern: his jetty's boat moors facing it)
+PLACES = ("HUT", "RU", "MP", "ME", "LG", "BN")     # (the ways join these, the landings and the steps)
+
+
+# ---------------------------------------------------------------- the level
+
+def level():
+    with open(LEVEL, encoding="utf-8") as f:
+        d = json.load(f)
+    s = d.get("scale", 1.0) or 1.0
+    floors = []
+    for f in d["floors"]:
+        g = dict(f)
+        g["top"] = f.get("top", 0.5)
+        if f["type"] == "path":
+            g["points"] = [(p[0] * s, p[1] * s) for p in f["points"]]
+            g["width"] = f["width"] * s
+        elif f["type"] == "circle":
+            g["e"], g["n"], g["r"] = f["e"] * s, f["n"] * s, f["r"] * s
+        else:
+            g["e"], g["n"], g["w"], g["h"] = f["e"] * s, f["n"] * s, f["w"] * s, f["h"] * s
+        floors.append(g)
+    marks = [dict(code=mk["code"], e=mk["e"] * s, n=mk["n"] * s, label=mk.get("label", "") or "", note=mk.get("note", "") or "")
+             for mk in d["markers"]]
+    return floors, marks
+
+
+def jetty(f):
+    return f["type"] == "path" and f["width"] <= 3.5 and abs(f["top"] - GROUND) < 0.05
+
+
+def steps(f):
+    return f["type"] == "path" and f["top"] > 1.5 and f["top"] < 3.0
+
+
+def raised(f):
+    return f["type"] != "path" and 1.5 < f["top"] < 3.0
+
+
+def land(f):
+    return 0.0 < f["top"] < 3.0 and not jetty(f)
+
+
+def sd(f, E, N, rounded=False):
+    """Signed distance to a floor (negative inside); `rounded`: a rect's corners rounded off (land: no island is a
+    box)."""
+    if f["type"] == "circle":
+        return np.hypot(E - f["e"], N - f["n"]) - f["r"]
+    if f["type"] == "rect":
+        a = math.radians(f.get("rot", 0) or 0)
+        de, dn = E - f["e"], N - f["n"]
+        u = de * math.cos(a) + dn * math.sin(a)
+        v = -de * math.sin(a) + dn * math.cos(a)
+        R = 0.3 * min(f["w"], f["h"]) if rounded else 0.0
+        qx, qy = np.abs(u) - f["w"] / 2 + R, np.abs(v) - f["h"] / 2 + R
+        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - R
+    return along(f["points"], E, N)[0] - f["width"] / 2
+
+
+def along(points, E, N):
+    """Distance to a polyline and the distance along it of the nearest point."""
+    best = np.full(np.shape(E), np.inf)
+    at = np.zeros(np.shape(E))
+    run = 0.0
+    for (e0, n0), (e1, n1) in zip(points, points[1:]):
+        de, dn = e1 - e0, n1 - n0
+        L = math.hypot(de, dn) or 1e-9
+        t = np.clip(((E - e0) * de + (N - n0) * dn) / (L * L), 0, 1)
+        d = np.hypot(E - e0 - t * de, N - n0 - t * dn)
+        closer = d < best
+        best = np.where(closer, d, best)
+        at = np.where(closer, run + t * L, at)
+        run += L
+    return best, at
+
+
+def extent(f):
+    if f["type"] == "circle":
+        return f["e"] - f["r"], f["e"] + f["r"], f["n"] - f["r"], f["n"] + f["r"]
+    if f["type"] == "rect":
+        r = math.hypot(f["w"], f["h"]) / 2
+        return f["e"] - r, f["e"] + r, f["n"] - r, f["n"] + r
+    es = [p[0] for p in f["points"]]
+    ns = [p[1] for p in f["points"]]
+    w = f["width"] / 2
+    return min(es) - w, max(es) + w, min(ns) - w, max(ns) + w
+
+
+def islands(floors, marks):
+    """The floors in islands (those that touch), each with its markers; only BUILT's."""
+    n = len(floors)
+    parent = list(range(n))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = extent(floors[i]), extent(floors[j])
+            lo_e, hi_e, lo_n, hi_n = max(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), min(a[3], b[3])
+            if lo_e > hi_e + 1 or lo_n > hi_n + 1:
+                continue
+            E, N = np.meshgrid(np.arange(lo_e - 1, hi_e + 1.01, 1.0), np.arange(lo_n - 1, hi_n + 1.01, 1.0))
+            if np.any((sd(floors[i], E, N) < 0.5) & (sd(floors[j], E, N) < 0.5)):
+                parent[root(i)] = root(j)
+    groups = {}
+    for i in range(n):
+        groups.setdefault(root(i), []).append(floors[i])
+    # Each marker belongs to the one island it's nearest (within 12 m of its floors), never to two: with the islands
+    # drawn close, one island would take in another's landing, or a ruin meant for the next island over.
+    nearest = {}
+    for idx, mk in enumerate(marks):
+        best = None
+        for key, fl in groups.items():
+            dist = min(float(sd(f, np.array(mk["e"]), np.array(mk["n"]))) for f in fl)
+            if dist < 12 and (best is None or dist < best[0]):
+                best = (dist, key)
+        if best:
+            nearest[idx] = best[1]
+    out = []
+    for key, fl in groups.items():
+        ext = [extent(f) for f in fl]
+        box = (min(x[0] for x in ext) - 10, max(x[1] for x in ext) + 10, min(x[2] for x in ext) - 10, max(x[3] for x in ext) + 10)
+        mine = [mk for idx, mk in enumerate(marks) if nearest.get(idx) == key]
+        if any(mk["code"] in BUILT for mk in mine):
+            out.append(dict(floors=fl, marks=mine, box=box, rocky=any(mk["code"] == "WRK" for mk in mine)))
+    return out
+
+
+# ---------------------------------------------------------------- the ground
+
+class Island:
+    def __init__(self, data, seed):
+        self.floors = data["floors"]
+        self.marks = data["marks"]
+        self.box = data["box"]
+        self.rocky = data["rocky"]
+        rng = np.random.default_rng(seed)
+        size = min(min(x[1] - x[0], x[3] - x[2]) for x in (extent(f) for f in self.floors if land(f)))
+        self.waves = [(rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi), wl, amp)
+                      for wl, amp in ((size * 0.75, size * 0.11), (23.0, 1.9), (11.0, 1.1), (5.5, 0.45), (2.8, 0.18))]
+        self.lumps = [(rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi), wl, amp)
+                      for wl, amp in (((8.0, 0.36), (3.6, 0.16), (1.8, 0.04)) if self.rocky else ((9.0, 0.07), (4.0, 0.035)))]
+        self.lands = [f for f in self.floors if land(f)]
+        self.high = [f for f in self.floors if raised(f)]
+        self.stairs = [f for f in self.floors if steps(f)]
+        self.jetties = [f for f in self.floors if jetty(f)]
+        # Each stair runs from its low end (outside the raised floor) up to where it meets the raised floor's edge.
+        self.flights = []
+        for f in self.stairs:
+            pts = list(f["points"])
+            hi_sd = lambda e, n: min(float(sd(h, np.array(e), np.array(n))) for h in self.high) if self.high else 99
+            if hi_sd(*pts[0]) < hi_sd(*pts[-1]):
+                pts.reverse()
+            # Where along it the raised floor's edge is (walk it in small steps).
+            total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+            edge = total
+            for k in range(int(total / 0.05) + 1):
+                s = k * 0.05
+                p = point_along(pts, s)
+                if hi_sd(*p) < 0.25:
+                    edge = s
+                    break
+            self.flights.append(dict(points=pts, width=f["width"], edge=edge, top=f["top"]))
+
+    def noise(self, waves, E, N):
+        out = np.zeros(np.shape(E))
+        for p1, p2, wl, amp in waves:
+            k = 2 * math.pi / wl
+            out += amp * np.sin(E * k * 0.83 + N * k * 0.56 + p1) * np.sin(N * k * 0.91 - E * k * 0.42 + p2)
+        return out
+
+    def fields(self, E, N):
+        """d (from the shore line, negative inland), u (the ground's height), and what the ground is."""
+        E = np.asarray(E, float)
+        N = np.asarray(N, float)
+        d0 = np.min([sd(f, E, N, rounded=not raised(f)) for f in self.lands], axis=0)
+        # The shore wanders, less so near what stands on it (and not at all under the raised squares).
+        damp = np.ones(np.shape(E))
+        for mk in self.marks:
+            if mk["code"] in ("DK", "BOAT", "DR", "RK", "CU", "LA", "AR"):
+                continue
+            dist = np.hypot(E - mk["e"], N - mk["n"])
+            damp = np.minimum(damp, np.clip((dist - 5.0) / 7.0, 0.15, 1.0))
+        d = d0 + self.noise(self.waves, E, N) * damp
+        sq = np.min([sd(f, E, N) for f in self.high], axis=0) if self.high else np.full(np.shape(E), 99.0)
+        d = np.minimum(d, sq - 1.6)  # (the squares stand on land, a step of ground round their walls)
+        lump = self.noise(self.lumps, E, N)
+        top = GROUND + ((lump * 1.1 + 0.45) if self.rocky else lump) * np.clip(-d / 3.0, 0, 1)  # (rock: rounded swells)
+        # Levelled under what stands (its own height: the ground's, or the raised square's).
+        level = np.zeros(np.shape(E))
+        for mk in self.marks:
+            if mk["code"] in LEVELLED:
+                he, hn = LEVELLED[mk["code"]]
+                q = np.maximum(np.abs(E - mk["e"]) - he, np.abs(N - mk["n"]) - hn)
+                level = np.maximum(level, np.clip(1.0 - q / 1.5, 0, 1))
+        top = top * (1 - level) + GROUND * level
+        # The shore: shingle down to the waterline, on under the water to wading depth, then a drop.
+        s = np.clip((d + SHORE) / SHORE, 0, 1)
+        shingle = top + (0.02 - top) * (1 - (1 - s) ** 1.6)
+        under = 0.02 + (-0.3 - 0.02) * np.clip(d / 1.1, 0, 1)
+        drop = -0.3 + (-1.6 + 0.3) * np.clip((d - 1.1) / 0.6, 0, 1)
+        u = np.where(d < -SHORE, top, np.where(d < 0, shingle, np.where(d < 1.1, under, drop)))
+        # The raised squares, and their steps.
+        u = np.where(sq < 0.25, self.high[0]["top"] if self.high else u, u)
+        stair = np.zeros(np.shape(E), bool)
+        for fl in self.flights:
+            dist, at = along(fl["points"], E, N)
+            inside = (dist < fl["width"] / 2 + 0.4) & (at <= fl["edge"] + 0.3) & (sq >= 0.25)
+            ramp = GROUND + (fl["top"] - GROUND) * np.clip(at / max(fl["edge"], 0.1), 0, 1) - 0.05
+            u = np.where(inside, np.minimum(np.maximum(u, ramp), fl["top"]), u)
+            stair |= inside
+        return d, u, sq, stair
+
+    def height(self, e, n):
+        return float(self.fields(np.array([e]), np.array([n]))[1][0])
+
+
+def point_along(pts, s):
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if s <= L or b is pts[-1]:
+            t = min(1.0, s / L) if L else 0.0
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        s -= L
+    return pts[-1]
+
+
+# ---------------------------------------------------------------- the ways
+
+def ways(isle):
+    """Worn ways between the places on an island: a spanning tree of them (shortest first), each a wandering line."""
+    nodes = []
+    for mk in isle.marks:
+        if mk["code"] == "HUT":
+            nodes.append((mk["e"], mk["n"] - 3.6))  # (its door, south)
+        elif mk["code"] == "RU":
+            nodes.append((mk["e"], mk["n"] - 5.0))  # (in front of it, south)
+        elif mk["code"] in ("ME", "LG"):
+            nodes.append((mk["e"], mk["n"] - 1.5))
+        elif mk["code"] == "DK":
+            nodes.append(ashore(isle, mk["e"], mk["n"]))
+    for fl in isle.flights:
+        p0 = fl["points"][0]
+        nodes.append((p0[0], p0[1]))
+    for f in isle.jetties:
+        nodes.append(jetty_root(isle, f)[0])
+    # (on a raised square, no ways: it's paved)
+    nodes = [p for p in nodes if not any(float(sd(h, np.array(p[0]), np.array(p[1]))) < 0 for h in isle.high)]
+    if len(nodes) < 2:
+        return []
+    joined, edges = {0}, []
+    while len(joined) < len(nodes):
+        best = None
+        for i in joined:
+            for j in range(len(nodes)):
+                if j in joined:
+                    continue
+                dd = math.dist(nodes[i], nodes[j])
+                if best is None or dd < best[0]:
+                    best = (dd, i, j)
+        joined.add(best[2])
+        edges.append((nodes[best[1]], nodes[best[2]]))
+    lines = []
+    for k, (a, b) in enumerate(edges):
+        L = math.dist(a, b)
+        count = max(2, int(L / 0.5))
+        pe, pn = -(b[1] - a[1]) / (L or 1), (b[0] - a[0]) / (L or 1)
+        line = []
+        for i in range(count + 1):
+            t = i / count
+            w = math.sin(math.pi * t) * (0.6 * math.sin(t * L * 0.21 + k) + 0.35 * math.sin(t * L * 0.53 + 2 * k))
+            line.append((a[0] + (b[0] - a[0]) * t + pe * w, a[1] + (b[1] - a[1]) * t + pn * w))
+        lines.append(line)
+    return lines
+
+
+def ashore(isle, e, n):
+    """The nearest point to (e, n) on the ground's top (a landing's 'ashore': up the shingle)."""
+    best = None
+    for r in np.arange(0.5, 25, 0.5):
+        for a in np.arange(0, 2 * math.pi, math.pi / 24):
+            pe, pn = e + math.cos(a) * r, n + math.sin(a) * r
+            d, u, _, _ = isle.fields(np.array([pe]), np.array([pn]))
+            if d[0] < -SHORE - 0.3:
+                best = (pe, pn)
+                break
+        if best:
+            break
+    return best or (e, n)
+
+
+def jetty_root(isle, f):
+    """Where a jetty leaves the land (its first point out past the shingle's top) and where it ends."""
+    pts = list(f["points"])
+    d_end = [float(isle.fields(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in (pts[0], pts[-1])]
+    if d_end[0] > d_end[1]:
+        pts.reverse()
+    total = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    s = 0.0
+    while s < total:
+        p = point_along(pts, s)
+        if float(isle.fields(np.array([p[0]]), np.array([p[1]]))[0][0]) > -SHORE - 0.2:
+            break
+        s += 0.25
+    return point_along(pts, s), pts[-1]
+
+
+def near_way(lines, E, N):
+    best = np.full(np.shape(E), np.inf)
+    for line in lines:
+        best = np.minimum(best, along(line, E, N)[0])
+    return best
+
+
+# ---------------------------------------------------------------- the mesh
+
+# The ground's colours (sRGB), blended per vertex (the user, 2026-11-18: the ground looked "low resolution and boxy"):
+# one material, its colour painted on the vertices and smoothly shaded, the kinds of ground running softly into each
+# other. (It was a material per 0.5 m square, each shaded flat: staircased edges, a mosaic of facets.)
+COLOURS = {
+    "turf_dark": "#38542c", "turf_light": "#55783a", "turf_dry": "#6c7140",  # (greener: the user found it "very milky")
+    "path": "#71665a", "path_dark": "#5f5549",
+    "shingle_light": "#8a8781", "shingle_dark": "#6a6864",
+    "wet": "#47494b", "mud": "#2c2e2d", "rock": "#4a4846",
+    "bare_dark": "#2c2b29", "bare_light": "#4b4945", "lichen": "#4a5240",
+    "grout": "#4a4640", "stone": "#7d796f",
+}
+
+
+def rgb(hexa):
+    return np.array([int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+
+
+def to_linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def soft_noise(E, N, waves, seed):
+    """Smooth noise in about [-1, 1]: a few products of sines at these wavelengths (m), phases by seed."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(np.shape(E))
+    for wl in waves:
+        p1, p2 = r.uniform(0, 2 * math.pi, 2)
+        k = 2 * math.pi / wl
+        out += np.sin(E * k * 0.83 + N * k * 0.56 + p1) * np.sin(N * k * 0.91 - E * k * 0.42 + p2)
+    return out / max(1, len(waves)) * 1.6
+
+
+def smoothstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def blend(a, b, t):
+    t = np.asarray(t, float)
+    return a * (1 - t[..., None]) + b * t[..., None]
+
+
+def ground(isle, lines, name):
+    e0, e1, n0, n1 = isle.box
+    es = np.arange(e0, e1 + 1e-6, STEP)
+    ns = np.arange(n0, n1 + 1e-6, STEP)
+    E, N = np.meshgrid(es, ns, indexing="xy")
+    rng = np.random.default_rng(zlib.crc32(name.encode()))
+    E2 = E + rng.uniform(-0.12, 0.12, E.shape)
+    N2 = N + rng.uniform(-0.12, 0.12, N.shape)
+    D, U, SQ, ST = isle.fields(E2, N2)
+    W = near_way(lines, E2, N2) if lines else np.full(E.shape, np.inf)
+    seed = zlib.crc32(name.encode()) % 1000
+
+    # ---- What the ground is, per vertex, softly (MyGame/Ground cuts it crisp and draws its detail, per pixel: the
+    # user found the colours blended per vertex "slimy... no distinctness"): R a worn way, G shingle, A what the island's
+    # made of (0 turf, 0.5 stone: the steps and under a square's flags, 1 bare rock). Height and slope (wet, mud, rock
+    # showing) the shader reads for itself.
+    jag = soft_noise(E2, N2, (2.3, 1.4), seed + 1) * 0.12
+    way = smoothstep(1.15, 0.45, W + jag) if not isle.rocky else np.zeros(E.shape)
+    if isle.rocky:
+        shingle = smoothstep(-0.9, 0.3, D + jag)
+    else:
+        shingle = smoothstep(-SHORE - 0.5, -SHORE + 0.7, D + jag * 2)
+    base = np.where(isle.rocky, 1.0, np.where((SQ < 0.25) | ST, 0.5, 0.0))
+    gy, gx = np.gradient(U, STEP)
+    weights = np.stack([to_linear(np.clip(way, 0, 1)), to_linear(np.clip(shingle, 0, 1)), np.zeros(E.shape)], axis=-1)
+
+    # ---- The normals, from the height field itself (so the tiles meet without a seam).
+    nx, ny = -gx, -gy
+    nz = np.ones_like(U)
+    length = np.sqrt(nx * nx + ny * ny + nz * nz)
+    normal = np.stack([nx / length, ny / length, nz / length], axis=-1)
+
+    rows, cols = E.shape
+    keep = D < 2.6
+    index = -np.ones(E.shape, int)
+    verts, vcol, vnorm = [], [], []
+    for i in range(rows):
+        for j in range(cols):
+            if keep[i, j]:
+                index[i, j] = len(verts)
+                verts.append((-E2[i, j], -N2[i, j], U[i, j]))
+                vcol.append((float(weights[i, j, 0]), float(weights[i, j, 1]), 0.0, float(base[i, j])))
+                gn = normal[i, j]
+                vnorm.append((-float(gn[0]), -float(gn[1]), float(gn[2])))  # (game to Blender: e, n flipped)
+    faces = []
+    for i in range(rows - 1):
+        for j in range(cols - 1):
+            q = [index[i, j], index[i, j + 1], index[i + 1, j + 1], index[i + 1, j]]
+            if min(q) < 0:
+                continue
+            faces.append((q[0], q[3], q[2], q[1]))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.materials.append(m.kit.mat("HubGround_Ground", "#5a6b45"))
+    me.validate()
+    me.update()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for f in bm.faces:
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    bm.to_mesh(me)
+    bm.free()
+    attr = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+    attr.data.foreach_set("color", [c for v in vcol for c in v])
+    me.shade_smooth()
+    me.normals_split_custom_set_from_vertices(vnorm)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def flagstones(isle, name):
+    """The raised squares' paving: real flags, ~1.1 m, each row set half a stone over (a running bond), their tones
+    by chance, a few tipped a hair, the dark joints between them (the ground's grout under them)."""
+    if not isle.high:
+        return []
+    rng = random.Random(zlib.crc32(name.encode()) + 7)
+    tones = [m.mat(f) for f in (("RuinFlag1", "#7d796f"), ("RuinFlag2", "#716d65"), ("RuinFlag3", "#868275"), ("RuinFlagMoss", "#6b7060"))]
+    parts = []
+    size, gap = 1.1, 0.07
+    for h in isle.high:
+        x0, x1, y0, y1 = extent(h)
+        top = h["top"]
+        row = 0
+        n = y0
+        while n < y1:
+            e = x0 - (size / 2 if row % 2 else 0)
+            while e < x1:
+                w = size * rng.uniform(0.85, 1.15)
+                ce, cn = e + w / 2, n + size / 2
+                corners = np.array([[ce - w / 2, cn - size / 2], [ce + w / 2, cn - size / 2], [ce - w / 2, cn + size / 2], [ce + w / 2, cn + size / 2]])
+                if float(np.max(sd(h, corners[:, 0], corners[:, 1]))) < -0.12:
+                    tone = tones[3] if rng.random() < 0.08 else rng.choice(tones[:3])
+                    parts.append(m.kit.part("Flag", m.kit.cube(), tone,
+                                            m.kit.M((-ce, -cn, top - 0.03 + rng.uniform(-0.006, 0.01)),
+                                                    rot=(rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), rng.uniform(-1.5, 1.5)),
+                                                    scale=(w - gap, size - gap, 0.1))))
+                e += w
+            n += size
+            row += 1
+    if not parts:
+        return []
+    return [m.kit.join(parts, name + "_Flags")]
+
+
+def retaining_walls(isle):
+    """Round each raised square: a wall of the hamlet's stone from the ground below up to a curb a hand over the
+    paving, in short straight lengths round it (left open where the steps come up)."""
+    out = []
+    for f in isle.high:
+        if f["type"] != "circle":
+            continue
+        r, top = f["r"] + 0.3, f["top"]
+        count = int(2 * math.pi * r / 1.6)
+        for k in range(count):
+            a0, a1 = 2 * math.pi * k / count, 2 * math.pi * (k + 1) / count
+            mid = (a0 + a1) / 2
+            pe, pn = f["e"] + math.cos(mid) * r, f["n"] + math.sin(mid) * r
+            if any(along(fl["points"], np.array(pe), np.array(pn))[0] < fl["width"] / 2 + 0.2 for fl in isle.flights):
+                continue
+            chord = 2 * r * math.sin((a1 - a0) / 2) + 0.06
+            base = min(isle.height(f["e"] + math.cos(mid) * (r + 1.2), f["n"] + math.sin(mid) * (r + 1.2)), GROUND) - 0.4
+            parts = []
+            m.wall(parts, -chord / 2, chord / 2, -0.35, 0.35, base, top + 0.16, course=0.36)
+            seg = m.kit.join(parts, f"SquareWall_{k}")
+            # (laid out along e at the origin: turned to face out and moved onto the circle; Blender: -e, -n)
+            seg.data.transform(m.kit.M((-pe, -pn, 0), rot=(0, 0, math.degrees(mid) + 90)))
+            out.append(seg)
+    return out
+
+
+def flights(isle):
+    """The steps up to each raised square: stone steps (masonry's) the stair's width, a cheek wall either side."""
+    out = []
+    for k, fl in enumerate(isle.flights):
+        pts = fl["points"]
+        a, b = pts[0], point_along(pts, fl["edge"])
+        L = math.dist(a, b)
+        rise = fl["top"] - GROUND
+        count = max(2, int(round(rise / 0.19)))
+        tread = L / count
+        w = fl["width"] / 2
+        parts = []
+        for i in range(count):
+            # (laid out along n from 0 to L, then turned to the stair's heading)
+            n0, n1 = i * tread, L + 0.25
+            m.step(parts, -w, w, n0, n1, GROUND - 0.3, GROUND + rise * (i + 1) / count, tone=i)
+        for side in (-1, 1):
+            e0, e1 = (side * w, side * (w + 0.4)) if side > 0 else (side * (w + 0.4), side * w)
+            for i in range(count):
+                m.wall(parts, e0, e1, i * tread, min((i + 1) * tread, L), GROUND - 0.3, GROUND + rise * (i + 1) / count + 0.3, course=0.3)
+        ob = m.kit.join(parts, f"Steps_{k}")
+        heading = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))  # (from north, clockwise)
+        ob.data.transform(m.kit.M((-a[0], -a[1], 0), rot=(0, 0, -heading)))
+        out.append(ob)
+    return out
+
+
+def split_tiles(ob, size):
+    """The ground in tiles `size` m square, each its own object (each lit by the lights near it)."""
+    me = ob.data
+    keys = [(math.floor(p.center.x / size), math.floor(p.center.y / size)) for p in me.polygons]
+    out = []
+    for key in sorted(set(keys)):
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f, k in zip(bm.faces, keys) if k != key], context="FACES")
+        part = bpy.data.meshes.new(f"{ob.name}_{key[0]}_{key[1]}")
+        bm.to_mesh(part)
+        bm.free()
+        for mat in me.materials:
+            part.materials.append(mat)
+        tile = bpy.data.objects.new(part.name, part)
+        bpy.context.scene.collection.objects.link(tile)
+        out.append(tile)
+    bpy.data.objects.remove(ob)
+    return out
+
+
+# ---------------------------------------------------------------- what grows
+
+def growth(isle, lines, rng):
+    """The growing things and the rocks: (model, e, n, u, yaw, scale)."""
+    out = []
+    e0, e1, n0, n1 = isle.box
+    blocked = [(mk["e"], mk["n"], CLEAR[mk["code"]]) for mk in isle.marks if mk["code"] in CLEAR]
+    tall_free = [(mk["e"], mk["n"]) for mk in isle.marks if mk["code"] in PLACES or mk["code"] in ("DK", "LT")]
+    for line in lines:
+        tall_free += line[::4]
+
+    def clear(e, n, extra=0.0):
+        return all(math.hypot(e - be, n - bn) > r + extra for be, bn, r in blocked)
+
+    def shades_a_way(e, n):
+        # Something tall here hides whatever is just north of it from the camera.
+        return any(0 < pn - n < 9.0 and abs(pe - e) < 4.0 for pe, pn in tall_free)
+
+    def fields(e, n):
+        d, u, sq, st = isle.fields(np.array([e]), np.array([n]))
+        return float(d[0]), float(u[0]), float(sq[0]), bool(st[0])
+
+    def way(e, n):
+        return float(near_way(lines, np.array([e]), np.array([n]))[0]) if lines else 99.0
+
+    meadow = lambda e, n: 0.5 + 0.5 * math.sin(e * 0.13 + 1.3) * math.sin(n * 0.11 + 0.4) + 0.25 * math.sin(e * 0.31 + n * 0.27)
+    trees = []
+
+    def far_from_trees(e, n, r):
+        return all(math.hypot(e - te, n - tn) > r for te, tn in trees)
+
+    # A jittered grid over the island: each cell tries for one thing (the ground read for all of them at once).
+    cells = [(ge + rng.uniform(-0.75, 0.75), gn + rng.uniform(-0.75, 0.75))
+             for gn in np.arange(n0, n1, 1.6) for ge in np.arange(e0, e1, 1.6)]
+    CE, CN = np.array([c[0] for c in cells]), np.array([c[1] for c in cells])
+    CD, CU, CSQ, CST = isle.fields(CE, CN)
+    CW = near_way(lines, CE, CN) if lines else np.full(CE.shape, 99.0)
+    for i, (e, n) in enumerate(cells):
+            d, u, sq, st = float(CD[i]), float(CU[i]), float(CSQ[i]), bool(CST[i])
+            if d > 7 or sq < 1.0 or st:
+                continue
+            yaw, k = rng.uniform(0, 360), rng.random()
+            if d > 0.3:
+                # In the water: reeds in the shallows, lilies further out, rocks at the shore.
+                if not clear(e, n, 2.5):
+                    continue
+                if d < 1.6 and k < (0.05 if isle.rocky else 0.16):
+                    out.append(("reeds", e, n, 0.0, yaw, rng.uniform(0.8, 1.2)))
+                elif 1.8 < d < 6 and k < (0.0 if isle.rocky else 0.025):
+                    out.append(("lilies", e, n, 0.0, yaw, rng.uniform(0.8, 1.3)))
+                elif d < 2.5 and k < (0.07 if isle.rocky else 0.012):
+                    out.append(("rock_" + rng.choice("abc"), e, n, -0.15, yaw, rng.uniform(0.7, 1.2)))
+                continue
+            if not clear(e, n):
+                continue
+            w = float(CW[i])
+            if w < 1.1:
+                continue
+            if d > -SHORE + 0.3:
+                # The shingle: a rock now and then.
+                if k < (0.06 if isle.rocky else 0.03):
+                    out.append(("rock_" + rng.choice("abc"), e, n, u - 0.12, yaw, rng.uniform(0.5, 1.1)))
+                continue
+            if isle.rocky:
+                if k < 0.035:
+                    out.append(("rock_" + rng.choice("abc"), e, n, u - 0.1, yaw, rng.uniform(0.5, 0.9)))
+                elif k < 0.05:
+                    out.append(("grass", e, n, u, yaw, rng.uniform(0.6, 0.9)))
+                elif k < 0.07 and d > -2.6 and far_from_trees(e, n, 8):
+                    # (dead trees only along its edge: its middle is where the merchant's guards are fought)
+                    trees.append((e, n))
+                    out.append(("dead", e, n, u, yaw, rng.uniform(0.8, 1.0)))
+                continue
+            mead = meadow(e, n)
+            # Trees: willows near the water, cypresses and dead trees inland; never just south of a way or a house.
+            if k < 0.05 and not shades_a_way(e, n) and w > 3.0 and clear(e, n, 2.0):
+                if d > -9 and far_from_trees(e, n, 7):
+                    trees.append((e, n))
+                    out.append(("willow", e, n, u, yaw, rng.uniform(0.9, 1.15)))
+                    continue
+                if d < -9 and far_from_trees(e, n, 9):
+                    trees.append((e, n))
+                    out.append(("cypress" if rng.random() < 0.65 else "dead", e, n, u, yaw, rng.uniform(0.85, 1.1)))
+                    continue
+            if k < 0.06 and far_from_trees(e, n, 3):
+                out.append(("bush", e, n, u, yaw, rng.uniform(0.8, 1.2)))
+            elif k < 0.07:
+                out.append(("stump", e, n, u, yaw, rng.uniform(0.8, 1.1)))
+            elif k < 0.07 + 0.30 * mead:
+                out.append(("asphodel", e, n, u, yaw, rng.uniform(0.85, 1.2)))
+            elif k < 0.40 + 0.05 * (1 - mead):
+                out.append(("poppies", e, n, u, yaw, rng.uniform(0.8, 1.1)))
+            elif k < 0.70:
+                out.append(("grass", e, n, u, yaw, rng.uniform(0.8, 1.3)))
+            elif k < 0.76:
+                out.append(("fern", e, n, u, yaw, rng.uniform(0.8, 1.2)))
+    # Stones, as objects (never drawn on the ground: that read as tiles): strewn thick along every shore and into the
+    # shallows, a few on the ways, scattered over a bare rock.
+    for gn in np.arange(n0, n1, 0.9):
+        for ge in np.arange(e0, e1, 0.9):
+            e, n = ge + rng.uniform(-0.4, 0.4), gn + rng.uniform(-0.4, 0.4)
+            d, u, sq, st = fields(e, n)
+            if d > 0.8 or sq < 1.0 or st or not clear(e, n, -0.6):
+                continue
+            k, yaw = rng.random(), rng.uniform(0, 360)
+            shore = -SHORE - 0.2 < d < -0.25  # (dry shingle: at the waterline the dark water swallowed them)
+            if shore and k < (0.5 if not isle.rocky else 0.35):
+                out.append(("pebbles", e, n, u, yaw, rng.uniform(0.8, 1.3)))
+            elif (shore and k < 0.56) or (-0.25 <= d < 0.6 and k < 0.06):
+                out.append(("stones", e, n, max(u, -0.1), yaw, rng.uniform(0.8, 1.2)))
+            elif isle.rocky and k < 0.1:
+                out.append(("pebbles" if k < 0.07 else "stones", e, n, u, yaw, rng.uniform(0.8, 1.2)))
+            elif not isle.rocky and way(e, n) < 0.8 and k < 0.08:
+                out.append(("pebbles", e, n, u, yaw, rng.uniform(0.6, 0.9)))
+    # Ferns and grass hugging the ruins' feet.
+    for mk in isle.marks:
+        if mk["code"] != "RU":
+            continue
+        for _ in range(10):
+            a = rng.uniform(0, 2 * math.pi)
+            r = CLEAR["RU"] + rng.uniform(-2.0, 0.3)
+            e, n = mk["e"] + math.cos(a) * r, mk["n"] + math.sin(a) * r
+            d, u, sq, st = fields(e, n)
+            if d < -SHORE and sq > 1.0 and not st and way(e, n) > 1.0:
+                out.append((rng.choice(["fern", "grass", "grass", "asphodel"]), e, n, u, rng.uniform(0, 360), rng.uniform(0.8, 1.2)))
+    return out
+
+
+# ---------------------------------------------------------------- build
+
+def build():
+    floors, marks = level()
+    built = islands(floors, marks)
+    objects = []
+    spots = dict(islands=[], markers=[], jetties=[], docks=[], growth=[], ways=[])
+    charted = dict(isles=[], places=[], marks=[], lines=[], runs=[], growth=[])
+    global HUT_AT
+    HUT_AT = next(((mk["e"], mk["n"]) for mk in marks if mk["code"] == "HUT"), (0.0, 0.0))
+    global RESPITE_AT
+    RESPITE_AT = next(((mk["e"], mk["n"]) for mk in marks if mk["code"] == "MP"), (0.0, 0.0))
+    for k, data in enumerate(built):
+        isle = Island(data, 100 + k)
+        name = ("Rock" if isle.rocky else "Isle") + str(k)
+        place = "rock" if isle.rocky else "ferryman" if any(mk["code"] == "HUT" for mk in isle.marks) else "respite"
+        # The jetties drawn, and a landing stage out to every other landing (its root levelled).
+        runs = [(jetty_root(isle, f), f["width"]) for f in isle.jetties]
+        for mk in [mk for mk in isle.marks if mk["code"] == "DK"]:
+            if any(math.dist((mk["e"], mk["n"]), end) < 6 for (_, end), _ in runs):
+                continue
+            root = ashore(isle, mk["e"], mk["n"])
+            isle.marks.append(dict(code="PIER", e=root[0], n=root[1], label="", note=""))
+            runs.append(((root, (mk["e"], mk["n"])), 3.0))
+        lines = ways(isle)
+        objects += split_tiles(ground(isle, lines, name), TILE)
+        objects += flagstones(isle, name)
+        objects += retaining_walls(isle)
+        objects += flights(isle)
+        spots["islands"].append(dict(name=name, box=[round(x, 1) for x in isle.box], rocky=isle.rocky))
+        for mk in isle.marks:
+            d, u, sq, st = isle.fields(np.array([mk["e"]]), np.array([mk["n"]]))
+            spot = dict(code=mk["code"], label=mk["label"], e=mk["e"], n=mk["n"], u=round(float(max(u[0], 0.0)), 3), water=bool(d[0] > -0.2))
+            if mk["code"] == "DR" and d[0] > 0:
+                # A Drowned waits in its stretch of water just off the shore (it feels you only within ~9 m): brought in
+                # along its line to the island till it's this far off the shore as grown.
+                ce = sum(m2["e"] for m2 in isle.marks if m2["code"] in PLACES) / max(1, sum(1 for m2 in isle.marks if m2["code"] in PLACES))
+                cn = sum(m2["n"] for m2 in isle.marks if m2["code"] in PLACES) / max(1, sum(1 for m2 in isle.marks if m2["code"] in PLACES))
+                for k in range(200):
+                    t = k / 200
+                    pe, pn = mk["e"] + (ce - mk["e"]) * t, mk["n"] + (cn - mk["n"]) * t
+                    if float(isle.fields(np.array([pe]), np.array([pn]))[0][0]) < 3.5:
+                        spot["e"], spot["n"] = round(pe, 2), round(pn, 2)
+                        break
+            spots["markers"].append(spot)
+            if mk["code"] == "DK":
+                a = ashore(isle, mk["e"], mk["n"])
+                spots["docks"].append(dict(e=mk["e"], n=mk["n"], ashore=[round(a[0], 2), round(a[1], 2), round(isle.height(*a), 3)]))
+        for (root, end), width in runs:
+            L = math.dist(root, end)
+            pieces = max(0, int((L - LANDING) / SEGMENT))
+            de, dn = (end[0] - root[0]) / (L or 1), (end[1] - root[1]) / (L or 1)
+            mid = (root[0] + de * (SEGMENT * pieces + 1.6), root[1] + dn * (SEGMENT * pieces + 1.6))
+            left = (-dn, de)  # (+1: counter-clockwise of the way out; the builder's +x on the landing)
+            deep = lambda sgn: float(isle.fields(np.array([mid[0] + sgn * left[0] * 2.55]), np.array([mid[1] + sgn * left[1] * 2.55]))[0][0])
+            # The boat moors on the side you row in from (facing his hut, where every row starts), unless that side's
+            # too shallow (the user: at his rock's landing "I need the boat to be a strange angle to dock").
+            moor = lambda sgn: (mid[0] + sgn * left[0] * 2.55, mid[1] + sgn * left[1] * 2.55)
+            facing_hut = min((1, -1), key=lambda sgn: math.dist(moor(sgn), HUT_AT))
+            facing_respite = min((1, -1), key=lambda sgn: math.dist(moor(sgn), RESPITE_AT))
+            # (his own: on the side towards the respite, where the first row goes)
+            want = facing_respite if place == "ferryman" else facing_hut
+            side = want if deep(want) > 1.0 else -want
+            spots["jetties"].append(dict(start=[round(root[0], 2), round(root[1], 2)], end=[round(end[0], 2), round(end[1], 2)],
+                                         width=width, pieces=pieces, side=side, place=place))
+        rng = random.Random(500 + k)
+        for (model, e, n, u, yaw, s) in growth(isle, lines, rng):
+            spots["growth"].append(dict(m=model, e=round(e, 2), n=round(n, 2), u=round(u, 3), yaw=round(yaw, 1), s=round(s, 2)))
+        spots["ways"] += [[[round(p[0], 2), round(p[1], 2)] for p in line] for line in lines]
+        charted["isles"].append(isle)
+        charted["places"].append(place)
+        charted["marks"].append(isle.marks)
+        charted["lines"].append(lines)
+        charted["runs"] += [(root, end, width) for (root, end), width in runs]
+    # The chart you see while rowing (ChartMap): the islands as built, drawn in ink.
+    spots["chart"] = chart.bake(charted["isles"], [CHART_NAMES[p] for p in charted["places"]], charted["places"],
+                                charted["marks"], charted["lines"], charted["runs"], [(g["m"], g["e"], g["n"], g["s"]) for g in spots["growth"]],
+                                os.path.join(TEXTURES, "hub_chart.png"), os.path.join(TEXTURES, "hub_chart_ids.png"))
+    with open(SPOTS, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(spots, f, indent=1)
+    print(f"[hub_drawn] {len(built)} islands, {len(objects)} pieces, {len(spots['growth'])} growing things, "
+          f"{len(spots['ways'])} ways, {len(spots['jetties'])} jetties, {len(spots['docks'])} landings")
+    return objects

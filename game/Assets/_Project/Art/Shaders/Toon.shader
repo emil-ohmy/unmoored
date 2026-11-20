@@ -31,6 +31,7 @@ Shader "MyGame/Toon"
         _Cutaway("Cutaway (opens between camera and Apprentice)", Float) = 0
         _InTime("In time (never stilled: the Apprentice's)", Float) = 0
         _Breathe("Breathes (the Hold's living walls: how much)", Float) = 0
+        _VertexColor("Vertex colour (the Hub's ground: painted on its vertices)", Float) = 0
     }
 
     SubShader
@@ -39,6 +40,7 @@ Shader "MyGame/Toon"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
@@ -59,6 +61,7 @@ Shader "MyGame/Toon"
             half _Cutaway;
             half _InTime;
             half _Breathe;
+            half _VertexColor;
         CBUFFER_END
 
         // The Hold's living walls (_Breathe: set on import for materials named "..._Breathe"): their surface moves along
@@ -194,6 +197,7 @@ Shader "MyGame/Toon"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -203,6 +207,7 @@ Shader "MyGame/Toon"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 half fogFactor : TEXCOORD2;
+                half3 tint : TEXCOORD3;
             };
 
             Varyings vert(Attributes input)
@@ -214,6 +219,7 @@ Shader "MyGame/Toon"
                 output.positionWS = positions.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.fogFactor = ComputeFogFactor(positions.positionCS.z);
+                output.tint = _VertexColor > 0.0 ? SRGBToLinear(input.color.rgb) : half3(1, 1, 1);
                 return output;
             }
 
@@ -229,7 +235,7 @@ Shader "MyGame/Toon"
                 lit *= smoothstep(0.35, 0.65, light.shadowAttenuation); // shadows get the same hard edge
 
                 half still = max(HallStillness(input.positionWS) * (1.0 - _InTime), _HallHeld * _InTime);
-                half3 albedo = _BaseColor.rgb;
+                half3 albedo = _BaseColor.rgb * input.tint;
                 half3 direct = albedo * lerp(_ShadowTint.rgb, 1.0, lit) * light.color;
                 half3 ambient = albedo * SampleSH(normalWS) * _AmbientStrength;
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);

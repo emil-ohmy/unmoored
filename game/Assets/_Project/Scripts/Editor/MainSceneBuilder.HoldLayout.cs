@@ -183,6 +183,14 @@ public static partial class MainSceneBuilder
             wind.maxDistance = 18f;
             wind.volume = 0.4f;
             wind.dopplerLevel = 0f;
+            // Into its mouth (open once it's let go: the way out's unseen wall stands before this) and you're
+            // swallowed: walked on into the dark, the next scene loading, the Hub (you come up into the Ferryman's hut).
+            var exit = new GameObject("Into Its Mouth (to the Hub)").AddComponent<SceneExit>();
+            exit.transform.SetParent(root, true);
+            exit.transform.position = wall + new Vector3(0f, 1.5f, 2.2f);
+            exit.size = new Vector3(3f, 3f, 1.2f);
+            exit.walkOn = Vector3.forward;
+            exit.scene = "Lab_HubLayout";
         }
         foreach (var g in spots.gates)
         {

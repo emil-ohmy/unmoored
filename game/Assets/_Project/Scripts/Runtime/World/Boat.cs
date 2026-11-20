@@ -30,6 +30,8 @@ namespace MyGame
         public float coastSpeed = 1.1f;  // resting the oar near a dock (a Crossing's talk): drifting in on its own
         public Rect lagoon = new Rect(-52f, -54f, 74f, 74f); // x, z: rowing further, the water turns you back
         public float interactRadius = 0.8f;
+        public float rowingZoom = 1.25f;  // the camera, while rowing: a little more water in view
+        public float leadSeconds = 0f;    // ...and looking ahead of the bow this far (seconds of its way: the Hub's open water)
 
         public event Action Boarded, WentHome;
         public event Action<Dock> SteppedAshore;
@@ -129,7 +131,7 @@ namespace MyGame
                 light.localPosition = Vector3.zero;
                 ResetFlickerHome(light);
             }
-            CameraRig.Instance?.SetZoom(1.25f); // a little more water in view
+            CameraRig.Instance?.SetZoom(rowingZoom); // a little more water in view
             Boarded?.Invoke();
         }
 
@@ -151,6 +153,7 @@ namespace MyGame
             if (bowLantern != null)
                 bowLantern.SetActive(false);
             CameraRig.Instance?.SetZoom(1f);
+            CameraRig.Instance?.SetLead(Vector3.zero);
             MoorAt(at, instantly: false);
             SteppedAshore?.Invoke(at);
         }
@@ -398,6 +401,8 @@ namespace MyGame
             }
             if (wake != null)
                 wake.emitting = speed + surge > 0.4f || MooredAt != null && mooredAt >= 0f;
+            if (Rowing && leadSeconds > 0f)
+                CameraRig.Instance?.SetLead(Bow * ((speed + surge) * leadSeconds));
             StepIn();
         }
 

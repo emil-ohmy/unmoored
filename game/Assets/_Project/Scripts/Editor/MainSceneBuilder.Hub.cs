@@ -155,8 +155,9 @@ public static partial class MainSceneBuilder
 
     // His hut, its roof and what's in it; the trapdoor laid open (and covered by an unseen lid, so no one falls down
     // the shaft: the Hold is another scene for now).
-    static Transform HubHutWithin(Transform parent)
+    static Transform HubHutWithin(Transform parent, Vector3? at = null)
     {
+        Vector3 HubHut = at ?? MainSceneBuilder.HubHut; // (the lab's island, or wherever a level has it: the hut's floor centre on the ground)
         var root = new GameObject("The Ferryman's Hut").transform;
         root.SetParent(parent, true);
         root.position = HubHut;

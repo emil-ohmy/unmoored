@@ -290,6 +290,7 @@ public static partial class MainSceneBuilder
             p.staggerCapacity = 99999f;
             p.barHeight = 2.5f;
             p.obols = 0;
+            p.impactSound = Clips("the_hold_impact");
             return p;
         }
         boss.handL = Part("The Hold's Left Hand", 1.1f);
@@ -304,7 +305,7 @@ public static partial class MainSceneBuilder
         boss.music = new[]
         {
             AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_1.wav"),
-            AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_2.wav"),
+            AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_turned.wav"), // (turned: its own, after the scream's build-up)
         };
         boss.wakeSound = Clips("the_hold_wake");
         boss.slamDrawSound = Clips("the_hold_slam_draw");
@@ -316,6 +317,8 @@ public static partial class MainSceneBuilder
         boss.biteSound = Clips("the_hold_bite");
         boss.hurtSound = Clips("the_hold_hurt");
         boss.roarSound = Clips("the_hold_roar");
+        boss.screamSound = Clips("the_hold_scream");
+        boss.turnMusic = AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_rise.wav");
         boss.deathSound = Clips("the_hold_death");
         return boss;
     }
@@ -370,6 +373,7 @@ public static partial class MainSceneBuilder
         s.emergeSound = Clips("kept_emerge");
         s.stepSound = Clips("kept_step");
         s.hurtSound = Clips("kept_hurt");
+        s.impactSound = Clips("kept_impact");
         s.deathSound = Clips("kept_death");
         Swoosh(go, "HandR", "KeptClaw", SouredSwoosh, 0.14f, "KeptPalm"); // (its claws' swipe)
         return s;
@@ -417,6 +421,8 @@ public static partial class MainSceneBuilder
         s.grieve.windupSound = Clips("kept_windup");
         s.blowSwingSound = Clips("kept_swipe");
         s.hurtSound = Clips("kept_hurt");
+        s.impactSound = Clips("kept_impact");
+        s.impactPitch = 0.8f; // (bigger: the same clay, deeper)
         s.deathSound = Clips("kept_death");
         Swoosh(go, "HandR", "MournerClaw", SouredSwoosh, 0.16f, "MournerPalm", 0f, "Grieve", "Lunge"); // (its claws' swipe)
         // What it carries gives off a faint pale light, from in the crook of its arm: it's what you see of it in the dark

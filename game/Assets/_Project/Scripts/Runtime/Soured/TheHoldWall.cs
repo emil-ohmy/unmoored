@@ -18,7 +18,7 @@ namespace MyGame
     //     then), and the hands sink back into the stone.
     // Its clips play on layers at once: the body (0: Dormant, Wake, Idle, Roar, Death), the face (1), each arm (2, 3); a
     // layer above Idle overrides only the bones its clip keys.
-    public sealed class TheHoldWall : MonoBehaviour, IBoss, IBossParts
+    public sealed class TheHoldWall : MonoBehaviour, IBoss, IBossParts, IBossPhaseIntro
     {
         public string title = "The Hold";
         public string epithet = "That Would Not Let Go";
@@ -66,7 +66,15 @@ namespace MyGame
         // Then it can't stop: head-first slams at you one after another, a head swept along the floor, the great hand
         // smashing down before the wall. Every time a head strikes the stone it hurts itself; nothing you strike does.
         public Transform boneFaceHand, boneHeadL, boneHeadR;
-        public float turnFor = 3.5f;
+        public float turnFor = 4.5f;      // (as long as its scream: the_hold_scream.py)
+        // Its scream as it turns (the user's, 2026-11-18): the moment the blow lands, everything stops dead, a breath;
+        // then it screams on and on in surges, and you can't move for it (braced behind the oar); the cave shakes and
+        // the pad shakes with each surge; rings of it burst from its mouth.
+        public float screamFreeze = 0.45f;
+        public static readonly float[] ScreamSurges = { 0f, 1.15f, 2.3f, 3.3f }; // (the_hold_scream.py's SURGES)
+        public AudioClip[] screamSound;
+        public AudioClip turnMusic; // the build-up under its scream (music_the_hold_rise), into phase two's music
+        public AudioClip PhaseIntro(int phase) => phase == 2 ? turnMusic : null;
         public float headSlamHurt = 16f;  // a head-first slam on the stone: what it takes from itself (about ten of them)
         public float headSweepHurt = 8f;  // a head dragged along the floor
         public float frenzyGap = 0.9f;    // turned: between one blow starting and the next (an arm still busy, the other goes)
@@ -142,6 +150,7 @@ namespace MyGame
         public float flashFor = 0.12f;
         public Color flashColour = new Color(0.55f, 0.5f, 0.6f, 1f); // (a blow landing: its skin lit pale for a moment)
         public int Wounds { get; private set; } // (tests) blows landed that harmed it
+        public float ScreamLoud { get; private set; } // (tests) how loud its scream is now (0: not screaming)
 
         void Awake()
         {
@@ -444,12 +453,37 @@ namespace MyGame
                 if (trail != null) trail.Emitting = false;
             for (int layer = 1; layer <= 3; layer++)
                 Release(layer, 0.3f);
-            Sfx.Instance?.Attack(roarSound, boneFace.position, 1f, "the_hold_roar");
+            if (screamSound != null && screamSound.Length > 0)
+                Sfx.Instance?.Attack(screamSound, boneFace.position, 1f, "the_hold_scream", 1f);
+            else
+                Sfx.Instance?.Attack(roarSound, boneFace.position, 1f, "the_hold_roar");
             Sfx.Instance?.Attack(turnSound, boneFace.position, 1f, "the_hold_turn");
+            HitStop.Trigger(screamFreeze); // (stopped dead: the scream begins in the stillness)
+            if (target != null)
+                target.Cower(turnFor + 1f); // (released as it ends: StopCowering)
             Layer("Roar", 0, duration: turnFor, fade: 0.2f);
             bool tore = false;
+            int surge = 0;
+            float nextRing = 0f, began = HitStop.Clock;
             for (float t = 0f; t < turnFor; t += Time.deltaTime)
             {
+                // The scream: each surge a hard jolt and a burst of rings; between, it keeps shaking and ringing out.
+                // (Its sound isn't held by the freeze: its surges are kept in step by the real clock, not the game's.)
+                float heard = HitStop.Clock - began, sinceSurge = 99f;
+                while (surge < ScreamSurges.Length && heard >= ScreamSurges[surge])
+                    surge++;
+                if (surge > 0)
+                    sinceSurge = heard - ScreamSurges[surge - 1];
+                float loud = Mathf.Clamp01(1f - sinceSurge / 1.1f * 0.45f) * Mathf.Clamp01((turnFor - t) / 0.3f);
+                ScreamLoud = loud;
+                CameraRig.Instance?.Shake(0.08f + 0.22f * loud + (sinceSurge < 0.15f ? 0.25f : 0f));
+                Rumble.Set(0.35f + 0.55f * loud, 0.15f + 0.6f * loud);
+                if (heard >= nextRing)
+                {
+                    nextRing = heard + (sinceSurge < 0.4f ? 0.12f : 0.22f);
+                    Vector3 mouth = boneFace.position + Flat(transform.forward).normalized * 0.8f;
+                    Effects.Instance?.ScreamRing(mouth, 9f + 7f * loud, 0.35f + 0.65f * loud);
+                }
                 aimL = Mathf.MoveTowardsAngle(aimL, 0f, 90f * Time.deltaTime);
                 aimR = Mathf.MoveTowardsAngle(aimR, 0f, 90f * Time.deltaTime);
                 turnK = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.4f) / (turnFor - 0.8f)));
@@ -464,6 +498,9 @@ namespace MyGame
                 yield return null;
             }
             turnK = 1f;
+            ScreamLoud = 0f;
+            Rumble.Stop();
+            target?.StopCowering();
             Turned = true;
             turning = false;
             Layer("Idle", 0, loop: true, fade: 0.3f);
