@@ -103,6 +103,13 @@ public static partial class MainSceneBuilder
         ("the_hub", "Assets/_Project/Scenes/Lab_HubLayout.unity", BuildHubLayoutLabFromCommandLine),
     };
 
+    // What grows each level's ground from its floors and terrain stamps (a model script, run in Blender headless: the
+    // level editor's Regrow), and the model it makes (re-imported before the rebuild).
+    public static readonly Dictionary<string, (string script, string model)> LevelGrowers = new Dictionary<string, (string, string)>
+    {
+        { "the_hub", ("art/models/environment/hub_drawn.py", "Assets/_Project/Art/Models/Environment/hub_drawn.fbx") },
+    };
+
     // Whether a code is built in this level (by its builder's own handling or the generic pieces): the editor shows the
     // others as "not built here yet".
     public static bool HubBuilds(string code) => HubOwnCodes.Contains(code) || GenericPieces.ContainsKey(code);

@@ -14,7 +14,88 @@ using UnityEngine;
 public static class LevelEditorChecks
 {
     [MenuItem("Assets/MyGame/Level Editor Self-Check")]
-    static void Menu() => Debug.Log("[LevelEditor] " + RoundTrip());
+    static void Menu() => Debug.Log("[LevelEditor] " + RoundTrip() + "\n" + TerrainRoundTrip());
+
+    // The Terrain mode: a raise stamp brushed on by the window and a round floor added at the respite's east shore,
+    // regrown in Blender: the ground there rises by about the stamp's height, and the floor stands out of the water.
+    // Then the file put back and regrown.
+    public static string TerrainRoundTrip()
+    {
+        var report = new StringBuilder();
+        var (level, scene, build) = MainSceneBuilder.EditableLevels[0];
+        string path = Path.Combine(LevelFile.Folder, level + ".json");
+        string before = File.ReadAllText(path);
+        bool ok = true;
+        void Check(bool condition, string what)
+        {
+            report.Append(condition ? "ok: " : "FAILED: ").Append(what).Append("; ");
+            ok &= condition;
+        }
+        var window = EditorWindow.GetWindow<LevelEditorWindow>();
+        var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+        var sf = BindingFlags.NonPublic | BindingFlags.Static;
+        var type = typeof(LevelEditorWindow);
+        object Call(string name, params object[] args) => type.GetMethod(name, bf).Invoke(window, args);
+        Vector3 GroundAt(Vector3 at) => (Vector3)type.GetMethod("GroundAt", sf).Invoke(null, new object[] { at });
+        // (what the ground is there: its vertex colour's A, turf 0 .. rock 1, from the grown mesh under the point)
+        float RockAt(Vector3 at)
+        {
+            var hit = Physics.RaycastAll(new Vector3(at.x, 80f, at.z), Vector3.down, 200f)
+                .Where(h => h.collider is MeshCollider && h.collider.transform.parent != null && h.collider.transform.parent.name.StartsWith("The Islands"))
+                .OrderBy(h => h.distance).FirstOrDefault();
+            var mesh = hit.collider != null ? ((MeshCollider)hit.collider).sharedMesh : null;
+            if (mesh == null || hit.triangleIndex < 0 || mesh.colors.Length == 0)
+                return -1f;
+            var tris = mesh.triangles;
+            var colours = mesh.colors;
+            var b = hit.barycentricCoordinate;
+            return colours[tris[hit.triangleIndex * 3]].a * b.x + colours[tris[hit.triangleIndex * 3 + 1]].a * b.y + colours[tris[hit.triangleIndex * 3 + 2]].a * b.z;
+        }
+        bool regrown = false;
+        try
+        {
+            build();
+            type.GetField("autoRegrow", bf).SetValue(window, false);
+            Call("RememberIds");
+            var bench = Object.FindObjectsByType<LevelEntry>(FindObjectsInactive.Include).First(e => e.level == level && e.code == "BN");
+            Vector3 spot = bench.transform.position + new Vector3(0f, 0f, 1.2f);
+            float ground0 = GroundAt(spot).y;
+            Vector3 shore = new Vector3(58f, 0f, 17f);   // (inside the new round: its shore falls off over its outer 2 m)
+            float shore0 = GroundAt(shore).y;
+            Vector3 painted = spot + new Vector3(-6f, 0f, 0f);
+            float rock0 = RockAt(painted);
+
+            type.GetField("brushKind", bf).SetValue(window, 0);   // (raise)
+            type.GetField("brushRadius", bf).SetValue(window, 3f);
+            type.GetField("brushAmount", bf).SetValue(window, 1f);
+            string stamp = (string)Call("AddStamp", GroundAt(spot));
+            type.GetField("brushKind", bf).SetValue(window, 4);   // (paint)
+            type.GetField("brushPaint", bf).SetValue(window, 4);  // (rock)
+            type.GetField("brushRadius", bf).SetValue(window, 2.5f);
+            Call("AddStamp", GroundAt(painted));
+            var file = LevelFile.Load(level);
+            file.Floors.Add(new Newtonsoft.Json.Linq.JObject { ["id"] = file.NewId("circle"), ["type"] = "circle", ["top"] = 0.5, ["e"] = 57, ["n"] = 17, ["r"] = 4 });
+            file.Save();
+            Check(LevelFile.Load(level).Find(stamp) is var sj && sj != null && (string)sj["kind"] == "raise", $"{stamp} in the file");
+            Check((bool)type.GetProperty("NeedsRegrow", bf).GetValue(window), "the ground known to be behind the file");
+
+            regrown = (bool)Call("Regrow", false, true);
+            Check(regrown, "regrown in Blender and rebuilt");
+            float ground1 = GroundAt(spot).y, shore1 = GroundAt(shore).y;
+            Check(ground1 - ground0 > 0.7f && ground1 - ground0 < 1.3f, $"the ground raised {ground1 - ground0:0.00} m under the stamp (1 asked)");
+            float rock1 = RockAt(painted);
+            Check(rock0 >= 0f && rock0 < 0.5f && rock1 > 0.8f, $"painted rock ({rock0:0.00} -> {rock1:0.00})");
+            Check(shore0 < 0.1f && shore1 > 0.4f, $"the new floor grown out of the water ({shore0:0.00} -> {shore1:0.00})");
+            Check(!(bool)type.GetProperty("NeedsRegrow", bf).GetValue(window), "the ground caught up");
+        }
+        finally
+        {
+            File.WriteAllText(path, before);
+            if (!(bool)Call("Regrow", false, true))
+                report.Append("FAILED: the ground put back; ");
+        }
+        return (ok ? "PASSED: " : "FAILED: ") + report;
+    }
 
     public static string RoundTrip()
     {

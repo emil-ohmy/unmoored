@@ -27,7 +27,9 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
    - `props`: anything placed freely: `{id, model, e, n, u?, yaw, scale, note, settings{}}`, `model` a path under
      `Art/Models` ("Environment/hub_gen_boulder").
    - `terrain`: stamps the grower applies to the ground: `{id, kind: raise|lower|flatten|smooth|paint, e, n, r,
-     amount, paint: turf|dirt|rock|shingle|way}`.
+     amount (raise/lower: metres at the middle; smooth/paint: 0..1), u (flatten: the height), paint:
+     turf|green|way|shingle|rock}`, each easing (smoothstep) from its middle to nothing at `r`, applied in the
+     file's order, heights after the levelling under what stands (hub_drawn.py `terrain`, `stamp_falloff`).
 2. **The catalogue**: everything placeable, grouped (set pieces = the marker kinds with their stickers; props = every
    environment model; creatures; interactables), with thumbnails rendered from the models. Built by script, so a new
    generated model shows up by itself.
@@ -41,7 +43,7 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
    the Scene view looks).
 5. **Terrain**: floors (islands, paths, rects) drawn and edited in the Scene view with handles (outline, radius,
    points, height); terrain stamps brushed on (raise, lower, flatten, smooth, paint the ground's kind); **Regrow**
-   reruns the grower (Blender, headless, ~1 min) and rebuilds. Later, if it's too slow to work with: the ground's
+   reruns the grower (Blender, headless, ~10 s) and rebuilds. Later, if it's too slow to work with: the ground's
    mesh made in C# for a live preview.
 
 ## The phases (one branch; each phase ends tested and is committed: the user, 2026-11-30, "yes, you can keep committing this")
@@ -99,12 +101,33 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
   can't reach the editor's code (Assembly-CSharp-Editor), hence a self-check: **run it after changing the editor**.
   **Claude's blueprint workflow** (below).
 
+- 2026-11-30, **phase 5 done** (terrain): the window's **Terrain** mode (`LevelEditorWindow.Terrain.cs`):
+  - **Floors** drawn as outlines in the Scene view (blue; dashed red when no ground grew there: a floor away from every
+    built island isn't grown, hub_drawn's BUILT / SATELLITE), clicked by the dot at their middle; the picked one has
+    handles (a round's middle and rim; a rectangle's middle, corner and turning disc; a path's points) and the panel
+    (top, sizes, a path's width, add / remove a point, note, delete). New round / rectangle / path where the view looks.
+  - **Stamps** brushed on (Raise, Lower, Flatten to the height clicked, Smooth, Paint turf / lush turf / worn way /
+    shingle / rock; radius `-` `=`), shown as tinted discs, each editable like a floor (middle, rim, a flatten's height
+    handle).
+  - Every change goes straight into the file (a drag is one step of the mode's own **Undo**); **Regrow** (toolbar, and
+    "Regrow after each change") runs Blender headless on the level's grower (`MainSceneBuilder.LevelGrowers`: the Hub's
+    is hub_drawn.py; Blender from `$BLENDER` or the newest installed), re-imports the model and rebuilds, keeping the
+    Scene view: ~10 s for Blender, ~20-30 s in all. Unsaved moves in the scene are saved first (the rebuild would lose
+    them). **Save & Rebuild / Save & Play regrow first when the ground is behind the file**: a print of what it's grown
+    from (floors, stamps, the markers' codes, labels and places: clearings and ways follow them) kept per machine in
+    `Library/LevelEditorGrown`; "Regrow ●" says so.
+  - **`LevelEditorChecks.TerrainRoundTrip()`** (and the menu's self-check): a raise stamp brushed by the window (the
+    ground rose 0.98 m of 1), a rock paint stamp (the ground's A 0.00 -> 0.96), a round floor added off the respite's
+    east shore (0.00 -> 0.49 out of the water), the print caught up; the file and the ground put back.
+
 ## Claude's blueprint workflow
 
 1. Claude drafts or changes a level in its file (`Levels/<level>.json`): floors, markers (with notes saying why), props
    (`{id, model, e, n, yaw, scale}`); `LevelFile.EnsureIds` (or the editor's Open/Save) gives new entries ids.
-2. If floors changed: regrow the islands (`tools/build-models.sh hub_drawn`, or the editor's Regrow), then rebuild the
-   scene (`MainSceneBuilder.BuildHubLayoutLabFromCommandLine()`); markers and props alone: just rebuild.
+2. If floors, stamps or markers' places changed: regrow the islands (`tools/build-models.sh hub_drawn`, or the
+   editor's Regrow), then rebuild the scene (`MainSceneBuilder.BuildHubLayoutLabFromCommandLine()`); props or yaws
+   alone: just rebuild. Ground shaping a blueprint can carry: `terrain` stamps (a rise for a lookout, a flattened
+   yard, a worn way painted where the ways don't reach).
 3. The user opens it in the Level Editor, moves, adds, deletes, saves (their saves keep every note).
 4. Claude reads what changed (`git diff` on the level file), fine-tunes (lights, dressing, tests), says what moved.
 

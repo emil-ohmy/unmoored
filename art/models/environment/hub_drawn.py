@@ -62,6 +62,21 @@ PLACES = ("HUT", "RU", "MP", "ME", "LG", "BN")     # (the ways join these, the l
 
 # ---------------------------------------------------------------- the level
 
+def terrain():
+    """The level's terrain stamps (the map editor's, 2026-11-30: docs/notes/map-editor.md): brushed on in the Unity level
+    editor, each a round of ground changed: `kind` raise / lower (by `amount` metres at its middle, easing to nothing at
+    `r`), flatten (to `u`, metres above the water), smooth (its lumps eased out), paint (`paint`: way, shingle, rock,
+    turf, green: what the ground is)."""
+    with open(LEVEL, encoding="utf-8") as f:
+        return [s for s in json.load(f).get("terrain", []) if "e" in s and "n" in s and s.get("r", 0) > 0]
+
+
+def stamp_falloff(s, E, N):
+    """How much a stamp counts at each point: 1 in its middle, easing (smoothstep) to 0 at its radius."""
+    x = np.clip(1.0 - np.hypot(E - s["e"], N - s["n"]) / s["r"], 0, 1)
+    return x * x * (3 - 2 * x)
+
+
 def level():
     with open(LEVEL, encoding="utf-8") as f:
         d = json.load(f)
@@ -271,6 +286,20 @@ class Island:
                 q = np.maximum(np.abs(E - mk["e"]) - he, np.abs(N - mk["n"]) - hn)
                 level = np.maximum(level, np.clip(1.0 - q / 1.5, 0, 1))
         top = top * (1 - level) + GROUND * level
+        # The terrain stamps' heights (the map editor's), in the order they were brushed.
+        for s in getattr(self, "stamps", []):
+            k = s.get("kind")
+            if k not in ("raise", "lower", "flatten", "smooth"):
+                continue
+            w = stamp_falloff(s, E, N)
+            if k == "raise":
+                top = top + w * s.get("amount", 0.5)
+            elif k == "lower":
+                top = top - w * s.get("amount", 0.5)
+            elif k == "flatten":
+                top = top + (s.get("u", GROUND) - top) * w
+            else:
+                top = top + (GROUND - top) * w * min(1.0, s.get("amount", 1.0))
         # The shore: shingle down to the waterline, on under the water to wading depth, then a drop.
         s = np.clip((d + SHORE) / SHORE, 0, 1)
         shingle = top + (0.02 - top) * (1 - (1 - s) ** 1.6)
@@ -505,6 +534,23 @@ def ground(isle, lines, name):
     gy, gx = np.gradient(U, STEP)
     # (B: how much greener its turf, less bare earth: the respite's, the island with the lantern, 2026-11-30)
     green = np.full(E.shape, GREENER if any(mk["code"] == "MP" for mk in isle.marks) else 0.0)
+    # The terrain stamps' paint (the map editor's): what the ground is, brushed on.
+    way, shingle, base = np.array(way, float), np.array(shingle, float), np.array(base, float)
+    for s in getattr(isle, "stamps", []):
+        if s.get("kind") != "paint":
+            continue
+        w = stamp_falloff(s, E2, N2) * min(1.0, s.get("amount", 1.0))
+        what = s.get("paint", "turf")
+        if what == "way":
+            way = np.maximum(way, w)
+        elif what == "shingle":
+            shingle = np.maximum(shingle, w)
+        elif what == "rock":
+            base = np.maximum(base, w)
+        elif what == "green":
+            green = np.maximum(green, w)
+        else:   # (turf: back to grass)
+            way, shingle, base = way * (1 - w), shingle * (1 - w), base * (1 - w)
     weights = np.stack([to_linear(np.clip(way, 0, 1)), to_linear(np.clip(shingle, 0, 1)), to_linear(green)], axis=-1)
 
     # ---- The normals, from the height field itself (so the tiles meet without a seam).
@@ -818,6 +864,7 @@ def growth(isle, lines, rng):
 
 def build():
     floors, marks = level()
+    stamps = terrain()   # (the map editor's terrain stamps, given to each island they touch)
     built = islands(floors, marks)
     objects = []
     spots = dict(islands=[], markers=[], jetties=[], docks=[], growth=[], ways=[])
@@ -829,6 +876,8 @@ def build():
     RESPITE_AT = next(((mk["e"], mk["n"]) for mk in marks if mk["code"] == "MP"), (0.0, 0.0))
     for k, data in enumerate(built):
         isle = Island(data, 100 + k)
+        b = isle.box
+        isle.stamps = [s for s in stamps if b[0] - s["r"] <= s["e"] <= b[1] + s["r"] and b[2] - s["r"] <= s["n"] <= b[3] + s["r"]]
         name = ("Rock" if isle.rocky else "Isle") + str(k)
         isle.name = name   # (growth reads the ground's rock and turf by it: rockness)
         place = "rock" if isle.rocky else "ferryman" if any(mk["code"] == "HUT" for mk in isle.marks) else "respite"

@@ -15,8 +15,9 @@ using UnityEngine;
 // tools: clicking any piece of a set piece selects the whole of it. The panel below the palette edits the selected
 // entry's label and note. Save writes every entry back into the level's file (moved, turned, scaled, added, deleted:
 // nothing else in it is touched); Save & Rebuild rebuilds the scene from the file (what's placed comes alive: its
-// lights, colliders, behaviour); Save & Play does that and plays from where the Scene view looks.
-public sealed class LevelEditorWindow : EditorWindow
+// lights, colliders, behaviour); Save & Play does that and plays from where the Scene view looks. The Terrain mode
+// (LevelEditorWindow.Terrain.cs) shapes the ground: the floors, and stamps brushed on, regrown in Blender.
+public sealed partial class LevelEditorWindow : EditorWindow
 {
     [MenuItem("Window/MyGame/Level Editor")]
     static void Open() => GetWindow<LevelEditorWindow>("Level Editor");
@@ -50,6 +51,7 @@ public sealed class LevelEditorWindow : EditorWindow
         Selection.selectionChanged -= OnSelectionChanged;
         EditorApplication.playModeStateChanged -= OnPlayMode;
         Disarm();
+        FlushTerrain(false);
     }
 
     // ---- The entries in the open scene
@@ -72,8 +74,10 @@ public sealed class LevelEditorWindow : EditorWindow
             if (GUILayout.Button(LevelOpen ? "Reopen" : "Open", EditorStyles.toolbarButton))
                 OpenLevel();
             GUILayout.FlexibleSpace();
-            using (new EditorGUI.DisabledScope(!LevelOpen || EditorApplication.isPlayingOrWillChangePlaymode))
+            using (new EditorGUI.DisabledScope(!LevelOpen || EditorApplication.isPlayingOrWillChangePlaymode || Growing))
             {
+                if (GUILayout.Button(new GUIContent(NeedsRegrow ? "Regrow ●" : "Regrow", "Grow the ground again from the file's floors, stamps and set pieces (Blender, ~10 s), then rebuild"), EditorStyles.toolbarButton))
+                    Regrow();
                 if (GUILayout.Button("Save", EditorStyles.toolbarButton))
                     Save();
                 if (GUILayout.Button("Save & Rebuild", EditorStyles.toolbarButton))
@@ -89,6 +93,21 @@ public sealed class LevelEditorWindow : EditorWindow
         }
         if (!string.IsNullOrEmpty(status))
             EditorGUILayout.LabelField(status, EditorStyles.miniLabel);
+
+        var newMode = (Mode)GUILayout.Toolbar((int)mode, new[] { "Place", "Terrain" });
+        if (newMode != mode)
+        {
+            Disarm();
+            brushing = false;
+            FlushTerrain(false);
+            mode = newMode;
+            SceneView.RepaintAll();
+        }
+        if (mode == Mode.Terrain)
+        {
+            DrawTerrain();
+            return;
+        }
 
         using (new EditorGUILayout.HorizontalScope())
         {
@@ -226,6 +245,7 @@ public sealed class LevelEditorWindow : EditorWindow
     // how many changed.
     int Save()
     {
+        FlushTerrain(false);
         var file = LevelFile.Load(Level.level);
         int changed = 0, added = 0, removed = 0;
         var inScene = new HashSet<string>();
@@ -338,11 +358,21 @@ public sealed class LevelEditorWindow : EditorWindow
     {
         Disarm();
         Save();
+        // (the ground first, if what it's grown from has changed: a floor, a stamp, a set piece moved)
+        if (NeedsRegrow && MainSceneBuilder.LevelGrowers.ContainsKey(Level.level))
+            Regrow(play);
+        else
+            Rebuild(play);
+    }
+
+    // The scene built again from the file, the Scene view kept where it was; played from there if asked.
+    void Rebuild(bool play)
+    {
         var view = SceneView.lastActiveSceneView;
         Vector3 pivot = view != null ? view.pivot : Vector3.zero;
         Quaternion rotation = view != null ? view.rotation : Quaternion.identity;
         float size = view != null ? view.size : 10f;
-        EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+        // (no "save the scene?": it's built from the file, all of which was just saved)
         Level.build();
         if (view != null)
         {
@@ -410,6 +440,11 @@ public sealed class LevelEditorWindow : EditorWindow
 
     void OnSceneGUI(SceneView view)
     {
+        if (mode == Mode.Terrain && LevelOpen)
+        {
+            TerrainSceneGUI(view);
+            return;
+        }
         if (armed == null || !LevelOpen)
             return;
         var ev = Event.current;
