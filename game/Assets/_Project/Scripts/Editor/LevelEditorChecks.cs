@@ -14,7 +14,67 @@ using UnityEngine;
 public static class LevelEditorChecks
 {
     [MenuItem("Assets/MyGame/Level Editor Self-Check")]
-    static void Menu() => Debug.Log("[LevelEditor] " + RoundTrip() + "\n" + TerrainRoundTrip());
+    static void Menu() => Debug.Log("[LevelEditor] " + RoundTrip() + "\n" + TerrainRoundTrip() + "\n" + HoldRoundTrip());
+
+    // The Hold's level in the editor: every marker has its entry (or its handle), an untouched save changes nothing; its
+    // lantern post moved, a Laden placed: the file has them, and rebuilt, the scene (the post where it was moved, the
+    // Laden alive). Then the file put back and rebuilt. (No regrow: the post is built at its marker.)
+    public static string HoldRoundTrip()
+    {
+        var report = new StringBuilder();
+        int index = System.Array.FindIndex(MainSceneBuilder.EditableLevels, l => l.level == "the_hold_spiral");
+        var (level, scene, build) = MainSceneBuilder.EditableLevels[index];
+        string path = Path.Combine(LevelFile.Folder, level + ".json");
+        string before = File.ReadAllText(path);
+        bool ok = true;
+        void Check(bool condition, string what)
+        {
+            report.Append(condition ? "ok: " : "FAILED: ").Append(what).Append("; ");
+            ok &= condition;
+        }
+        var window = EditorWindow.GetWindow<LevelEditorWindow>();
+        var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+        var type = typeof(LevelEditorWindow);
+        int levelWas = (int)type.GetField("levelIndex", bf).GetValue(window);
+        try
+        {
+            type.GetField("levelIndex", bf).SetValue(window, index);
+            build();
+            type.GetMethod("RememberIds", bf).Invoke(window, null);
+            var file0 = LevelFile.Load(level);
+            var entries = Object.FindObjectsByType<LevelEntry>(FindObjectsInactive.Include).Where(e => e.level == level).ToArray();
+            var missing = file0.Markers.OfType<Newtonsoft.Json.Linq.JObject>().Select(m => (string)m["id"]).Where(id => entries.All(e => e.id != id)).ToArray();
+            Check(missing.Length == 0, missing.Length == 0 ? $"all {entries.Length} markers have their entries" : "no entry for " + string.Join(", ", missing));
+            int changed = (int)type.GetMethod("Save", bf).Invoke(window, null);
+            Check(changed == 0 && File.ReadAllText(path) == before, "an untouched save changes nothing");
+
+            var post = entries.First(e => e.code == "MP");
+            post.transform.position += new Vector3(1f, 0f, 0.5f);
+            Vector3 movedTo = post.transform.position;
+            Vector3 lademAt = movedTo + new Vector3(3f, 0f, 0f);
+            type.GetField("armed", bf).SetValue(window, LevelCatalogue.Items.First(i => i.code == "LA"));
+            type.GetMethod("PlaceArmed", bf).Invoke(window, new object[] { lademAt });
+            type.GetField("armed", bf).SetValue(window, null);
+            type.GetMethod("Save", bf).Invoke(window, null);
+            var file = LevelFile.Load(level);
+            var pj = file.Find(post.id);
+            Check(pj != null && Mathf.Abs((float)pj["e"] - movedTo.x) < 0.01f && Mathf.Abs((float)pj["n"] - movedTo.z) < 0.01f, $"{post.id} moved in the file");
+            var laden = file.Markers.OfType<Newtonsoft.Json.Linq.JObject>().LastOrDefault(m => (string)m["code"] == "LA");
+            Check(laden != null, "the Laden in the file");
+
+            build();
+            var postNow = Object.FindAnyObjectByType<MooringPost>();
+            Check(postNow != null && Vector2.Distance(new Vector2(postNow.transform.position.x, postNow.transform.position.z), new Vector2(movedTo.x, movedTo.z)) < 0.05f, "the post rebuilt where it was moved");
+            Check(laden != null && Object.FindObjectsByType<LevelEntry>(FindObjectsInactive.Include).Any(e => e.id == (string)laden["id"] && e.GetComponentInChildren<Soured>(true) != null), "the Laden rebuilt, alive");
+        }
+        finally
+        {
+            File.WriteAllText(path, before);
+            build();
+            type.GetField("levelIndex", bf).SetValue(window, levelWas);
+        }
+        return (ok ? "PASSED: " : "FAILED: ") + report;
+    }
 
     // The Terrain mode: a raise stamp brushed on by the window and a round floor added at the respite's east shore,
     // regrown in Blender: the ground there rises by about the stamp's height, and the floor stands out of the water.
@@ -32,6 +92,7 @@ public static class LevelEditorChecks
             ok &= condition;
         }
         var window = EditorWindow.GetWindow<LevelEditorWindow>();
+        typeof(LevelEditorWindow).GetField("levelIndex", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 0);   // (the Hub)
         var bf = BindingFlags.NonPublic | BindingFlags.Instance;
         var sf = BindingFlags.NonPublic | BindingFlags.Static;
         var type = typeof(LevelEditorWindow);
@@ -113,6 +174,7 @@ public static class LevelEditorChecks
         {
             build();
             var window = EditorWindow.GetWindow<LevelEditorWindow>();
+            typeof(LevelEditorWindow).GetField("levelIndex", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 0);   // (the Hub)
             var bf = BindingFlags.NonPublic | BindingFlags.Instance;
             var type = typeof(LevelEditorWindow);
             type.GetMethod("RememberIds", bf).Invoke(window, null);

@@ -328,8 +328,20 @@ public sealed partial class LevelEditorWindow
                     UndoTerrain();
         }
 
-        // The brush.
+        // The brush (where the level's grower reads stamps).
         EditorGUILayout.Space(4);
+        if (!MainSceneBuilder.LevelGrowers[Level.level].stamps)
+        {
+            brushing = false;
+            EditorGUILayout.HelpBox($"{Level.level}'s grower doesn't read terrain stamps: shape it with its floors.", MessageType.None);
+        }
+        else
+            DrawBrush();
+        DrawFloorsAndStamps(file);
+    }
+
+    void DrawBrush()
+    {
         EditorGUILayout.LabelField("Brush", EditorStyles.boldLabel);
         using (new EditorGUILayout.HorizontalScope())
         {
@@ -353,7 +365,10 @@ public sealed partial class LevelEditorWindow
             brushAmount = EditorGUILayout.Slider(new GUIContent("Strength", "0..1"), Mathf.Min(brushAmount, 1f), 0.1f, 1f);
         else
             EditorGUILayout.LabelField(" ", "Flattens to the height where you click", EditorStyles.miniLabel);
+    }
 
+    void DrawFloorsAndStamps(LevelFile file)
+    {
         // New floors.
         EditorGUILayout.Space(4);
         EditorGUILayout.LabelField("Floors (the islands' shapes)", EditorStyles.boldLabel);

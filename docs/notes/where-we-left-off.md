@@ -446,3 +446,11 @@ community-vibe"; "The lamppost shouldnt be on a strange castle-wall"; keep the r
     (hub_foliage's new **ivy**: three climbing vines with flat leaves, a patch set against a wall; IvyTurn).
 - Both Hub scenes rebuilt; Hub tests pass.
 
+**2026-11-30 (later): the map editor** (branch `feature/map-editor`, from main after merging feature/ai-models; the
+user: "I want actual assets to place... you creating a blueprint, then I can adjust stuff afterwards"; "We can go for
+large ambitions here!!"). **Window > MyGame > Level Editor**, in Unity, on the Hub (`the_hub`) and the Hold
+(`the_hold_spiral`): a palette of every set piece and prop with thumbnails, placed by clicking in the Scene view, moved,
+turned, scaled, deleted with Unity's tools, saved into the level file (the source of truth, as ever); Save & Rebuild /
+Save & Play; a Terrain mode (floors with handles, stamps brushed on, Regrow in Blender ~10-15 s). Everything about it,
+its phases and Claude's blueprint workflow: [map-editor](map-editor.md). Phases 1-6 done and committed on the branch;
+**not yet tried by the user**. Run `LevelEditorChecks` (Assets > MyGame > Level Editor Self-Check) after changing it.

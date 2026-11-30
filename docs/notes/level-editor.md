@@ -3,6 +3,9 @@
 Since 2026-11-02 the user lays out levels in the repo's own level editor (`tools/level-editor.sh [level]`: a page at
 http://localhost:8777, its server saves straight to `game/Assets/_Project/Levels/<level>.json`, format "level/2").
 
+- **Since 2026-11-30 there's also a level editor in Unity** (Window > MyGame > Level Editor: real models placed in the
+  Scene view, the ground shaped and regrown; the Hub and the Hold): see [map-editor](map-editor.md). Both write the same
+  file and keep what the other wrote (ids, props, terrain stamps, notes).
 - Floors: path {points, width}, circle {e, n, r}, rect {e, n, w, h, rot}, each with `top`; markers {code, label, note};
   free notes. Every floor and marker can carry a `note`: the user's intent ("a flat wall here", "a door of eyes,
   hints at a future path, says '...'"): read every note before building, and say how each was read.

@@ -178,7 +178,7 @@ public sealed partial class LevelEditorWindow : EditorWindow
                     EditorGUI.DrawRect(pic, new Color(0.2f, 0.21f, 0.25f));
                     GUI.Label(pic, item.code ?? "?", new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 15 });
                 }
-                if (!item.built)
+                if (item.kind == "marker" && !MainSceneBuilder.LevelBuilds(Level.level, item.code))
                     GUI.Label(new Rect(pic.x, pic.y, pic.width, 14f), "not built here", new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = new Color(1f, 0.6f, 0.4f) } });
                 GUI.Label(new Rect(rect.x, rect.yMax - 16f, cell, 16f), new GUIContent(item.name, item.name), new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.UpperCenter, clipping = TextClipping.Clip });
                 if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
@@ -233,7 +233,15 @@ public sealed partial class LevelEditorWindow : EditorWindow
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
-        if (!System.IO.File.Exists(Level.scene))
+        // (every entry given its id in the file, where it has none: the editor and the scene know them by it)
+        var file = LevelFile.Load(Level.level);
+        int given = file.EnsureIds();
+        if (given > 0)
+        {
+            file.Save();
+            Level.build();
+        }
+        else if (!System.IO.File.Exists(Level.scene))
             Level.build();
         else
             EditorSceneManager.OpenScene(Level.scene);
@@ -400,6 +408,10 @@ public sealed partial class LevelEditorWindow : EditorWindow
             return;
         SessionState.SetBool(PlaySpotKey + ".set", false);
         var spot = SessionState.GetVector3(PlaySpotKey, Vector3.zero);
+        // (a level that opens with a moment of its own, the Hold's lying in the dark: over at once, you're put here)
+        var opening = FindAnyObjectByType<TheOpening>();
+        if (opening != null)
+            opening.Skip();
         var apprentice = FindAnyObjectByType<Apprentice>();
         if (apprentice != null)
             apprentice.Teleport(spot + Vector3.up * 0.05f);

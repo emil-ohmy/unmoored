@@ -120,6 +120,23 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
     ground rose 0.98 m of 1), a rock paint stamp (the ground's A 0.00 -> 0.96), a round floor added off the respite's
     east shore (0.00 -> 0.49 out of the water), the print caught up; the file and the ground put back.
 
+- 2026-11-30, **phase 6 done** (the Hold): `the_hold_spiral` is the editor's second level (`EditableLevels`,
+  `LevelGrowers`: hold_drawn.py, ~15 s, no stamps: its floor is flat stone, so the Terrain mode shows only its floors).
+  Its file has ids now (the editor's Open writes any missing). `MainSceneBuilder.HoldLayout`:
+  - **Entries** for what's built at its marker: the Mourner, the post, the Warm Stone, the Obol caches (these keep a
+    yaw from the file if it has one), the floor messages, the voice, the signposts.
+  - **Handles** for what hold_drawn works out from its marker (`HoldGrownCodes`: eyes, faces, hands set into the
+    nearest wall; the Kept torn out of it; the seal and the shortcut across the way; the door of eyes; the illusory
+    walls; the Boss; the start; the drips): an empty entry at the marker's own place, labelled in the Scene view by a
+    clickable icon ("◇ EYE · ..."); moved and saved, Regrow puts its pieces anew (Save & Rebuild does it, the print
+    having changed).
+  - Any other kind placed (a creature, a find, a provision) built by the generic pieces; props as in the Hub (one
+    shared helper now: `PlaceLevelProps`; entries and handles: `LevelEntryAt`, `LevelHandleAt`).
+  - Save & Play skips the opening (TheOpening.Skip) and puts you where the Scene view looks.
+  - **`LevelEditorChecks.HoldRoundTrip()`**: all 49 markers have an entry or a handle, an untouched save changes nothing;
+    the post moved and a Laden placed are in the file and rebuilt (the post where it was moved, the Laden alive).
+    HoldLayoutTests and HubLayoutTests pass.
+
 ## Claude's blueprint workflow
 
 1. Claude drafts or changes a level in its file (`Levels/<level>.json`): floors, markers (with notes saying why), props

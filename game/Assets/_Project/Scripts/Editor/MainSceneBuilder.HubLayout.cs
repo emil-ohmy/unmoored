@@ -431,33 +431,7 @@ public static partial class MainSceneBuilder
 
         // ---- Props (the map editor's, 2026-11-30): anything placed freely, a model where the level file says, its yaw and
         // scale its own; set on the ground where no height's given. Painted if it's a generated model (its texture made).
-        Physics.SyncTransforms();
-        foreach (var prop in HubProps())
-        {
-            float u = prop.hasU ? prop.u : (Physics.Raycast(new Vector3(prop.e, 40f, prop.n), Vector3.down, out var propGround, 80f) ? propGround.point.y : 0f);
-            var go = new GameObject($"Prop · {prop.model.Split('/').Last()}");
-            go.transform.position = new Vector3(prop.e, u, prop.n);
-            go.transform.SetParent(root, true);
-            var entry = go.AddComponent<LevelEntry>();
-            entry.level = HubLevelName;
-            entry.id = prop.id;
-            entry.kind = "prop";
-            entry.code = prop.model;
-            entry.builtYaw = prop.yaw;
-            if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/{prop.model}.fbx") == null)
-            {
-                Debug.LogWarning($"[MainSceneBuilder] prop {prop.id}: no model Art/Models/{prop.model}.fbx");
-                continue;
-            }
-            var model = Place(prop.model, go.transform.position, prop.yaw);
-            string texture = prop.model.Split('/').Last();
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{texture}.png") != null)
-                PaintGenerated(model, texture);
-            model.transform.SetParent(go.transform, true);
-            if (prop.scale > 0f && !Mathf.Approximately(prop.scale, 1f))
-                scaled.Add((go.transform, prop.scale));
-            Static(go);
-        }
+        PlaceLevelProps(HubLevelName, root);
         foreach (var (t, s) in scaled)
             t.localScale = Vector3.one * s;
 
@@ -734,18 +708,6 @@ public static partial class MainSceneBuilder
             id = (string)m["id"], code = (string)m["code"], label = (string)m["label"] ?? "", e = (float?)m["e"] ?? 0f,
             n = (float?)m["n"] ?? 0f, hasYaw = m["yaw"] != null, yaw = (float?)m["yaw"] ?? 0f, scale = (float?)m["scale"] ?? 1f,
         }).ToList();
-    }
-
-    // The level file's props (the map editor's, 2026-11-30): read with Newtonsoft, so a prop's fields are only what it has.
-    sealed class HubProp { public string id, model; public float e, n, u, yaw, scale = 1f; public bool hasU; }
-    static List<HubProp> HubProps()
-    {
-        var file = LevelFile.Load(HubLevelName);
-        return file.Props.OfType<Newtonsoft.Json.Linq.JObject>().Select(p => new HubProp
-        {
-            id = (string)p["id"], model = (string)p["model"], e = (float?)p["e"] ?? 0f, n = (float?)p["n"] ?? 0f,
-            hasU = p["u"] != null, u = (float?)p["u"] ?? 0f, yaw = (float?)p["yaw"] ?? 0f, scale = (float?)p["scale"] ?? 1f,
-        }).Where(p => !string.IsNullOrEmpty(p.model)).ToList();
     }
 
     const float WreckTurn = 70f; // (the wreck's yaw from facing the cage)

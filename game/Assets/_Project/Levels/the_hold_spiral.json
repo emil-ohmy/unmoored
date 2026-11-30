@@ -5,6 +5,7 @@
  "notes_for_the_builder": "The first level: one winding path spiralling inward, a turn and a third (about 190 m), an optional side way north to a grotto with a Warm Stone, the Boss in the chamber at the centre (entered from the south, its face on the north wall). The Kept: one, then two, then two more (and one in the grotto). A Mooring post at the end of the first stretch, and a one-way shortcut from the antechamber back down to it (the walk back to the Boss is short). The tutorial's messages on the floor: the genre's template, then the dry line.",
  "floors": [
   {
+   "id": "path-1",
    "type": "path",
    "top": 0.5,
    "width": 6.5,
@@ -185,6 +186,7 @@
    "note": "The way: a turn and a third, winding inward"
   },
   {
+   "id": "circle-1",
    "type": "circle",
    "top": 0.5,
    "e": 0,
@@ -193,6 +195,7 @@
    "note": "Its chamber: the First of the Kept (the Hold's Boss since 2026-11-23; the user: \"the arena is very small, if this thing is supposed to move around\"): radius 10.5, its middle 1.5 m north (was radius 6 at 0, 0, sized for the Hold's arms). About 21 m across, 15 m from the way in to its wall; 2 m of rock left to the way where it bends in (the south-west), 3.5 m and more elsewhere"
   },
   {
+   "id": "path-2",
    "type": "path",
    "top": 0.5,
    "width": 3.5,
@@ -217,6 +220,7 @@
    "note": "The optional way: narrow, easy to miss"
   },
   {
+   "id": "circle-2",
    "type": "circle",
    "top": 0.5,
    "e": -11.5,
@@ -225,6 +229,7 @@
    "note": "Lets create a large door consisting of giant eyes here. Its a new object, it hints of a future path. When you try interacting with it, it just says \"...\""
   },
   {
+   "id": "path-3",
    "type": "path",
    "top": 0.5,
    "width": 3,
@@ -241,6 +246,7 @@
    "note": "The shortcut: one way, opened from the antechamber"
   },
   {
+   "id": "rect-1",
    "type": "rect",
    "top": 0.5,
    "e": -11.25,
@@ -250,6 +256,7 @@
    "rot": 0
   },
   {
+   "id": "path-4",
    "type": "path",
    "top": 0.5,
    "width": 2.6,
@@ -272,54 +279,63 @@
  ],
  "markers": [
   {
+   "id": "start-1",
    "code": "START",
    "label": "You wake here, on the stone",
    "e": -26.8,
    "n": 15.5
   },
   {
+   "id": "voice-1",
    "code": "VOICE",
    "label": "*Dodge*, Apprentice. / {dodge} to dodge, {light} to strike. You'll be doing a great deal of both. Mostly the first.",
    "e": -29.3,
    "n": 8.4
   },
   {
+   "id": "kp-1",
    "code": "KP",
    "label": "One of the Kept, alone: the first lesson",
    "e": -27.5,
    "n": -10
   },
   {
+   "id": "mp-1",
    "code": "MP",
    "label": "Mooring post: your first lantern",
    "e": -4.4,
    "n": -24.7
   },
   {
+   "id": "voice-2",
    "code": "VOICE",
    "label": "Light the *Mooring post*. / Rest at it ({interact}) to light it. Everything you scattered gets back up. That's the deal.",
    "e": -8.9,
    "n": -27.5
   },
   {
+   "id": "kp-2",
    "code": "KP",
    "label": "Kept ×2, together",
    "e": 18.6,
    "n": -16.8
   },
   {
+   "id": "kp-3",
    "code": "KP",
    "label": "",
    "e": 20.9,
    "n": -13.1
   },
   {
+   "id": "voice-3",
    "code": "VOICE",
    "label": "Mind your *health*, Apprentice. / {heal} to heal. You won't have many. You'll want more. Everyone does.",
    "e": 23.3,
    "n": 2
   },
   {
+   "id": "sign-1",
    "code": "SIGN",
    "label": "Hidden path. / Not very hidden.",
    "note": "A signpost (was the voice): the start of the hidden way.",
@@ -327,6 +343,7 @@
    "n": 21.2
   },
   {
+   "id": "mrn-1",
    "code": "MRN",
    "label": "The Mourner",
    "note": "Guards the grotto at the end of the hidden way: harder than the Kept, the Hold's lesson in the perfect block.",
@@ -334,42 +351,49 @@
    "n": 32.4
   },
   {
+   "id": "kp-4",
    "code": "KP",
    "label": "A Kept, guarding it",
    "e": -8.6,
    "n": 32.7
   },
   {
+   "id": "ws-1",
    "code": "WS",
    "label": "Warm Stone: more health, for good",
    "e": -10.5,
    "n": 35.1
   },
   {
+   "id": "ob-1",
    "code": "OB",
    "label": "Obols",
    "e": -13,
    "n": 36.3
   },
   {
+   "id": "kp-5",
    "code": "KP",
    "label": "Kept ×2, the last of them",
    "e": -16.8,
    "n": 6.1
   },
   {
+   "id": "kp-6",
    "code": "KP",
    "label": "",
    "e": -17.3,
    "n": 2.4
   },
   {
+   "id": "sg-1",
    "code": "SG",
    "label": "Shortcut: opens from the antechamber, back to the post",
    "e": -2.9,
    "n": -20.6
   },
   {
+   "id": "ag-1",
    "code": "AG",
    "label": "Its arena: sealed while it fights",
    "e": 0,
@@ -377,6 +401,7 @@
    "note": "Where the way in meets the chamber (moved out with it, 2026-11-23: was n -6.1)"
   },
   {
+   "id": "hold-1",
    "code": "HOLD",
    "label": "The First of the Kept",
    "e": 0,
@@ -384,138 +409,161 @@
    "note": "It stands here, its back to its wall (a metre behind: the way out's tunnel in it, hidden behind it), facing the way in: about 10 m from the seal to its reach. In place of the Hold, That Would Not Let Go (shelved, 2026-11-23; its face was at n 1)"
   },
   {
+   "id": "eye-1",
    "code": "EYE",
    "label": "",
    "e": -34.4,
    "n": 3
   },
   {
+   "id": "eye-2",
    "code": "EYE",
    "label": "",
    "e": -16.9,
    "n": -16.9
   },
   {
+   "id": "eye-3",
    "code": "EYE",
    "label": "",
    "e": 3.8,
    "n": -21.7
   },
   {
+   "id": "eye-4",
    "code": "EYE",
    "label": "",
    "e": 19,
    "n": -5.1
   },
   {
+   "id": "eye-5",
    "code": "EYE",
    "label": "",
    "e": 23.3,
    "n": 13.4
   },
   {
+   "id": "eye-6",
    "code": "EYE",
    "label": "",
    "e": 10.8,
    "n": 23.3
   },
   {
+   "id": "eye-7",
    "code": "EYE",
    "label": "",
    "e": -10.1,
    "n": 21.7
   },
   {
+   "id": "eye-8",
    "code": "EYE",
    "label": "",
    "e": -18.7,
    "n": 13.1
   },
   {
+   "id": "eye-9",
    "code": "EYE",
    "label": "",
    "e": -11.4,
    "n": -4.1
   },
   {
+   "id": "eye-10",
    "code": "EYE",
    "label": "",
    "e": -6.7,
    "n": -8.6
   },
   {
+   "id": "face-1",
    "code": "FACE",
    "label": "",
    "e": -21.2,
    "n": -12.2
   },
   {
+   "id": "face-2",
    "code": "FACE",
    "label": "",
    "e": 10.6,
    "n": -18.4
   },
   {
+   "id": "face-3",
    "code": "FACE",
    "label": "",
    "e": 18.6,
    "n": 18.6
   },
   {
+   "id": "face-4",
    "code": "FACE",
    "label": "",
    "e": -15,
    "n": 17.9
   },
   {
+   "id": "face-5",
    "code": "FACE",
    "label": "",
    "e": -9.5,
    "n": -6.6
   },
   {
+   "id": "hand-1",
    "code": "HAND",
    "label": "",
    "e": -11.7,
    "n": -20.3
   },
   {
+   "id": "hand-2",
    "code": "HAND",
    "label": "",
    "e": 28,
    "n": -2.5
   },
   {
+   "id": "hand-3",
    "code": "HAND",
    "label": "",
    "e": 3.5,
    "n": 24.8
   },
   {
+   "id": "hand-4",
    "code": "HAND",
    "label": "",
    "e": -21.6,
    "n": 0
   },
   {
+   "id": "hand-5",
    "code": "HAND",
    "label": "",
    "e": -3.2,
    "n": -9.7
   },
   {
+   "id": "drip-1",
    "code": "DRIP",
    "label": "Drips all through it",
    "e": 6,
    "n": 18
   },
   {
+   "id": "eyed-1",
    "code": "EYED",
    "label": "",
    "e": -10.5,
    "n": 39
   },
   {
+   "id": "sign-2",
    "code": "SIGN",
    "label": "There might be illusionary walls.",
    "note": "The homage to the Souls games (the user's, 2026-11-17): a signpost by the grotto's west wall (the first illusory wall).",
@@ -523,6 +571,7 @@
    "n": 33.8
   },
   {
+   "id": "iw-1",
    "code": "IW",
    "label": "",
    "note": "The homage to the Souls games (the user's, 2026-11-17): an illusory wall: it looks like the grotto's wall; struck, it fades away.",
@@ -530,6 +579,7 @@
    "n": 35.45
   },
   {
+   "id": "msg-1",
    "code": "MSG",
    "label": "Don't give up skeleton.",
    "note": "The homage to the Souls games (the user's, 2026-11-17): behind the first illusory wall.",
@@ -537,6 +587,7 @@
    "n": 35.6
   },
   {
+   "id": "iw-2",
    "code": "IW",
    "label": "",
    "note": "The homage to the Souls games (the user's, 2026-11-17): the second illusory wall.",
@@ -544,6 +595,7 @@
    "n": 35.7
   },
   {
+   "id": "msg-2",
    "code": "MSG",
    "label": "Amazing chest ahead",
    "note": "The homage to the Souls games (the user's, 2026-11-17): behind the second.",
@@ -551,6 +603,7 @@
    "n": 35.8
   },
   {
+   "id": "iw-3",
    "code": "IW",
    "label": "",
    "note": "The homage to the Souls games (the user's, 2026-11-17): the third illusory wall.",
@@ -558,6 +611,7 @@
    "n": 35.95
   },
   {
+   "id": "msg-3",
    "code": "MSG",
    "label": "Try finger?",
    "note": "The homage to the Souls games (the user's, 2026-11-17): behind the third.",
@@ -565,6 +619,7 @@
    "n": 36.05
   },
   {
+   "id": "iw-4",
    "code": "IW",
    "label": "",
    "note": "The homage to the Souls games (the user's, 2026-11-17): the fourth illusory wall.",
@@ -572,6 +627,7 @@
    "n": 36.1
   },
   {
+   "id": "ob-2",
    "code": "OB",
    "label": "Obols",
    "note": "The homage to the Souls games (the user's, 2026-11-17): behind the last wall: an Obol cache (the amazing chest).",
@@ -605,5 +661,7 @@
    "e": -14,
    "n": 11.5
   }
- ]
+ ],
+ "props": [],
+ "terrain": []
 }

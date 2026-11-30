@@ -19,7 +19,16 @@ public static partial class MainSceneBuilder
     const string HoldLayoutData = "Assets/_Project/Levels/the_hold_spiral.json";
 
     // The level (format "level/2", metres: e east, n north; its floors are the cave builder's, not read here).
-    [System.Serializable] sealed class LevelMarker { public string code, label, note; public float e, n; }
+    [System.Serializable] sealed class LevelMarker { public string id, code, label, note; public float e, n; }
+
+    const string HoldLevelName = "the_hold_spiral"; // (LevelEntry.level: Levels/the_hold_spiral.json)
+    // The codes this builder makes itself (the editor's palette marks the rest that the generic pieces don't make).
+    static readonly HashSet<string> HoldOwnCodes = new HashSet<string>
+        { "EYE", "FACE", "HAND", "KP", "MRN", "MP", "WS", "OB", "MSG", "VOICE", "HOLD", "AG", "SG", "SIGN", "IW", "EYED", "DRIP", "START" };
+    // Of those, the ones hold_drawn.py works its pieces out from (set into a wall, torn out of one, across the way...),
+    // or built over the whole level: in the editor, a handle at the marker's place (moved, they follow on Regrow).
+    static readonly HashSet<string> HoldGrownCodes = new HashSet<string>
+        { "EYE", "FACE", "HAND", "KP", "HOLD", "AG", "SG", "IW", "EYED", "DRIP", "START" };
     [System.Serializable] sealed class LevelData { public string format, name; public float scale = 1f; public LevelMarker[] markers; }
     // Where hold_drawn.py put the set pieces in its cave (its metres: the scene's; e, n, u).
     [System.Serializable] sealed class LevelSpot { public string what; public float[] at, normal; }
@@ -62,6 +71,18 @@ public static partial class MainSceneBuilder
         Vector3 V(float[] a) => new Vector3(a[0], a[2], a[1]);          // (e, n, u: the scene's x, z, y)
         Vector3 Flat(float[] a) => new Vector3(a[0], Floor, a[1]);     // (e, n on the floor)
         IEnumerable<LevelMarker> Markers(string code) => data.markers.Where(m => m.code == code);
+        // (the map editor's, 2026-11-30: each marker's id and yaw from the file; ids given where it has none, in memory:
+        // the editor's Open writes them)
+        var file = LevelFile.Load(HoldLevelName);
+        if (file.EnsureIds() > 0)
+            Debug.LogWarning("[MainSceneBuilder] the Hold's level file has markers without ids: open it in the Level Editor to give them theirs");
+        var fileMarks = file.Markers.OfType<Newtonsoft.Json.Linq.JObject>().ToArray();
+        for (int i = 0; i < data.markers.Length && i < fileMarks.Length; i++)
+            data.markers[i].id = (string)fileMarks[i]["id"];
+        var yaws = fileMarks.Where(j => j["yaw"] != null).ToDictionary(j => (string)j["id"], j => (float)j["yaw"]);
+        float Yaw(LevelMarker m, float derived) => m.id != null && yaws.TryGetValue(m.id, out var y) ? y : derived;
+        Transform Entry(LevelMarker m, float yaw) =>
+            LevelEntryAt(root, HoldLevelName, m.id, m.code, m.label, At(m), yaw, m.id == null || !yaws.ContainsKey(m.id));
 
         // The cave, grown round the level's floors (hold_drawn.py): its living walls breathe.
         var cave = Place("Environment/hold_drawn", Vector3.zero, 0f);
@@ -108,19 +129,20 @@ public static partial class MainSceneBuilder
             Vector3 at = At(m);
             var toward = Markers("VOICE").OrderBy(v => Vector3.Distance(At(v), at)).FirstOrDefault();
             Vector3 face = toward != null ? At(toward) - at : Vector3.back;
-            Mourner("The Mourner", at, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg).transform.SetParent(root, true);
+            float yaw = Yaw(m, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg);
+            Mourner("The Mourner", at, yaw).transform.SetParent(Entry(m, yaw), true);
         }
 
         // Mooring posts (Rest, and its lantern is lit); the finds.
         foreach (var m in Markers("MP"))
-            MooringPostAt(At(m), 180f).transform.SetParent(root, true);
+            MooringPostAt(At(m), Yaw(m, 180f)).transform.SetParent(Entry(m, Yaw(m, 180f)), true);
         foreach (var m in Markers("WS"))
-            UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), 0f).transform.SetParent(root, true);
+            UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Yaw(m, 0f)).transform.SetParent(Entry(m, Yaw(m, 0f)), true);
         foreach (var m in Markers("OB"))
         {
-            var cache = Place("Environment/obol_cache", At(m), 30f);
+            var cache = Place("Environment/obol_cache", At(m), Yaw(m, 30f));
             cache.name = "Obol Cache";
-            cache.transform.SetParent(root, true);
+            cache.transform.SetParent(Entry(m, Yaw(m, 30f)), true);
             cache.AddComponent<ObolCache>();
             var glow = cache.AddComponent<PickupGlow>();
             glow.tier = PickupGlow.Tier.Item;
@@ -133,7 +155,7 @@ public static partial class MainSceneBuilder
         {
             string label = m.label ?? "";
             int cut = label.IndexOf(" / ", System.StringComparison.Ordinal);
-            FloorMessageAt(root, At(m), cut < 0 ? label : label.Substring(0, cut), cut < 0 ? "" : label.Substring(cut + 3));
+            FloorMessageAt(Entry(m, float.NaN), At(m), cut < 0 ? label : label.Substring(0, cut), cut < 0 ? "" : label.Substring(cut + 3));
         }
         // The tutorial, in the voice in the dark (VoiceLine): its line, then the dry line with the controls ("line / hint").
         var whispers = Clips("hold_whisper");
@@ -143,7 +165,7 @@ public static partial class MainSceneBuilder
             string label = m.label ?? "";
             int cut = label.IndexOf(" / ", System.StringComparison.Ordinal);
             var voice = new GameObject("Voice: " + label.Split('/')[0].Trim()).AddComponent<VoiceLine>();
-            voice.transform.SetParent(root, true);
+            voice.transform.SetParent(Entry(m, float.NaN), true);
             voice.transform.position = At(m);
             voice.line = cut < 0 ? label : label.Substring(0, cut);
             voice.hint = cut < 0 ? "" : label.Substring(cut + 3);
@@ -218,7 +240,7 @@ public static partial class MainSceneBuilder
         {
             string label = m.label ?? "";
             int cut = label.IndexOf(" / ", System.StringComparison.Ordinal);
-            SignpostAt(root, At(m), cut < 0 ? label : label.Substring(0, cut), cut < 0 ? "" : label.Substring(cut + 3));
+            SignpostAt(Entry(m, float.NaN), At(m), cut < 0 ? label : label.Substring(0, cut), cut < 0 ? "" : label.Substring(cut + 3));
         }
         // The illusory walls (the homage to the Souls games): hold_drawn.py's IllusoryWall0.. in the markers' order, each
         // struck to fade away (IllusoryWall), its collider what holds the way till then.
@@ -242,6 +264,17 @@ public static partial class MainSceneBuilder
         // The door of eyes, in its built wall.
         foreach (var d in spots.doors)
             EyeDoorAt(root, V(d.foot), new Vector3(d.@out[0], 0f, d.@out[1]).normalized);
+
+        // ---- The map editor's (2026-11-30): handles for what the cave works out from its markers; anything else placed
+        // (a creature, a find, a provision: the generic pieces), built where it is; the props.
+        foreach (var m in data.markers.Where(m => HoldGrownCodes.Contains(m.code)))
+            LevelHandleAt(root, HoldLevelName, m.id, m.code, m.label, At(m));
+        foreach (var m in data.markers.Where(m => !HoldOwnCodes.Contains(m.code) && GenericPieces.ContainsKey(m.code)))
+        {
+            float yaw = Yaw(m, 180f);
+            GenericPieces[m.code]($"{m.code} ({(string.IsNullOrEmpty(m.label) ? m.id : m.label)})", At(m), yaw, m.label).transform.SetParent(Entry(m, yaw), true);
+        }
+        PlaceLevelProps(HoldLevelName, root);
 
         // The floor's small things, where the cave put them: walked through (no colliders), not in the Soured's ways.
         HoldFloorDetails(root, spots.details);

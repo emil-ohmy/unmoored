@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MyGame;
 using UnityEditor;
 using UnityEngine;
@@ -101,14 +102,101 @@ public static partial class MainSceneBuilder
     public static readonly (string level, string scene, Action build)[] EditableLevels =
     {
         ("the_hub", "Assets/_Project/Scenes/Lab_HubLayout.unity", BuildHubLayoutLabFromCommandLine),
+        ("the_hold_spiral", "Assets/_Project/Scenes/Lab_HoldLayout.unity", BuildHoldLayoutLabFromCommandLine),
     };
 
     // What grows each level's ground from its floors and terrain stamps (a model script, run in Blender headless: the
     // level editor's Regrow), and the model it makes (re-imported before the rebuild).
-    public static readonly Dictionary<string, (string script, string model)> LevelGrowers = new Dictionary<string, (string, string)>
+    // `stamps`: whether the grower reads the file's terrain stamps (the Hold's cave doesn't: its floor is flat stone).
+    public static readonly Dictionary<string, (string script, string model, bool stamps)> LevelGrowers = new Dictionary<string, (string, string, bool)>
     {
-        { "the_hub", ("art/models/environment/hub_drawn.py", "Assets/_Project/Art/Models/Environment/hub_drawn.fbx") },
+        { "the_hub", ("art/models/environment/hub_drawn.py", "Assets/_Project/Art/Models/Environment/hub_drawn.fbx", true) },
+        { "the_hold_spiral", ("art/models/environment/hold_drawn.py", "Assets/_Project/Art/Models/Environment/hold_drawn.fbx", false) },
     };
+
+    // Whether a level's builder builds a code (its own handling or the generic pieces): the editor marks the others.
+    public static bool LevelBuilds(string level, string code) =>
+        level == HoldLevelName ? HoldOwnCodes.Contains(code) || GenericPieces.ContainsKey(code) : HubBuilds(code);
+
+    // ---- What every level's builder shares (the map editor's, 2026-11-30)
+
+    // A marker's entry: an object at its place holding what's built for it, so the editor moves it as one.
+    // `yaw`: the yaw it was built with (NaN: its pieces face ways of their own, it's moved, not turned); `derived`: the
+    // builder worked the yaw out (the file has none).
+    static Transform LevelEntryAt(Transform root, string level, string id, string code, string label, Vector3 at, float yaw, bool derived)
+    {
+        var go = new GameObject($"{code} · {(string.IsNullOrEmpty(label) ? id : label)}");
+        go.transform.position = at;
+        go.transform.SetParent(root, true);
+        var entry = go.AddComponent<LevelEntry>();
+        entry.level = level;
+        entry.id = id;
+        entry.kind = "marker";
+        entry.code = code;
+        entry.label = label;
+        entry.builtYaw = yaw;
+        entry.derivedYaw = derived;
+        entry.turnAtBuild = 0f;
+        return go.transform;
+    }
+
+    // A marker whose pieces are worked out from it by the level's grower (an eye set into the nearest wall, a Kept torn
+    // out of it, a gate across the way): a handle at the marker's own place, labelled in the Scene view (and clickable
+    // there); moved, the grower puts its pieces anew (Regrow). Nothing in the game.
+    static Transform LevelHandleAt(Transform root, string level, string id, string code, string label, Vector3 at)
+    {
+        var handle = LevelEntryAt(root, level, id, code, label, at, float.NaN, true);
+        handle.name = $"◇ {code} · {(string.IsNullOrEmpty(label) ? id : label)}";
+        var icon = EditorGUIUtility.IconContent("sv_label_5").image as Texture2D;
+        if (icon != null)
+            EditorGUIUtility.SetIconForObject(handle.gameObject, icon);
+        return handle;
+    }
+
+    // The level file's props: anything placed freely, a model where the file says, its yaw and scale its own; set on
+    // whatever's under it where no height's given. Painted if it's a generated model (its texture made).
+    sealed class LevelProp { public string id, model; public float e, n, u, yaw, scale = 1f; public bool hasU; }
+
+    static List<LevelProp> LevelProps(string level)
+    {
+        var file = LevelFile.Load(level);
+        return file.Props.OfType<Newtonsoft.Json.Linq.JObject>().Select(p => new LevelProp
+        {
+            id = (string)p["id"], model = (string)p["model"], e = (float?)p["e"] ?? 0f, n = (float?)p["n"] ?? 0f,
+            hasU = p["u"] != null, u = (float?)p["u"] ?? 0f, yaw = (float?)p["yaw"] ?? 0f, scale = (float?)p["scale"] ?? 1f,
+        }).Where(p => !string.IsNullOrEmpty(p.model)).ToList();
+    }
+
+    static void PlaceLevelProps(string level, Transform root)
+    {
+        Physics.SyncTransforms();
+        foreach (var prop in LevelProps(level))
+        {
+            float u = prop.hasU ? prop.u : (Physics.Raycast(new Vector3(prop.e, 40f, prop.n), Vector3.down, out var propGround, 80f) ? propGround.point.y : 0f);
+            var go = new GameObject($"Prop · {prop.model.Split('/').Last()}");
+            go.transform.position = new Vector3(prop.e, u, prop.n);
+            go.transform.SetParent(root, true);
+            var entry = go.AddComponent<LevelEntry>();
+            entry.level = level;
+            entry.id = prop.id;
+            entry.kind = "prop";
+            entry.code = prop.model;
+            entry.builtYaw = prop.yaw;
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/{prop.model}.fbx") == null)
+            {
+                Debug.LogWarning($"[MainSceneBuilder] prop {prop.id}: no model Art/Models/{prop.model}.fbx");
+                continue;
+            }
+            var model = Place(prop.model, go.transform.position, prop.yaw);
+            string texture = prop.model.Split('/').Last();
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{texture}.png") != null)
+                PaintGenerated(model, texture);
+            model.transform.SetParent(go.transform, true);
+            if (prop.scale > 0f && !Mathf.Approximately(prop.scale, 1f))
+                go.transform.localScale = Vector3.one * prop.scale;
+            Static(go);
+        }
+    }
 
     // Whether a code is built in this level (by its builder's own handling or the generic pieces): the editor shows the
     // others as "not built here yet".
