@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Clinger (one of the Soured: a soul that clung to someone)",
+ "kind": "creature",
+ "description": "The Clinger: a thin, grey, stooped figure in a hooded, tattered grey-blue shroud, its arms far too long, reaching the ground so it could walk on its knuckles. Long bony fingers. Under the hood, a pale grey face, gaunt, eyes closed as if it is listening for someone. It looks desperate and lonely, as if it would hold on to anyone who comes near.",
+ "pose": "standing stooped in an A-pose with its very long arms held out from the body, hands open with long fingers apart, nothing held",
+ "keeps_code_built": "",
+ "next": "In Lab_DrownedCity: judge it in play. Its arms are shorter than the code-built one's, so where its clips plant a hand far ahead the arm goes straight at it.",
+ "history": [
+  "2026-11-20 17:37 picked 20261120-gemini-app-1.jpg",
+  "2026-11-20 17:41 mesh: TRELLIS.2 at 1024, seed 1061260906, from concept.jpg",
+  "2026-11-20 game-ready and rigged on the code-built skeleton (clinger_gen.py, genrig): 1.05 m (the code-built size, not the concept's: it clings to the Apprentice's back), voxel 6 mm (its rags and long fingers tore), 14,000 triangles; no eye glow (the concept's eyes are shut); fingertips tagged Claw, palms SouredGrey (its swipe)"
+ ],
+ "game_ready_script": "characters/clinger_gen.py",
+ "rigged_script": "characters/clinger_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

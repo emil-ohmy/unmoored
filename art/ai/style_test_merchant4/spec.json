@@ -1,0 +1,31 @@
+{
+ "title": "a friendly character, the Merchant: a small, round creature who trades in the underworld",
+ "kind": "creature",
+ "description": "Only the art style comes from the attached image: this is a different character, not the one in the image, and wears no mask. Like that image, it is built from a few big, simple, rounded shapes with bold, deep folds between them, so each part reads clearly.\n\nThe Merchant: a small, round, weary, grim creature, a soul of the dead who never stopped trading, now more creature than person (not a human). A round, bell-shaped body in a long plum-coloured robe falling to the ground, feet barely showing; a big mustard-yellow hooded shawl over her head and shoulders, tied under her chin; short arms in wide sleeves with small, round, three-fingered hands. Her face is a creature's, not a human's: a round, soft, pale grey-green face like a friendly toad's, a wide, closed, kindly smile, two small round black eyes set wide apart, no nose, no wrinkles, no realistic features. On her back, strapped on with two plain wide straps, a small, chunky old wooden cabinet with three big drawers and round knobs. Few, large, clear shapes: no trinkets hanging, no buckles, no keys, no fine detail.",
+ "pose": "standing in an A-pose, arms held out from the body, hands open, nothing held, feet apart",
+ "style_refs": [],
+ "keeps_code_built": "",
+ "next": "The user judges her in Lab_HubLayout, by the hut (the level's STY marker): then the game's merchant (MerchantModel) or another round",
+ "history": [
+  "2026-11-25 the user: the Merchant's third concept is too detailed beside the Apprentice (a real human face, many small parts): simpler, rounder, a creature; made with FLUX.2-dev on Hugging Face",
+  "2026-11-25 20:18 2 concepts (FLUX.2-dev, 1 references): 20261125-201537-1..2",
+  "2026-11-25 20:21 2 concepts (FLUX.2-dev, 1 references): 20261125-201833-1..2",
+  "2026-11-25 20:22 2 concepts (FLUX.2-dev, 0 references): 20261125-202104-1..2",
+  "2026-11-25 the user: better as a creature; a normal backpack instead of the cabinet, and grimmer, not so happy",
+  "2026-11-25 20:27 2 concepts (FLUX.2-dev, 1 references): 20261125-202525-1..2",
+  "2026-11-25 the user: better as a creature; a normal backpack instead of the cabinet, and grimmer, not so happy",
+  "2026-11-25 20:28 2 concepts (FLUX.2-dev, 0 references): 20261125-202732-1..2",
+  "2026-11-25 20:32 picked 20261125-202732-1-picked.png",
+  "2026-11-25 20:35 mesh: TRELLIS.2 at 1024, seed 328166179, from concept.png",
+  "2026-11-25 the user picked concept 7 (20261125-202732-1); TRELLIS.2 at 1024; game-ready (1.35 m, shifted back 0.2, lift 1.0/1.0/1.05) and rigged on townsfolk.py (style_test_merchant4_gen.py); placed by the hut in Lab_HubLayout (STY marker)",
+  "2026-11-26 the user: 'the merchant should be replaced with the new one. And the new one should be removed from the ferryman. I'm happy with the design': the game's merchant everywhere (MainSceneBuilder.HubLayout MerchantModel); the STY style test gone"
+ ],
+ "last_prompt": "A full-body character concept of a small, round, weary creature merchant, standing alone on a plain light grey background, front three-quarter view, in an A-pose with short arms held out from the body and open hands. She is a little toad-like creature, not a human: a round, pale grey-green face, grim and tired, heavy drooping eyelids half over two small round black eyes set wide apart, a wide flat mouth turned slightly down, no smile, no nose. A big mustard-yellow hooded shawl over her head and shoulders, a long plum-coloured robe shaped like a bell falling to the ground, small round three-fingered hands in wide sleeves. On her back a large, worn, bulging leather backpack with a rolled blanket strapped on top, two plain shoulder straps. Style: a stylised 3D game character, hand-painted, a few big simple rounded shapes with bold deep folds between them, clear blocks of warm earthy colour, no fine detail, no trinkets. Soft even lighting, no shadows, no outlines, no scenery, no text, nothing else in the image.",
+ "prompt": "A full-body character concept of a small, round, weary creature merchant, standing alone on a plain light grey background, front three-quarter view, in an A-pose with short arms held out from the body and open hands. She is a little toad-like creature, not a human: a round, pale grey-green face, grim and tired, heavy drooping eyelids half over two small round black eyes set wide apart, a wide flat mouth turned slightly down, no smile, no nose. A big mustard-yellow hooded shawl over her head and shoulders, a long plum-coloured robe shaped like a bell falling to the ground, small round three-fingered hands in wide sleeves. On her back a large, worn, bulging leather backpack with a rolled blanket strapped on top, two plain shoulder straps. Style: a stylised 3D game character, hand-painted, a few big simple rounded shapes with bold deep folds between them, clear blocks of warm earthy colour, no fine detail, no trinkets. Soft even lighting, no shadows, no outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "characters/style_test_merchant4_gen.py",
+ "rigged_script": "characters/style_test_merchant4_gen.py",
+ "done": {
+  "in_game": true,
+  "approved": true
+ }
+}

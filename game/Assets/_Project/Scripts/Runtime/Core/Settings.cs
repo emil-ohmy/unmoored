@@ -18,8 +18,12 @@ namespace MyGame
             Apply();
         }
 
+        // Silent whatever the volume (the tests: they play the game, and it shouldn't be heard over whatever the user is doing).
+        public static bool Muted { get => muted; set { muted = value; Apply(); } }
+        static bool muted;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        public static void Apply() => AudioListener.volume = Master; // (music and effects scale their own sources)
+        public static void Apply() => AudioListener.volume = muted ? 0f : Master; // (music and effects scale their own sources)
     }
 
     // The game paused (the pause menu): time stops, the world's sounds hold, the Apprentice ignores the controls.

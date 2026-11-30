@@ -14,7 +14,7 @@ namespace MyGame
 
         ParticleSystem sparks, flash, fare, glints, wisps, streaks;
         ParticleSystem.Particle[] fareBuffer = new ParticleSystem.Particle[256];
-        ParticleSystem flames, straw, smoke;
+        ParticleSystem flames, straw, smoke, screamRings;
         Transform fareTarget;
         BowLantern fareLantern;
 
@@ -40,6 +40,50 @@ namespace MyGame
             flames = BuildFlames();
             straw = BuildStraw();
             smoke = BuildSmoke();
+            screamRings = BuildScreamRings();
+        }
+
+        // A scream made visible (the Hold's, as it turns): pale rings bursting out of the mouth and growing, fading as
+        // they go, one after another; and streaks of pale breath flung out from it.
+        ParticleSystem BuildScreamRings()
+        {
+            var ps = Build("Scream Rings", flashMaterial, stretch: false);
+            var main = ps.main;
+            main.gravityModifier = 0f;
+            main.maxParticles = 64;
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.08f, 0f, 3f), new Keyframe(1f, 1f, 0.4f, 0f)));
+            var colour = ps.colorOverLifetime;
+            colour.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.5f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            colour.color = g;
+            return ps;
+        }
+
+        public int LiveScreamRings => screamRings != null ? screamRings.particleCount : 0; // (tests)
+
+        public void ScreamRing(Vector3 at, float size, float strength)
+        {
+            if (screamRings == null)
+                return;
+            screamRings.Emit(new ParticleSystem.EmitParams
+            {
+                position = at,
+                startSize = size,
+                startLifetime = 0.9f,
+                startColor = new Color(0.82f, 0.8f, 0.95f, 0.6f * Mathf.Clamp01(strength)), // (a ripple in the dark, not a solid hoop)
+                applyShapeToPosition = false,
+            }, 1);
+            int n = Mathf.RoundToInt(10 * strength);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 v = Random.onUnitSphere;
+                v.y = Mathf.Abs(v.y) * 0.4f - 0.1f;
+                Streak(at + v * 0.4f, v.normalized * Random.Range(9f, 16f), new Color(0.8f, 0.78f, 0.92f, 0.55f * strength), Random.Range(0.35f, 0.6f), 0.16f);
+            }
         }
 
         // Where a defeated Soured's fare flies to: the Apprentice's lantern.
@@ -379,6 +423,32 @@ namespace MyGame
         }
 
         // Iron dragged over stone: a few sparks kicked up behind it.
+        // A blow landing on the Hold (its living stone, the kept pressed together): flakes of its pale skin and black ooze
+        // burst from where the oar struck, away from the striker, and a pale puff.
+        public void Wound(Vector3 at, Vector3 away, bool heavy)
+        {
+            away = new Vector3(away.x, 0f, away.z).normalized;
+            sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.up));
+            int n = heavy ? 34 : 22;
+            for (int i = 0; i < n; i++)
+            {
+                bool ooze = i % 3 == 0;
+                Vector3 v = away * Random.Range(1.5f, heavy ? 5.5f : 4f) + Random.insideUnitSphere * 1.6f + Vector3.up * Random.Range(1f, 3.5f);
+                sparks.Emit(new ParticleSystem.EmitParams
+                {
+                    position = at + Random.insideUnitSphere * 0.2f,
+                    velocity = v,
+                    startColor = ooze ? new Color(0.06f, 0.05f, 0.08f, 1f)
+                                      : Color.Lerp(new Color(0.62f, 0.58f, 0.7f, 1f), new Color(0.85f, 0.82f, 0.9f, 1f), Random.value),
+                    startSize = Random.Range(0.06f, ooze ? 0.16f : 0.12f),
+                    startLifetime = Random.Range(0.35f, 0.8f),
+                    applyShapeToPosition = false,
+                }, 1);
+            }
+            for (int i = 0; i < 3; i++)
+                Wisp(at + Random.insideUnitSphere * 0.3f, new Color(0.8f, 0.78f, 0.9f, 0.7f));
+        }
+
         public void Scrape(Vector3 position, Vector3 behind)
         {
             sparks.transform.SetPositionAndRotation(position, Quaternion.LookRotation((behind.normalized + Vector3.up * 0.7f).normalized));

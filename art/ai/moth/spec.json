@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, a Moth (one of the Soured: a soul that could not let go of a memory, drawn to light in flocks)",
+ "kind": "creature",
+ "description": "A Moth: a large moth, half a metre across the wings, pale and dusty like old paper, a soft furred body, feathery antennae. Its broad wings are marked with faded eye-spots and their edges glow softly with a faint sickly green light. Small sickly green glowing eyes. Fragile, wistful and eerie, like a memory that won't fade.",
+ "pose": "flying, seen from above and in front, its four wings spread fully open and flat to both sides, the antennae forward",
+ "keeps_code_built": "",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: turned level (drawn from above), the cloth under it cut away; its forewings sweep forward; wing tips tagged MothEdge_Glow.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:06 mesh: TRELLIS.2 at 1024, seed 1015530242, from concept.jpg",
+  "2026-11-21 game-ready and rigged (moth_gen.py, genrig): Rigged: turned level (drawn from above), the cloth under it cut away; its forewings sweep forward; wing tips tagged MothEdge_Glow."
+ ],
+ "game_ready_script": "characters/moth_gen.py",
+ "rigged_script": "characters/moth_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

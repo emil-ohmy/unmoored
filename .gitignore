@@ -46,3 +46,14 @@ __pycache__/
 
 # Unity crash dumps
 game/mono_crash.*.json
+
+# Local secrets (API keys): never committed
+.env
+# The AI pipeline's Python packages (tools/ai: gradio_client), installed locally
+.ai-deps/
+
+# TRELLIS.2's raw meshes (art/ai/<name>/trellis.glb and the trellis-<when>.glb kept on a re-mesh: ~800 MB, too much
+# for the LFS budget). The game needs only what's made from them (the FBX under game/Assets/_Project/Art/Models and
+# the texture under Art/Textures, both committed). To rebuild a generated model on another machine, copy its
+# trellis.glb across, or re-mesh it from its committed concept (tools/ai-model.sh mesh <name>: a new mesh, not the same).
+art/ai/**/trellis*.glb

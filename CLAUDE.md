@@ -2,12 +2,26 @@
 
 **The Ferryman's Apprentice.** Design brief: `docs/brief.md`. Glossary (use these terms): `CONTEXT.md`.
 Decision history: `.scratch/game-brief/` (wayfinder map + tickets).
+Repo: github.com/emil-ohmy/unmoored ("unmoored" is the codename). Worked on from more than one machine (a Mac, a PC).
 
 3D game: Unity 6.6 (6000.6.8f1, URP) + Blender 5.2 for models. Driven mostly from the CLI.
 
 Worked on from macOS and Windows. The `tools/*.sh` scripts run in bash on both (Git Bash on Windows); they
 take tool paths from `tools/env.sh` (override with `BLENDER=`, `BLENDER_PY=`, `UNITY=`), never hardcode them.
 `.sh` files are LF via `.gitattributes`. The film/preview/demo tools also need `ffmpeg` on PATH.
+
+## Notes (read these first)
+
+What we've learned working together, and where the last session stopped, live in `docs/notes/` so every machine
+has them. Save new lasting notes there (and commit them), never in Claude's per-machine memory; see its README.
+
+@docs/notes/where-we-left-off.md
+@docs/notes/set-pieces-before-progression.md
+@docs/notes/creature-done-checklist.md
+@docs/notes/level-editor.md
+@docs/notes/test-cadence.md
+@docs/notes/one-who-waits-two-endings.md
+@docs/notes/ai-models.md
 
 ## Layout
 
@@ -25,6 +39,13 @@ tools/
   audio/synth.py                  sound synthesis kit (noise, sweeps, filters, envelopes, loops)
   record-demo.sh [project]        scripted demo session -> builds/recordings/demo.mp4 (frames + offline audio mix)
   audio/mix_recording.py          rebuilds a recording's audio from its sound-event log
+  level-editor.sh [level]         the level editor in the browser (tools/level-editor/: a grid in metres, floors as paths,
+                                  rects and rounds, every set piece as a sticker); its little server saves straight into
+                                  game/Assets/_Project/Levels/<level>.json (format "level/2"). Floors and set pieces carry
+                                  a `note` (the user's intent: "a flat wall here"): read every note before building.
+                                  The level file is the source of truth: every layout change Claude makes goes into it
+                                  (never only into a builder or scene), new kinds of things get a sticker; see
+                                  docs/notes/level-editor.md, "Keeping the editor in sync"
   unity.sh                        open | import | build-mac | build-windows | build-webgl | test
   env.sh                          sourced by every tool: finds Blender, its Python and Unity on macOS or Windows
 game/Assets/_Project/
@@ -58,10 +79,43 @@ game/Assets/_Project/
                                   (you come up through the trapdoor in its floor; its roof fades inside: Storeys), the path
                                   down to the jetty and its landing (his boat, the Mooring post), the merchant soul, the
                                   Areas' way markers, the Far shore. Atmosphere only
+  Scenes/Lab_HoldLayout.unity     the Hold, the level (Build Lab (The Hold, the level)): the game's first, from
+                                  Levels/the_hold_spiral.json (the level editor's): hold_drawn.py grows the living cave round
+                                  its floors (the Boss's chamber and wall, the tunnel out behind its face, a built wall for the
+                                  door of eyes, the arena's seal) and writes where it put things to the_hold_spiral.spots.json;
+                                  MainSceneBuilder.HoldLayout places the set pieces (the Kept, eyes, faces, hands, the
+                                  messages: FloorMessage, the Mooring post, the Warm Stone, the shortcut, the Boss (the First of the Kept: FirstKept, since 2026-11-23; the Hold, That Would Not Let Go, shelved to Lab_Hold), its seal:
+                                  HoldSeal, the door of eyes: EyeDoor, hold_pieces.py). HoldLayoutTests read the level's own
+                                  file, so they follow it as it changes. It opens with the game's opening (TheOpening: lying
+                                  in the dark, a lantern on the floor kindles, "Apprentice. Take light.", you take it and rise:
+                                  the Lie and Wake clips, Apprentice.State.Waking; the lantern carried in the hand from
+                                  Wake's f100 to f192, then handed to the hip's: apprentice.py's WAKE_LANTERN/WAKE_STOW and
+                                  the builder's Wake* constants must agree); tests that don't play it call Skip().
+                                  The shortcut gate stands in a wall of the living stone (hold_drawn.py's GateWall); the
+                                  floor's small things (lichen, moss, fungus, puddles, what the kept dropped: hold_floor.py)
+                                  lie where hold_drawn.py's scatter put them (spots.json's details), walked through.
+                                  The tutorial is the voice (VoiceLine: VOICE markers, "line / hint", *marked* words in
+                                  pale gold: UiKit.Info). The Mourner (mourner.py, Mourner) guards the hidden way (MRN)
+  Scenes/Lab_HubLayout.unity      the Hub, the level (Build Lab (The Hub, the level)): from Levels/the_hub.json, ~300 x 300 m
+                                  of still water and islands, rowed freely, built in increments (so far: the Ferryman's isle,
+                                  the respite, the merchant's rock). hub_drawn.py grows the islands round the level's floors
+                                  (shingle shores, turf, worn ways: the ground: MyGame/Ground ("_Ground" materials: what it is per vertex, crisp edges and its detail per pixel); a raised square walled round and flagged, its steps;
+                                  BUILT says which islands so far) and scatters what grows (hub_foliage: asphodel, poppies,
+                                  grass, ferns, willows, cypresses, dead trees, reeds, lilies) into the_hub.spots.json;
+                                  MainSceneBuilder.HubLayout places it all (his hut: ferryman_hut.py, its things hut_gen.py, where ferryman_hut.places.json says; the ruins: hub_ruins; the merchant's rescue:
+                                  MerchantRescue; the lamps lit with the square's lantern: LitWithPost; the low growth bends from you and the boat and rustles: FoliageSway; trees and stumps are solid; while rowing, the chart: ChartMap, its ink baked by tools/blender/chart.py into Art/Textures/hub_chart*.png). The water goes with the camera (WaterFollow); rowing, the camera leads the
+                                  bow (Boat.leadSeconds). You arrive from the Hold: walking into its mouth once it's let go
+                                  (SceneExit) carries you up into the Ferryman's hut (SaveSystem.Cross). HubLayoutTests
+  Levels/<area>.json              level layouts from the level editor (tools/level-editor.sh; format "level/2": floors as
+                                  paths, rounds, rectangles; set pieces as markers; notes): read every note before building
   Scenes/Lab_Gallery.unity        the animation gallery (Build Lab (Animation Gallery)): every rigged model in
                                   art/models/characters on a plinth; its clips as made, its attacks as a fight times them
                                   (read from the creature as the builder makes it), everyone at once; slow motion, pause,
                                   frame steps, bones (AnimationGallery; AnimationGalleryTests)
+  Scenes/Lab_Bestiary.unity       the meta lab (Build Lab (Bestiary)): every Soured on a plinth round a stone arena;
+                                  walk up to one, "Fight": it's set down in the middle, alone, you made whole
+                                  (BestiaryStatue over the labs' LabSpawner; BestiaryTests). Bosses, the Widow and the
+                                  Watchman stay in their own arenas
   Scenes/Lab_DrownedCity.unity    the Drowned City's lab (Build Lab (Drowned City)): the Tester's Post spawns any Soured and gives the Apprentice
                                   anything; a training Laden; a readout. Nothing saved. New enemies and upgrades go here first
   Scripts/Runtime/                game code, assembly MyGame.Runtime (namespace MyGame)
@@ -105,7 +159,9 @@ game/Assets/_Project/
 - A new creature or Boss is done only when: every blow swipes (above); it has its Ledger page (`LedgerEntry`: the
   entry, `All`, `For`; `EveryKindOfSoured_AndEveryBoss_HasItsPage`) and a test that scatters or beats it as it's
   played and finds it written in; whatever you strike on it can be locked on to (a Boss's parts too, not only while
-  they're in reach: `Lockable`, `LockReachExtra`); and its numbers suit where it stands (the first Boss is quick).
+  they're in reach: `Lockable`, `LockReachExtra`); its fall is made a moment of (`BossFall`: the blow held, time
+  slowed, the camera closing in; a Soured Boss gets it by falling, any other calls `BossFall.Moment` as it dies); its
+  name comes up only once it's there to see; and its numbers suit where it stands (the first Boss is quick).
 - Sounds are code too: `art/audio/<name>.py` defines render(variant, rng) (+ VARIANTS, LOOP). The list of every
   sound and its source (synth / AI / library) is `art/audio/sounds.md`. Claude can't listen: check shape with a
   spectrogram (`ffmpeg ... showspectrumpic`) and look for clicks (layers cut before they decay), then the user
@@ -117,10 +173,14 @@ game/Assets/_Project/
   and step time at a fixed 1/60 s (`Time.captureDeltaTime`), so they're deterministic and run far faster than the
   game time they cover: wait in game time (`WaitForSeconds`, `Time.deltaTime`), never real time. For screenshots
   of play: `SHOTS=<dir>` + `-testFilter PlayCaptureTests`. A test that needs a long measurement gets `[Category("Slow")]`.
-- Headless Unity commands fail if the editor has the project open. Then work in a copy
-  (rsync without Library/), ALWAYS rebuild the scene there after every sync (synced .meta files can change script
-  GUIDs, leaving the copy's old scene with missing scripts), and let the user run the menu item in the real
-  project; never copy generated scenes/assets back (their GUIDs differ).
+- **Rebuild the scenes yourself; never ask the user to run a Build menu item.** With the Editor open (the project has
+  com.unity.pipeline, so the Unity CLI drives it): `unity status --project-path game` (state "ready"), then
+  `unity command script eval 'MainSceneBuilder.BuildHoldLayoutLabFromCommandLine();' --project-path game --timeout 300`
+  (any `MainSceneBuilder.*FromCommandLine`; `BuildAllFromCommandLine` for every scene); read the console for its
+  `[MainSceneBuilder] Built ...` line and errors (`unity command console get -- --since <cursor>`). The user just
+  presses Play. With the Editor closed, `tools/unity.sh` and `-executeMethod` headless, as before. Headless runs (and
+  the test runner) fail while the Editor has the project open: run tests from the open Editor too, or close it first
+  and say so. A rebuild always shows as a big diff (Unity renumbers a generated scene's objects): that's expected.
 - Saving: three slots (Save/SaveSlots, SaveSystem), written as you go (every Rest, and whenever something that lasts
   changes). Only a game begun from the title screen saves: pressing Play on Main in the editor keeps nothing. A new
   system that should last across quitting adds its piece to SaveData, SaveSystem.Capture and Apply (and a test).

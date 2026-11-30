@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Thresher (one of the Soured: an old orchard threshing machine and the farmer who drove it, grown into it)",
+ "kind": "creature",
+ "description": "The Thresher: an old farm threshing machine of black iron and weathered oak on four large iron-spoked wheels, a reel of wooden flails across its front under a rusted iron cowl, a squat iron boiler amidships with a tall smoke stack. In the driver's seat at the back, the farmer who drove it, grown into its levers: a hunched, hooded figure in a ragged coat, its arms become one with the iron levers, sickly green glowing eyes under the hood. A small green lantern hangs from a post beside the seat. Heavy, rusted, relentless.",
+ "pose": "standing still on its four wheels, side-on turned slightly towards the viewer, the wheels and the flail reel clearly separate from the body, the driver seated upright with both hands on the levers",
+ "keeps_code_built": "the wheels and the flail reel (they turn), the lantern on its post",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: turned a quarter; its own spoked wheels and flails bound to the Wheel and Reel bones (they turn); the code-built levers kept.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:12 mesh: TRELLIS.2 at 1024, seed 1857277710, from concept.jpg",
+  "2026-11-21 game-ready and rigged (thresher_gen.py, genrig): Rigged: turned a quarter; its own spoked wheels and flails bound to the Wheel and Reel bones (they turn); the code-built levers kept."
+ ],
+ "game_ready_script": "characters/thresher_gen.py",
+ "rigged_script": "characters/thresher_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

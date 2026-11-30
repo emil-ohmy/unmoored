@@ -22,6 +22,10 @@ namespace MyGame
         public bool passive;
         [Tooltip("The lab: never dies; a blow that would kill it fills its health again")]
         public bool immortal;
+        // What a blow sounds like landing on it, by what it's made of (the Kept: wet clay and tar; the Hold: stone and
+        // the kept in it), over the oar's own hit, which plays softer under it then. None: the oar's hit alone.
+        public AudioClip[] impactSound;
+        public float impactPitch = 1f;
         public bool Held { get; set; } // (the lab: while the Apprentice is in a menu, nothing notices them)
 
         // Every blow that reaches a Soured, landed or blocked, and the damage it did (the lab's readout listens).
@@ -532,7 +536,7 @@ namespace MyGame
             dealt = Floor > 0f ? was - Health : hit.Damage; // (held at a floor: only what it took)
             if (immortal && Health <= 0f)
                 Health = maxHealth; // (a dummy: a full bar again)
-            Sfx.Instance?.OarHit(transform.position + Vector3.up * 1.1f, hit.Heavy || stunned);
+            Sfx.Instance?.OarHit(transform.position + Vector3.up * 1.1f, hit.Heavy || stunned, impactSound, impactPitch);
             knockback = hit.Knockback * (1f - knockbackResistance);
             Stagger += hit.Stagger;
             lastHitTime = Time.time;

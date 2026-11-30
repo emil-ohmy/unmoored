@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Kept (one of the Soured: a soul kept too long by someone who wouldn't let it go)",
+ "kind": "creature",
+ "description": "The Kept: a small, hunched, child-sized figure, about knee to waist height on an adult, made of something like dark, glossy, half-set tar, smooth and drippy at the edges. Long thin arms that nearly reach the ground, ending in long thin claws. A round head with no mouth, only two pale, round, faintly glowing eyes. Something once loved about it: a scrap of a nightshirt, a ribbon. Unsettling but pitiable, like a lost child.",
+ "pose": "standing hunched in an A-pose with its long arms held out from the body, claws open and apart, nothing held",
+ "keeps_code_built": "",
+ "next": "In Lab_HoldLayout and Lab_Hold: judge it in play. Its forearm stretches like tar when a clip reaches past it (as designed): the painted arm shows the stretch more than the old black one.",
+ "history": [
+  "2026-11-20 17:37 picked 20261120-gemini-app-1.jpg",
+  "2026-11-20 17:44 mesh: TRELLIS.2 at 1024, seed 935221694, from concept.jpg",
+  "2026-11-20 game-ready and rigged on the code-built skeleton (kept_gen.py, genrig): 1.12 m, voxel 6 mm, 12,000 triangles; its joints (kept.py's SH, EL, WR...) set to the new body's before the clips are worked out; the code-built eyes' glow and tar strands kept; fingertips tagged KeptClaw, palms KeptPalm (its swipe)"
+ ],
+ "game_ready_script": "characters/kept_gen.py",
+ "rigged_script": "characters/kept_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

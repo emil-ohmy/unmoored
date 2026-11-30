@@ -31,6 +31,7 @@ namespace MyGame
         const int MaxChargeSlots = 8;
         public MenuPanel Menu { get; private set; }
         public DialogueBox Dialogue { get; private set; }
+        public ThoughtBubble Thought { get; private set; } // (his thoughts while rowing, over his head)
         public BossBar Boss { get; private set; }
         public Banner Farewell { get; private set; }     // a Boss beaten: its joke ("ANCHOR DOWN")...
         public Banner FarewellLine { get; private set; } // ...and the sincere line beneath ("She let go.")
@@ -65,6 +66,13 @@ namespace MyGame
         Image hookMarkerImage, hookMarkerGlow;
         Banner foundHint, warningHint;
         public Banner WarningBanner { get; private set; }
+        // The opening's words in the dark ("Apprentice. Take light."): held till dismissed (TheOpening).
+        public Banner OpeningLine { get; private set; }
+        // The voice teaching the Hold (VoiceLine), low like subtitles: its line, and the dry line with the controls under it.
+        public Banner VoiceBanner { get; private set; }
+        Banner voiceHint;
+        public string LastSpoken { get; private set; } // (tests: the line, its marks taken out)
+        float wakeHud = 1f;
         float obolsShown, gainAt = -100f, healedAt = -100f;
         Image hpFillImage;
         int gainAmount;
@@ -91,6 +99,7 @@ namespace MyGame
             var hudRoot = UiKit.Stretch(UiKit.Rect(canvasRect, "HUD", Vector2.zero, Vector2.zero, Vector2.zero));
             hudGroup = hudRoot.gameObject.AddComponent<CanvasGroup>();
             BuildLockBar(hudRoot);
+            Thought = new ThoughtBubble(hudRoot, textFont);
             hpFill = Bar(hudRoot, "Health", new Vector2(56, -46), 380, 14, HealthRed, out hpTrail);
             hpFillImage = hpFill.GetComponent<Image>();
             staminaFill = Bar(hudRoot, "Stamina", new Vector2(56, -70), 300, 8, StaminaMoss, out _);
@@ -98,7 +107,7 @@ namespace MyGame
             hpFrame = (RectTransform)hpFill.parent;
             staminaFrame = (RectTransform)staminaFill.parent;
             BuildCharges(hudRoot);
-            BuildPrompt(hudRoot);
+            BuildPrompt(canvasRect); // (not in the HUD's group: it shows in the opening, with the bars still hidden)
             BuildObols(hudRoot);
             BuildBelt(hudRoot);
 
@@ -142,9 +151,28 @@ namespace MyGame
             });
             foundHint = new Banner(canvasRect, "Found Hint", new Banner.Style
             {
-                font = textFont, size = 30, colour = UiKit.Ash, y = -210f, fadeIn = 0.7f, hold = 2.8f, fadeOut = 1.0f,
+                // (a dark band and glow of its own, as the farewell's line has: it read into the cave without; and a paler
+                //  bone than Ash, for the same reason)
+                font = textFont, size = 30, colour = UiKit.Bone.WithAlpha(0.92f), y = -210f, fadeIn = 0.7f, hold = 2.8f, fadeOut = 1.0f,
+                glow = Color.black.WithAlpha(0.8f), bandAlpha = 0.55f,
             });
             BuildHookMarker(hudRoot);
+            OpeningLine = new Banner(canvasRect, "Opening Line", new Banner.Style
+            {
+                // (a voice in the dark: plain, pale, slow to come; it stays until the lantern's taken)
+                font = textFont, size = 46, colour = UiKit.Bone, spacing = 4f, y = 150f, glow = Color.black.WithAlpha(0.7f),
+                fadeIn = 2.2f, hold = 600f, fadeOut = 1.4f, drift = 0.015f,
+            });
+            VoiceBanner = new Banner(canvasRect, "Voice", new Banner.Style
+            {
+                font = textFont, size = 42, colour = UiKit.Bone, spacing = 3f, y = -290f, glow = Color.black.WithAlpha(0.8f),
+                bandAlpha = 0.55f, fadeIn = 0.8f, hold = 4.2f, fadeOut = 1.2f, drift = 0.01f,
+            });
+            voiceHint = new Banner(canvasRect, "Voice Hint", new Banner.Style
+            {
+                font = textFont, size = 30, colour = UiKit.Bone.WithAlpha(0.92f), y = -345f, glow = Color.black.WithAlpha(0.8f),
+                bandAlpha = 0.55f, fadeIn = 1.1f, hold = 4.4f, fadeOut = 1.2f,
+            });
             Boss = new BossBar(canvasRect, titleFont, textFont);
             Farewell = new Banner(canvasRect, "Boss Farewell", new Banner.Style
             {
@@ -204,8 +232,8 @@ namespace MyGame
             }
             if (writtenAfterFarewell != null && UiKit.Now - writtenAt >= WrittenAfterFarewell)
             {
-                LastWritten = writtenAfterFarewell;
-                foundHint.Show(LastWritten);
+                LastWritten = UiKit.Unmarked(writtenAfterFarewell);
+                foundHint.Show(UiKit.Marked(writtenAfterFarewell));
                 writtenAfterFarewell = null;
             }
             Farewell.Tick();
@@ -241,8 +269,34 @@ namespace MyGame
             LanternBanner.Dismiss();
             FoundBanner.Show(title);
             if (!string.IsNullOrEmpty(hint))
-                foundHint.Show(hint.Replace("{hook}", usingGamepad ? "RB" : "F").Replace("{heavy}", usingGamepad ? "Y" : "K")
-                                   .Replace("{vault}", usingGamepad ? "RT" : "Shift"));
+                foundHint.Show(Controls(hint));
+        }
+
+        // The voice speaks (VoiceLine): its line, what matters in it in the Info colour; the controls under it.
+        public void Speak(string line, string hint)
+        {
+            LastSpoken = UiKit.Unmarked(line);
+            VoiceBanner.Show(UiKit.Marked(line));
+            if (!string.IsNullOrEmpty(hint))
+                voiceHint.Show(Controls(hint));
+            else
+                voiceHint.Dismiss();
+        }
+
+        // A hint's controls, for the device in use: {dodge} is B or Space, and so on (GameInput's bindings); the keys and
+        // any *marked* words in the Info colour (UiKit.Marked).
+        public string Controls(string hint) => UiKit.Marked(PlainControls(hint, true));
+
+        // (marked: each key as *key*, for the Info colour)
+        public string PlainControls(string hint, bool marked = false)
+        {
+            string K(string pad, string keys) => marked ? $"*{(usingGamepad ? pad : keys)}*" : usingGamepad ? pad : keys;
+            return hint
+                .Replace("{hook}", K("RB", "F")).Replace("{heavy}", K("Y", "K"))
+                .Replace("{vault}", K("RT", "Shift")).Replace("{dodge}", K("B", "Space"))
+                .Replace("{light}", K("X", "J")).Replace("{heal}", K("LB", "Q"))
+                .Replace("{interact}", K("A", "E")).Replace("{block}", K("LT", "L"))
+                .Replace("{lock}", K("R3", "Tab"));
         }
 
         // A kind of Soured met (scattered) for the first time: a quiet line. A Boss's too, once its farewell has had
@@ -250,11 +304,11 @@ namespace MyGame
         void OnWritten(LedgerEntry entry)
         {
             string name = entry.Name.StartsWith("The ") ? "the " + entry.Name.Substring(4) : entry.Name;
-            string line = $"Written in the Ledger: {name}";
+            string line = $"Written in the Ledger: *{name}*"; // (its name in the Info colour)
             if (entry.Kind == LedgerEntry.Rank.Soured)
             {
-                LastWritten = line;
-                foundHint.Show(line);
+                LastWritten = UiKit.Unmarked(line);
+                foundHint.Show(UiKit.Marked(line));
             }
             else
             {
@@ -324,6 +378,7 @@ namespace MyGame
         {
             if (apprentice == null)
                 return;
+            Thought.Tick(apprentice);
             float now = UiKit.Now;
             float health = apprentice.Health / apprentice.maxHealth;
             hpFill.anchorMax = new Vector2(health, 1f);
@@ -360,7 +415,12 @@ namespace MyGame
             Menu.Tick(talk == null ? apprentice.OpenMenu : null, usingGamepad);
             Dialogue.Tick(talk, usingGamepad);
             Death.Tick();
-            hudGroup.alpha = Death.HudAlpha * (Pause.IsPaused ? 0.2f : 1f); // (dimmed under the pause menu)
+            // (the opening: no bars over the dark; they come up softly once you've risen)
+            wakeHud = apprentice.CurrentState == Apprentice.State.Waking ? 0f : Mathf.MoveTowards(wakeHud, 1f, UiKit.DeltaTime * 0.8f);
+            hudGroup.alpha = Death.HudAlpha * wakeHud * (Pause.IsPaused ? 0.2f : 1f); // (dimmed under the pause menu)
+            OpeningLine.Tick();
+            VoiceBanner.Tick();
+            voiceHint.Tick();
             // Paused (the pause menu, the character screen), its messages go quiet too: nothing shows through a menu.
             canvasGroup.alpha = Pause.IsPaused ? 0f : Mathf.MoveTowards(canvasGroup.alpha, 1f, UiKit.DeltaTime * 6f); // (gone at once; back softly)
             AreaTitle.Tick();
@@ -494,9 +554,11 @@ namespace MyGame
             keyCap.enabled = !usingGamepad;
             buttonRing.enabled = usingGamepad;
             glyph.text = usingGamepad ? "A" : "E";
-            if (apprentice.Nearby != null)
+            if (apprentice.AwaitingLight)
+                promptLabel.text = "Take light"; // (the opening: the lantern before you, lying in the dark)
+            else if (apprentice.Nearby != null)
                 promptLabel.text = apprentice.Nearby.PromptLabel;
-            float target = apprentice.Nearby != null && apprentice.IsAlive && apprentice.OpenMenu == null ? 1f : 0f; // (not over a menu or a talk)
+            float target = (apprentice.Nearby != null || apprentice.AwaitingLight) && apprentice.IsAlive && apprentice.OpenMenu == null ? 1f : 0f; // (not over a menu or a talk)
             promptGroup.alpha = Mathf.MoveTowards(promptGroup.alpha, target, UiKit.DeltaTime * 5f);
         }
 

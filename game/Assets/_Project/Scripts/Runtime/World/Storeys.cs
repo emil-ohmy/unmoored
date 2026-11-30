@@ -19,6 +19,9 @@ namespace MyGame
 
         public Storey[] storeys = new Storey[0];
         public Vector2 footprint = new Vector2(3.5f, 3.5f);
+        // (a building that isn't one rectangle, the Ferryman's hut and its lean-to: more of it, each (its middle's x, z
+        // from this object; its half-size x, z))
+        public Vector4[] moreFootprint = new Vector4[0];
         public float fadeTime = 0.25f;
 
         public int Level { get; private set; } = -1; // the storey the Apprentice is on inside, or -1 outside
@@ -52,7 +55,10 @@ namespace MyGame
             if (apprentice != null)
             {
                 Vector3 d = apprentice.transform.position - transform.position;
-                if (Mathf.Abs(d.x) < footprint.x + 0.1f && Mathf.Abs(d.z) < footprint.y + 0.1f)
+                bool inside = Mathf.Abs(d.x) < footprint.x + 0.1f && Mathf.Abs(d.z) < footprint.y + 0.1f;
+                foreach (var f in moreFootprint)
+                    inside |= Mathf.Abs(d.x - f.x) < f.z + 0.1f && Mathf.Abs(d.z - f.y) < f.w + 0.1f;
+                if (inside)
                     for (int i = 0; i < storeys.Length; i++)
                         if (apprentice.transform.position.y + 0.5f >= storeys[i].floor)
                             Level = i;

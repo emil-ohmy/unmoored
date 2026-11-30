@@ -22,19 +22,26 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.5
+    - _Breathe: 0
     - _Cutaway: 0
     - _Dissolve: 0
     - _DissolveScale: 7
+    - _InTime: 0
     - _OutlineWidth: 1.6
     - _RimStrength: 0.12
     - _ShadeSoftness: 0.03
     - _ShadeThreshold: 0.05
     - _Specular: 0
     - _SpecularSize: 0.08
+    - _VertexColor: 0
     m_Colors:
     - _BaseColor: {r: 0.18431373, g: 0.1764706, b: 0.2, a: 1}
     - _DissolveEdgeColor: {r: 1.4, g: 3, b: 0.8, a: 1}

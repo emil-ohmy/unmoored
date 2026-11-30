@@ -7,6 +7,8 @@ art/models/<category>/<name>.py -> art/models/<category>/<name>.blend
                                -> game/Assets/_Project/Art/Models/<Category>/<name>.fbx
 A script may also define VARIANTS = ["a", "b", ...] and build(variant); each variant is saved and exported
 as <name>_<variant>.
+A script defining SKELETON_ONLY = True (a skeleton and clips for generated bodies: townsfolk.py) isn't exported:
+genrig runs it for each body rigged on it.
 """
 import os
 import runpy
@@ -31,6 +33,9 @@ def build(variant=None):
     kit.export_fbx(os.path.join(kit.FBX_ROOT, category.capitalize(), f"{out_name}.fbx"), objects)
 
 
-variants = runpy.run_path(source, init_globals={"kit": kit}, run_name="probe").get("VARIANTS")
-for v in variants or [None]:
+probe = runpy.run_path(source, init_globals={"kit": kit}, run_name="probe")
+if probe.get("SKELETON_ONLY"):
+    print(f"[build_model] {name}: a skeleton for generated bodies only (genrig): not exported")
+    sys.exit(0)
+for v in probe.get("VARIANTS") or [None]:
     build(v)

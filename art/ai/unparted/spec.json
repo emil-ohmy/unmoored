@@ -1,0 +1,22 @@
+{
+ "title": "a miniboss, the Unparted, of the Last Embrace (an old married couple who drowned together and would not let go: the husband, who carries his wife)",
+ "kind": "creature",
+ "description": "The Unparted, the husband: a vast, gaunt, hunched giant twice a man's height, so stooped he walks on his knuckles, with a long neck and enormously long arms ending in huge clawed hands. He still wears the rotted remains of his black wedding suit: a tailcoat split down the back and at the seams by the body that grew inside it, a once-white shirt, a wilted white flower in the buttonhole, a crumpled top hat. Grey-green drowned skin, long white whiskers, a long mournful face with eyes squeezed shut and a faint sickly green glow between the lids. His back is worn into a smooth hollow where his wife has clung for years. A faded red ribbon is tied in a lover's knot round his right wrist, its torn end hanging. A small green lantern hangs at his belt. Huge, tender, grieving. (In the game his wife rides on his back: she is a separate model, so leave her out.)",
+ "pose": "standing hunched with its very long arms held out from the body, huge hands open with fingers apart, nothing held, nothing on its back",
+ "keeps_code_built": "his wife, who rides in the hollow of his back (her own model: unparted_fast), the lantern's glow",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: joints replaced, his knuckles planted 0.5 m ahead (shorter arms); his attacks reach short of their marks; raised arms pull his coat's sides like webbing: judge it.",
+ "history": [
+  "2026-11-21 prompt redone (the user: too like the Laden): no robe or hood, bare cracked clay-grey body, a seat worn into its back, the ribbon and lantern at its wrist",
+  "2026-11-21 redone as a drowned married couple (the user: only one comes out, and not unique enough): a pair prompt for the look, then each alone",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:13 mesh: TRELLIS.2 at 1024, seed 1587128099, from concept.jpg",
+  "2026-11-21 game-ready and rigged (unparted_gen.py, genrig): Rigged: joints replaced, his knuckles planted 0.5 m ahead (shorter arms); his attacks reach short of their marks; raised arms pull his coat's sides like webbing: judge it."
+ ],
+ "reference_prompt": "In the art style of the attached reference images (concept art for the same game, \"The Ferryman's Apprentice\": a melancholic, whimsical, flooded underworld of islands at night), create a concept of a miniboss, the Unparted, of the Last Embrace: an old married couple who drowned together in a flooded city and would not let each other go, grown over the years into one great creature.\n\nThe husband: a vast, gaunt, hunched giant twice a man's height, walking on his knuckles on enormously long arms, still in the rotted remains of his black wedding suit, its tailcoat split down the back and at the seams by the body that grew inside it, a wilted white flower in the buttonhole, a crumpled top hat. Grey-green drowned skin, long white whiskers, a long mournful face, eyes shut. On his back rides his wife, small and thin, with very long arms wrapped tight round his neck: an old bride in a yellowed, waterlogged lace wedding dress and a long torn veil, her grey face pressed to his shoulder, faint sickly green eyes. A faded red ribbon, a lover's knot, binds his right wrist to her left. Weed and little shells caught in the lace. Tender, devoted, terrible.\n\nFull bodies, both visible, front three-quarter view, plain light grey background, soft even lighting, no text.",
+ "reference_note": "First, the two of them together, for the look (not for 3D; save it to `art/ai/unparted/concepts/` too, named `pair...`):",
+ "game_ready_script": "characters/unparted_gen.py",
+ "rigged_script": "characters/unparted_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

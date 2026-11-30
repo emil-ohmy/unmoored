@@ -1,0 +1,16 @@
+{
+ "title": "a boathook and a pole, the Ferryman's",
+ "kind": "prop",
+ "style": "world",
+ "description": "A long wooden boathook with a worn iron hook and spike, and a long plain punting pole, leaning together.",
+ "pose": "standing upright leaning together, seen whole",
+ "attach": "nothing at all, not even the style references in art/ai/style/: this prompt describes the style in words (attached, the Apprentice's concept was drawn into every result)",
+ "keeps_code_built": "",
+ "next": "TRELLIS.2 and genmesh; compared by the old hut (a style test)",
+ "history": [
+  "2026-11-25 10:49 the user's concept, made with the style-test prompt (the hut's boathook, redone)",
+  "2026-11-25 10:49 picked 20261125-gemini-app-1.jpg",
+  "2026-11-25 10:55 mesh: TRELLIS.2 at 1024, seed 1733192669, from concept.jpg",
+  "2026-11-25 11:18 the shared style (pipeline WORLD_STYLE): deeply sculpted, crisp, a little brighter (the user: 'lets try')"
+ ]
+}

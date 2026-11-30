@@ -1,0 +1,17 @@
+{
+ "title": "a friendly character, the Lamplighter (a dead lamplighter who tends the lamps of the waiting hamlet and watches how bright the Apprentice's lantern burns)",
+ "kind": "creature",
+ "description": "The Lamplighter: a very tall, thin, stately gentleman in a long bottle-green lamplighter's greatcoat with a row of brass buttons and a short shoulder cape, a striped waistcoat, narrow trousers and polished boots. Where his head should be there is a lamp: a tall clear glass chimney on a brass collar shaped like a high starched shirt collar and cravat, a small steady warm flame glowing inside it in place of a face, a curled brass moustache fixed to the collar beneath it, and perched on top a small tilted peaked lamplighter's cap. Long, thin hands in fingerless wool gloves. A satchel of wicks, a small oil can and a ring of brass keys hang from his belt. Gentlemanly, calm, knowing, quietly amused, a little uncanny. (In the game he carries a long brass lighting pole: a separate model, so leave it out.)",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty gloved hands with fingers apart, nothing held",
+ "keeps_code_built": "the lighting pole, the flame in her glass (a glow)",
+ "next": "Rigged on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: reaching up with his pole); his lighting pole (the Prop bone) not modelled yet; his flame wants a light. Not placed in the game yet.",
+ "history": [
+  "2026-11-21 made clearly a woman (the user: too many male creatures): a coat-dress with a full skirt, a tulip-shade lamp for a head, lace gloves, a tiny veiled cap",
+  "2026-11-21 back to a man (the user: the Merchant and the Nailwright are the women): a gentleman, the lamp's brass collar a starched collar and cravat with a curled brass moustache",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:32 mesh: TRELLIS.2 at 1024, seed 752773550, from concept.jpg",
+  "2026-11-21 game-ready and rigged (lamplighter_gen.py, genrig) on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: reaching up with his pole); his lighting pole (the Prop bone) not modelled yet; his flame wants a light. Not placed in the game yet."
+ ],
+ "game_ready_script": "characters/lamplighter_gen.py",
+ "rigged_script": "characters/lamplighter_gen.py"
+}

@@ -1,0 +1,18 @@
+{
+ "title": "the final boss of the clockwork castle, the One Who Waits (the castle's last hour, which never struck, given a body)",
+ "kind": "creature",
+ "description": "The One Who Waits: a tall, gaunt figure hung in the air, in a long ragged robe of dark plum and black with a high collar. Its face is a mask that is a clock's dial: white enamel, a brass rim, twelve black marks, two ornate black hands its only expression. Long thin jointed arms like a clock's levers, with brass gear joints at the shoulders and elbows; the left arm ends in a great silver hammer, the right in a long silver crescent blade like a pendulum's. Below the robe there is no body: only the works, a brass cage of rods and stacked gears with a pendulum inside, tapering to a point, a small green lantern hanging from its tip. Majestic, dead, mechanical, waiting.",
+ "pose": "hanging upright in the air with nothing below it, its lever arms held out wide to the sides, the hammer and the crescent blade held out level, not touching anything",
+ "keeps_code_built": "the cables it hangs from, the dial's two hands (the game turns them)",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 7.24 m; its body generated, its arms (with the hammer and blade) and cables the code-built ones (its fight is built round their 6 m reach).",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:25 mesh: TRELLIS.2 at 1536, seed 1874524045, from concept.jpg",
+  "2026-11-21 game-ready and rigged (the_hour_gen.py, genrig): Rigged at 7.24 m; its body generated, its arms (with the hammer and blade) and cables the code-built ones (its fight is built round their 6 m reach)."
+ ],
+ "game_ready_script": "characters/the_hour_gen.py",
+ "rigged_script": "characters/the_hour_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

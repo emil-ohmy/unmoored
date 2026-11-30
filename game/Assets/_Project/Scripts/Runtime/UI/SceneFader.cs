@@ -19,16 +19,23 @@ namespace MyGame
         Text label;
         CanvasGroup loading;
 
-        public static void Load(string scene)
+        public static string Destination { get; private set; } // (the scene on its way: tests read it)
+
+        // `fadeOut`: longer for a way out of the world (the Hold's mouth: walked on into the dark).
+        public static void Load(string scene, float fadeOut = FadeOut)
         {
             if (current != null)
                 return;
             var go = new GameObject("Scene Fader");
             DontDestroyOnLoad(go);
             current = go.AddComponent<SceneFader>();
+            current.fadeOut = fadeOut;
+            Destination = scene;
             current.Build();
             current.StartCoroutine(current.Run(scene));
         }
+
+        float fadeOut = FadeOut;
 
         void Build()
         {
@@ -56,12 +63,16 @@ namespace MyGame
 
         IEnumerator Run(string scene)
         {
-            for (float t = 0; t < FadeOut; t += UiKit.DeltaTime)
+            // The sound goes with the picture (and comes back with it, at the player's own level).
+            float heard = AudioListener.volume;
+            for (float t = 0; t < fadeOut; t += UiKit.DeltaTime)
             {
-                black.color = Color.black.WithAlpha(UiKit.Smooth(0f, FadeOut, t));
+                black.color = Color.black.WithAlpha(UiKit.Smooth(0f, fadeOut, t));
+                AudioListener.volume = heard * (1f - UiKit.Smooth(0f, fadeOut, t));
                 yield return null;
             }
             black.color = Color.black;
+            AudioListener.volume = 0f;
             float started = UiKit.Now;
             var op = SceneManager.LoadSceneAsync(scene);
             op.allowSceneActivation = false;
@@ -78,13 +89,18 @@ namespace MyGame
                 Loading(UiKit.Now - started);
                 yield return null;
             }
+            Settings.Apply();
+            float level = AudioListener.volume;
             for (float t = 0; t < FadeIn; t += UiKit.DeltaTime)
             {
                 black.color = Color.black.WithAlpha(1f - UiKit.Smooth(0f, FadeIn, t));
                 loading.alpha = 1f - UiKit.Smooth(0f, 0.3f, t);
+                AudioListener.volume = level * UiKit.Smooth(0f, FadeIn, t);
                 yield return null;
             }
+            AudioListener.volume = level;
             current = null;
+            Destination = null;
             Destroy(gameObject);
         }
 
@@ -100,7 +116,11 @@ namespace MyGame
         void OnDestroy()
         {
             if (current == this)
+            {
                 current = null;
+                Destination = null;
+                Settings.Apply(); // (never left silent)
+            }
         }
     }
 }

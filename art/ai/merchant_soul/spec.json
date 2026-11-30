@@ -1,0 +1,16 @@
+{
+ "title": "a friendly character, the Merchant (a dead pedlar, a woman who never stopped trading, rescued from her wreck to sell her wares)",
+ "kind": "creature",
+ "description": "The Merchant: a short, round, cheerful dead pedlar woman in a long patched greatcoat over layered skirts, the coat covered in dozens of bulging pockets, little wares dangling from its open lining: spoons, keys, charms, bottles, a small bell. On her back a tall wooden cabinet of many tiny drawers, some half open, strapped on with leather belts, a small warm lantern hanging from a hook at its top. A battered wide-brimmed hat with a big drooping feather and paper price tags tucked in its band, grey curls escaping from under it. A real face: grey and drowned-pale, round-cheeked, with a wide crooked grin, round spectacles on a chain and warm amber eyes. Water still dripping from her hem. Chatty, sly, kind-hearted, a little ridiculous.",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held, the cabinet of drawers on her back",
+ "keeps_code_built": "the lantern's glow (moved into the new lantern)",
+ "next": "Rigged on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: rummaging in her drawers); shifted back over her origin, her cabinet pinned to her chest. The game's merchant is a still model today: switch MerchantRescue's figure to this one.",
+ "history": [
+  "2026-11-21 made a woman (the user: too many male characters)",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:29 mesh: TRELLIS.2 at 1024, seed 785602270, from concept.jpg",
+  "2026-11-21 game-ready and rigged (merchant_soul_gen.py, genrig) on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: rummaging in her drawers); shifted back over her origin, her cabinet pinned to her chest. The game's merchant is a still model today: switch MerchantRescue's figure to this one."
+ ],
+ "game_ready_script": "characters/merchant_soul_gen.py",
+ "rigged_script": "characters/merchant_soul_gen.py"
+}

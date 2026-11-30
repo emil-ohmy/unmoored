@@ -10,10 +10,14 @@ namespace MyGame
     {
         public bool Open { get; set; }
         public bool Out { get; set; } // out of the wall while it fights (a hand not withdrawn): lock-on can choose it
-        public override bool Targetable => base.Targetable && Open;
+        // A hand hanging idle between its blows (the user's, 2026-11-17: swiping on and on, it gave no opening): struck
+        // too, for less than when it lies stunned after a slam (TheHoldWall.idleVulnerability).
+        public bool Idle { get; set; }
+        public bool Exposed => Open || Idle;
+        public override bool Targetable => base.Targetable && Exposed;
         public override bool Lockable => IsAlive && (Out || Open);
         public override float LockReachExtra => 5f; // (its place on the floor is under it, by the wall: from across its chamber)
-        public override bool OutOfReach => !Open;
+        public override bool OutOfReach => !Exposed;
         protected override bool Floats => true;
 
         public event System.Action Reformed; // (a Rest: its Boss asleep in the wall again)
@@ -21,7 +25,7 @@ namespace MyGame
         public override void Reform()
         {
             base.Reform();
-            Open = Out = false;
+            Open = Out = Idle = false;
             Reformed?.Invoke();
         }
 

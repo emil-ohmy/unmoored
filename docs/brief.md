@@ -66,7 +66,9 @@ business and pay their fare to row them across.
 - **Lock-on:** lock onto a nearby Soured (and flick between targets): the Apprentice keeps facing it, every swing
   goes at it, and a directionless dash becomes a backstep. Only the locked target shows a health bar; the Stagger
   meter stays hidden.
-- **Stamina:** all actions cost stamina. Any stamina left lets you act. It regenerates after a short pause.
+- **Stamina:** all actions cost stamina. Any stamina left lets you act. It regenerates after a pause (0.9 s), slowly
+  (about 2.4 s from empty to full): spamming dodges or swings runs you dry with a foe still swinging (play-test,
+  2026-11-16; the Souls way).
 - **Stagger meter:** hidden. Light hits fill it a little, heavy hits a lot, and it drains if you let up. When full,
   the Soured is staggered and its attack is interrupted.
 - **Feel:** hit-stop, knockback and shake on every hit.
@@ -96,7 +98,7 @@ business and pay their fare to row them across.
 ## Death, rest and healing
 
 - **Mooring posts** are the checkpoints: moor, light the lantern, **Rest**. Resting heals fully, refills
-  **Healing charges** (3 at the start), saves, and respawns every Soured except defeated Bosses.
+  **Healing charges** (1 at the start: the user's, 2026-11-18; Embers and the merchant's upgrade add more), saves, and respawns every Soured except defeated Bosses.
 - **Density:** a few posts per Area, always one before a Boss.
 - **Death:** you wake at the last post and drop **all** Obols with your **Shade**. Touch it to get them back. Die
   again first and they're gone.
@@ -143,12 +145,15 @@ business and pay their fare to row them across.
   5. **The Ferryman's Oar:** solid gold. It has a spiral ridge, a gold ring round the shaft (his mark, made whole) and
      a great flared blade with his mark glowing on both faces.
 - **Charms:** about 8, some with trade-offs. 1 slot at the start, plus 2 bought. Half are found, half sold.
-- **Stats are never bought.** What makes the Apprentice stronger for good is found, often behind secrets:
+- **Stats are never bought** (one exception, the user's, 2026-11-18: the merchant, rescued, sells one Ember). What makes
+  the Apprentice stronger for good is found, often behind secrets:
   - **Ferry Nails:** for the oar.
   - **Warm Stones:** more health (+10 each).
   - **Held Breaths:** more stamina (+10 each).
   - **Embers:** one more Healing charge each.
-  The starting health and stamina (100) and the bonus each piece gives are placeholders, to be balanced together.
+  The Apprentice starts with 40 health and 50 stamina (lowered from 100 each, then from 50/60, after play-testing,
+  2026-11-16: the game should be harder); a Healing charge mends 18. The bonus each piece gives is still a placeholder, to be
+  balanced together.
 - **Provisions:** things used up, carried in **the Satchel**, and used from **the belt**: up to four in a row at the
   HUD's bottom left. Left/right on the d-pad (the arrow keys) choose along it, and up uses the chosen one. They're tools, not a second supply of healing (bar one gentle one).
   - Bought from the merchant soul with Obols, and found in the world. Each kind has a carry cap, and Resting doesn't
@@ -202,38 +207,75 @@ you return to it at the end, when the water drains. Dark, eerie, desolate, dead,
 there**, so many for so long that they became the place. The walls breathe, slowly swelling and sinking; ripples run
 along them towards you; faces and hands press out of the stone and sink back; eyes set in the walls open as you come
 and follow you, and close behind you. Black still water in pools and a lake (the water that drains at the end); the
-lantern nearly the only light; at the way out, a crack of grey daylight. Its only creatures are **the Kept** (like Dark
+lantern nearly the only light; at the way out, a crack of grey daylight. Its creatures are **the Kept** (like Dark
 Souls' Humanity; not "Shades": a Shade is the ghost you leave where you die): what the living walls let go of (see
-the Soured families table). The story around it isn't decided yet (why the
-Apprentice wakes there). Its lab: `Lab_Hold` (the feeling and the atmosphere only, for now).
+the Soured families table); and, on its hidden way (the user's choice, 2026-11-16), **the Mourner**: one of the kept
+not yet worn down, tall and thin, veiled in tar, carrying a small wrapped bundle that glows faintly and that it never
+sets down. Harder: the Hold's lesson in the perfect block (its Grieve, three blows, breaks off when one is
+perfect-blocked; its Lunge from further off is dodged aside). The Apprentice wakes there: the opening (lying in the
+dark, a lantern kindling, "Apprentice. Take light.") and a voice that teaches the Hold as you walk it. Why the voice,
+and whose, isn't decided yet. Its lab: `Lab_Hold` (the feeling and the atmosphere only, for now).
 
 **The Hold's Boss, The Hold, That Would Not Let Go** (the user's direction, 2026-11-02): an easy first Boss, a tutorial in
 what a Boss is (a name plate, a bar, big tells, windows to punish). At the way out, in a round chamber before the
 crack of daylight, the cave itself won't let you go: a great face forms in the chamber's north wall, high up, and two
 enormous hands tear out of the stone either side of it. Rooted in the wall: a fight of patterns.
 - **The hands:** one rises and slams down where you stand (dodge); after a slam it lies stunned on the floor a while:
-  strike it (it hurts the whole). A hand sweeps low across the floor (vault it, or dodge). Wound a hand enough and it
+  strike it (it hurts the whole). A hand hanging idle between its blows can be struck too, for half. A hand sweeps low across the floor (vault it, or dodge). Wound a hand enough and it
   withdraws into the wall a while (one less to dodge); with both withdrawn, the face sags down into reach: strike it
   (great harm), until it heaves itself up and the hands tear out again. One health bar.
-- **Two phases:** first the hands alone; at half the face joins: it draws breath and the cave's breath gusts you back,
-  and it bites down at you if you're close under it; the hands quicker.
-- **Beaten**, it lets go: the face sags to the floor, its mouth opens wide on the way out behind it, and you climb out
-  to the Hub. No Ability (the Hook is the Anchoress's). Its farewell: **"LET GO"** / *It held on as long as it could.*
+- **Two phases:** first the hands alone (the face's breath and bite were its second phase till 2026-11-17).
+- **The turn, at half** (the user's direction, 2026-11-17: before it, the face sagged into reach at double harm and a
+  few seconds' blows ended the fight): it turns itself inside out. The face shrinks back into the stone and a great
+  hand grows out of the hollow where it was; the hands shrink away and a small head swells at each arm's end. Then it
+  can't stop: head-first slams at you one after another, a head swept along the floor, the great hand smashing down
+  before the wall when you're near it. **Every head that strikes the stone hurts it; nothing you strike does** (nor can
+  you lock on): a survival phase, dodging, till it has broken itself. It dies as it was (its face again: its mouth
+  is the way out). Turned, its arms stretch like tar to bring a head down wherever you are: there's no standing
+  back out of its reach (the user's play-test, 2026-11-17).
 
-The **Hub** is the Ferryman's jetty, at the centre of the underworld. It has his hut, the merchant soul, waiting
-Lingerers and one Mooring post. The Areas are spokes that link to each other through shortcuts opened from the far side,
-so you can loop. There's **no fast travel**: rowing and shortcuts are the travel, and each Boss arena opens a shortcut
-back toward the Hub.
+**The Hold's homage to the Souls games** (the user's, 2026-11-17): a signpost at the hidden way ("Hidden path. / Not very
+hidden."); by the grotto another ("There might be illusionary walls."). Strike the grotto's wall behind it and it fades
+away: a corridor, a message on the floor ("Don't give up skeleton."), another wall, "Amazing chest ahead", another,
+"Try finger?", and behind the last an Obol cache. The tutorial's other lines are the voice in the dark.
+- **Beaten**, it lets go: the face sags to the floor, its mouth opens wide on the way out behind it. Walk into its mouth
+  and you're swallowed: walked on into the dark as the screen and the sound fade, and you come up into the Ferryman's
+  hut, in the Hub (each its own scene: SceneExit; what you carry comes with you). No Ability (the Hook is the Anchoress's). Its farewell: **"LET GO"** / *It held on as long as it could.*
 
-Its look and feel (the user's direction, 2026-11-02; Lab_Hub, not yet the level): **a quiet refuge**, the one warm, safe
-place after the Hold's dead dark: melancholic but kind, warm lanterns (warm light is safety), still black water like a
-mirror, mist, a soft dusk. **A small island**: his hut at its north on a little levelled plot, a worn path down to the
-jetty on its south shore and the landing at the jetty's end (his boat, the Mooring post); the merchant soul by the hut.
-(A long queue of the dead waiting along the jetty was tried and dropped: it looked wrong. soul.py's six waiting souls
-remain, unused.) **You arrive up through a trapdoor in his hut's floor**: the tunnel out of the Hold climbs into
-his home, the first hint that the cave beneath is his. The ways to the Areas lead off into the mist, each marked by its
-lanterns (the Drowned City's teal west, the Orchard's amber east, the Hall's pale gold north); the Far shore's light out
-in the dark to the south-east. Its music: a slow barcarolle on a worn harmonium and a reed, D major (music_hub).
+The **Hub** is the still black water at the centre of the underworld, and its islands (the user's, 2026-11-18: "A LOT
+bigger", then "too big now. Things need to be tighter"): ~300 x 300 m, **rowed freely** (no fast travel: rowing and shortcuts are the travel; the Areas are spokes
+that link to each other through shortcuts opened from the far side, so you can loop, and each Boss arena opens a
+shortcut back toward the Hub). The islands lie close, a few strokes of water apart (the user: "a lot of rowing through
+nothing" otherwise). **While you row, a chart** is out in the corner: an old ink chart of the water round you, north
+up; islands you haven't found are a dark smudge and a "?"; come near one and it's inked in, its coast glowing gold,
+its name written. The whole chart is a page of the character screen too (M; Select): **the map**, you on it. Its layout is the level editor's (Levels/the_hub.json, Lab_HubLayout), built in
+increments:
+- **The Ferryman's isle**, south of the middle: his hut, where you come up out of the Hold through the trapdoor in its
+  floor (the first hint that the cave beneath is his), his jetty and his boat, now yours. Safe.
+- **The respite** (the Firelink of the game), on its own island north-east of his (a short row from his jetty, which
+  faces it; the west, where the merchant is, is off the beaten path): a hamlet in ruins, empty (whoever lived there has gone on): roofless houses, a chapel with a bell-cote and no
+  bell, a caved-in boathouse, the storehouse; the old square raised up a flight of steps, its lantern on a dais in the
+  middle: the Hub's one Mooring post. Light it and the hamlet's street lamps kindle from it, one by one. Lingerers wait
+  here for their Crossing; the merchant sets up shop here once you've brought her. Safe. Named "The Waiting Hamlet".
+- **The merchant's rescue** (optional): her boat wrecked on a bare rock a little way south-west (the user: "a bit of
+  rowing should be enough"), her lamp guttering there. The Laden found her and shut her in an iron cage, two Laden
+  archers guarding it (she shouts advice through the bars: close in on them). Beat them, open the cage,
+  take the oars and she's in your bow; put in at the respite and she opens the storehouse as her shop: Pitch Pots, and
+  one Ember.
+- To come: secret islands (a drowned bell tower, a hidden cove, a sunken chapel, stilt houses, an isle of graves, a
+  dark lighthouse, a sandbar), the Hook's and the Stroke's gates (high rocks, a reef strait east, a whirlpool, a
+  current north, walled by cliffs), the Areas' landings at the edges (the Drowned City west, the Orchard east, the Hall
+  north), the Far shore's light south-east, and a colossal oar standing out of the water in the middle (the landmark;
+  built already).
+Some islands have Soured; the Ferryman's isle and the respite never do.
+
+Its look and feel (the user's direction, 2026-11-02, kept): **a quiet refuge**, the one warm, safe place after the
+Hold's dead dark: melancholic but kind, warm lanterns (warm light is safety), still black water like a mirror, mist, a
+soft dusk. The islands grow the underworld's own: pale asphodel (the meadows of the dead) and dusky poppies (sleep)
+in the turf, dark cypresses, weeping willows over the water, bone-pale dead trees, ferns at the ruins' feet, reeds and
+water lilies in the shallows. Rowing, the camera pulls back and looks ahead of the bow. Its music: a slow barcarolle on
+a worn harmonium and a reed, D major (music_hub). (Lab_Hub, the small island it began as, remains as a lab. A long queue
+of the dead waiting along the jetty was tried and dropped: it looked wrong.)
 
 | # | Area | Reached by | Boss | Reward | Introduces |
 |---|---|---|---|---|---|

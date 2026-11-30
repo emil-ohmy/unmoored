@@ -1,0 +1,16 @@
+{
+ "title": "a dead tree",
+ "kind": "prop",
+ "description": "A dead, leafless old tree, about five metres tall: a gnarled trunk, its bark weathered bone-pale grey, splitting into a few twisted bare branches reaching out, no leaves at all.",
+ "pose": "standing upright, the whole tree in view",
+ "keeps_code_built": "",
+ "next": "A test against the code-built one (MainSceneBuilder.HubLayout GeneratedGrowth); maybe reverted",
+ "history": [
+  "2026-11-26 the user: 'what would happen if we used trellis to make the fire? Also the trees and bushes? Those details might bring more to life. We can test it, but we might have to revert it'",
+  "2026-11-26 12:38 2 concepts (FLUX.2-dev, 0 references): 20261126-123626-1..2",
+  "2026-11-26 12:45 picked 20261126-123626-2-picked.png",
+  "2026-11-26 12:46 mesh: TRELLIS.2 at 1024, seed 1006384558, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a dead tree: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, the whole tree in view. A dead, leafless old tree, about five metres tall: a gnarled trunk, its bark weathered bone-pale grey, splitting into a few twisted bare branches reaching out, no leaves at all. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

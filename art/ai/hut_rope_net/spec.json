@@ -1,0 +1,19 @@
+{
+ "title": "a coil of rope and an old net, in the Ferryman's hut",
+ "kind": "prop",
+ "description": "A thick coil of old mooring rope, frayed at its end, lying beside a slumped heap of dark fishing net with a few round cork floats caught in it and a bit of weed dried in its mesh.",
+ "pose": "lying on the floor, seen whole",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'rope_net' (Art/Models/Environment/hut_gen_rope_net.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:07 mesh: TRELLIS.2 at 1024, seed 1911645054, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

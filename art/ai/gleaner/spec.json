@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Gleaner (one of the Soured: a farmhand who never stopped working the fields)",
+ "kind": "creature",
+ "description": "The Gleaner: a thin, stooped farmhand in an old undyed linen smock and a deep hood, a rough sack slung across its body on a strap, patched trousers tied at the ankles, bare grey feet. Under the hood, a grey, tired face with dull, sickly green glowing eyes. Weary, bent from a lifetime of picking up what others left. (In the game it carries a long pole with a lantern: a separate model, so leave it out.)",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held",
+ "keeps_code_built": "the lantern pole",
+ "next": "In Lab_Orchard: judge it in play. Its legs have no bones of their own (the code-built one had a smock to the floor): they swing with the skirt.",
+ "history": [
+  "2026-11-20 17:37 picked 20261120-gemini-app-1.jpg",
+  "2026-11-20 17:40 mesh: TRELLIS.2 at 1024, seed 545026270, from concept.jpg",
+  "2026-11-20 game-ready and rigged on the code-built skeleton (gleaner_gen.py, genrig): 1.75 m, 14,000 triangles; the code-built pole, crook and lantern kept (the game hangs the light and flings the fire from it); its legs go with the smock's skirt (Hem)"
+ ],
+ "game_ready_script": "characters/gleaner_gen.py",
+ "rigged_script": "characters/gleaner_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

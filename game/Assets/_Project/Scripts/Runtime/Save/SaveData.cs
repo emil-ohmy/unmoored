@@ -12,6 +12,7 @@ namespace MyGame
     {
         public int version = 1;
         public string area = "The Drowned City"; // for the slot's summary
+        public string scene = "";                   // the scene it's played in ("": the title's game scene)
         public float playTime;                      // seconds
         public string lastSaved;                    // when, as text (the slot's summary)
 
@@ -24,7 +25,7 @@ namespace MyGame
         public int shadeObols;
         public string[] charmsOwned = new string[0];
         public string[] charmsFitted = new string[0];
-        public int healingCharges = 3;              // the most they can carry
+        public int healingCharges = 1;              // the most they can carry
         public bool hasHook;
         public bool hasStroke;
         public bool hasVault;
@@ -41,6 +42,8 @@ namespace MyGame
         public string[] lingerers = new string[0];  // each Lingerer's business: "id=State" (Waiting, Given, Paid)
         public string[] opened = new string[0];     // gates opened (shortcuts)
         public string[] beaten = new string[0];     // Bosses beaten
+        public string[] quests = new string[0];     // where each errand stands: "id=state" (the merchant's rescue)
+        public string[] charted = new string[0];    // the islands found, on the chart (ChartMap)
         public string[] ledger = new string[0];     // the Ledger: each kind met (its id), and how many times scattered
         public int[] ledgerCounts = new int[0];
     }

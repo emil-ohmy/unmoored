@@ -32,7 +32,9 @@ namespace MyGame.Tests
         [UnityTest]
         public IEnumerator EveryCreature_IsThere_WithItsClips_AndTheFightersWithTheirAttacks()
         {
-            int rigged = Directory.GetFiles(Path.Combine(Application.dataPath, "_Project/Art/Models/Characters"), "*.fbx").Length;
+            // (a generated version, <model>_gen, stands in for its model: not an exhibit of its own)
+            int rigged = Directory.GetFiles(Path.Combine(Application.dataPath, "_Project/Art/Models/Characters"), "*.fbx")
+                .Count(f => !Path.GetFileNameWithoutExtension(f).EndsWith("_gen"));
             Assert.AreEqual(rigged, gallery.Exhibits.Length, "every rigged model on a plinth");
             foreach (var e in gallery.Exhibits)
                 Assert.Greater(e.Clips.Length, 0, $"{e.title}: its clips");

@@ -1,0 +1,15 @@
+{
+ "title": "a stool, in the Ferryman's hut",
+ "kind": "prop",
+ "description": "A low three-legged stool, its round seat a thick slab of wood worn hollow in the middle and cracked along the grain, the legs a little uneven.",
+ "pose": "standing upright, seen whole",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "Built in code instead (ferryman_hut.py: its \"stool\"): made 3D, it lost its colour when rebuilt whole, and striped without.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:14 mesh: TRELLIS.2 at 1024, seed 744184502, from concept.jpg",
+  "2026-11-23 21:51 replaced by code in ferryman_hut.py"
+ ]
+}

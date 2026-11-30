@@ -64,6 +64,11 @@ namespace MyGame
         // Ease in closer (a factor on the distance: 0.7 = 30% closer) for a moment worth framing (a key item held up), or
         // out (above 1) to take in a wide fight.
         public void SetZoom(float factor) => zoomTarget = factor;
+
+        // Look ahead of the Apprentice by this much (world, flat): rowing open water, the way the bow points (eased).
+        public void SetLead(Vector3 ahead) => leadTarget = new Vector3(ahead.x, 0f, ahead.z);
+        public Vector3 Lead => lead;
+        Vector3 lead, leadTarget;
         public float Zoom => zoom;
 
         public void SnapToTarget()
@@ -96,6 +101,7 @@ namespace MyGame
                 : secondary != null ? Vector3.Lerp(point, secondary.position, secondaryWeight)
                 : fightFocus != null ? Vector3.Lerp(point, fightFocus.position, fightWeight)
                 : point;
+            focus += mourning ? Vector3.zero : lead;
             return focus + Quaternion.Euler(pitch, 0f, 0f) * new Vector3(0f, 0f, -distance * zoom);
         }
 
@@ -106,6 +112,7 @@ namespace MyGame
             // Unscaled: keeps following and shaking during hit-stop. Stepped time (tests, recordings) steps it too.
             float dt = Time.captureDeltaTime > 0f ? Time.captureDeltaTime : Time.unscaledDeltaTime;
             zoom = Mathf.MoveTowards(zoom, mourning ? MournZoom : zoomTarget, dt * (mourning ? 0.3f : 0.6f));
+            lead = Vector3.Lerp(lead, leadTarget, 1f - Mathf.Exp(-dt * 0.9f));
             follow = Vector3.SmoothDamp(follow, Desired(), ref velocity, smoothTime, Mathf.Infinity, dt);
             shake = Mathf.MoveTowards(shake, 0f, dt * 1.5f);
             transform.SetPositionAndRotation(follow + Random.insideUnitSphere * shake, Quaternion.Euler(pitch, 0f, 0f));

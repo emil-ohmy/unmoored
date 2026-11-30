@@ -48,6 +48,7 @@ public static partial class MainSceneBuilder
         ("keener", "Keener", p => Keener("Keener", p, 0f)),
         ("widow", "The Widow Hale", p => Widow("The Widow Hale", p, 0f)),
         ("kept", "The Kept", p => Kept("The Kept", p, p, 0)),
+        ("mourner", "The Mourner", p => Mourner("The Mourner", p, 0f)),
         ("the_hold", "The Hold, That Would Not Let Go", p => TheHoldBoss(new GameObject("(the Hold's)").transform, p)),
         ("the_hour", "The One Who Waits", p => TheHourBoss(p)),
     };
@@ -230,7 +231,9 @@ public static partial class MainSceneBuilder
         plinthStone.SetColor("_BaseColor", Hex("#8e887d"));
         EditorUtility.SetDirty(plinthStone);
 
-        var models = Directory.GetFiles(Models + "Characters", "*.fbx").Select(Path.GetFileNameWithoutExtension).ToList();
+        // (a generated version stands in for its model wherever Place puts it: not an exhibit of its own)
+        var models = Directory.GetFiles(Models + "Characters", "*.fbx").Select(Path.GetFileNameWithoutExtension)
+            .Where(m => !m.EndsWith("_gen")).ToList();
         var order = GalleryOrder.Where(o => models.Contains(o.model)).ToList();
         foreach (var m in models.Where(m => GalleryOrder.All(o => o.model != m)))
             order.Add((m, ObjectNames.NicifyVariableName(m), null));

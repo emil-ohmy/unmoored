@@ -1,0 +1,17 @@
+{
+ "title": "the roof shingles of the Ferryman's hut",
+ "kind": "texture",
+ "description": "Rows of old split-wood roof shingles, overlapping like scales, each row's joints offset from the row above, the shingles uneven in width, their lower edges ragged and curling a little, weathered silver-grey with darker wet patches; tufts and cushions of soft green moss growing in the joints here and there, a few shingles cracked or missing a corner.",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: Art/Textures/hut_shingles_gen.png, laid on the code-built hut's pieces (ferryman_hut.py; MainSceneBuilder.PaintHut). The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:51 in the game: on the Ferryman's hut (ferryman_hut.py), the concept as it was (it tiled)"
+ ],
+ "game_ready_script": "environment/ferryman_hut.py",
+ "done": {
+  "in_game": true
+ }
+}

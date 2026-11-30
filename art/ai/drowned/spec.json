@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Drowned (one of the Soured: a soul that could not let go of life, waiting under the water to drag the living down)",
+ "kind": "creature",
+ "description": "The Drowned: a bloated, grey-green drowned figure, seen only from the waist up: below the waist its torn, sodden rags trail away into nothing. Long lank hair like dark waterweed hangs over its face, a slack open mouth, sickly green glowing eyes showing through the hair. Its arms are too long, ending in pale swollen hands. A small drowned lantern on its belt, still faintly lit green. Waterlogged, sorrowful and hungry.",
+ "pose": "seen from the waist up, rising upright, ending below the waist in trailing rags, its long arms held out wide to the sides, swollen hands open with fingers apart",
+ "keeps_code_built": "the belt lantern's glow (moved into the new lantern)",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: sunk 0.85 m so its hips are the waterline, its rags hang below; its coat kept off its arms (forbid).",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:05 mesh: TRELLIS.2 at 1024, seed 819928455, from concept.jpg",
+  "2026-11-21 game-ready and rigged (drowned_gen.py, genrig): Rigged: sunk 0.85 m so its hips are the waterline, its rags hang below; its coat kept off its arms (forbid)."
+ ],
+ "game_ready_script": "characters/drowned_gen.py",
+ "rigged_script": "characters/drowned_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

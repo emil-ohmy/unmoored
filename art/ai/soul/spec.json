@@ -1,0 +1,13 @@
+{
+ "title": "a soul waiting to cross (one of the ordinary dead, queued patiently on the Ferryman's island for a crossing that stopped)",
+ "kind": "creature",
+ "description": "A Soul: an ordinary dead person waiting to cross, faint and slightly translucent, faded to soft blue-grey all over as if seen through mist: here an old fisherman in a knitted jumper, oilskin trousers and a woollen cap, with a weathered face, his eyes closed, patient. Not hooded. Quiet, a little lost, gentle. (The other souls in the queue are other ordinary people from different times; each carries a few belongings: separate models, so leave them out.)",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held",
+ "keeps_code_built": "what each one carries (a bundle, a case, a stick, a toy boat, a posy, a blanket)",
+ "next": "A concept in the Gemini app (art/ai/PROMPTS.md); save it to art/ai/soul/concepts/.",
+ "history": [
+  "2026-11-21 prompt redone (the user: too like the Apprentice): no hood, faint translucent ordinary people; the hood is the Apprentice's alone",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:33 mesh: TRELLIS.2 at 1024, seed 984361719, from concept.jpg"
+ ]
+}

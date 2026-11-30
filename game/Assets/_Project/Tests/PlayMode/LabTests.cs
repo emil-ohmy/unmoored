@@ -153,7 +153,7 @@ namespace MyGame.Tests
             Assert.AreEqual(2, apprentice.Equipment.charmSlots);
             Assert.IsTrue(apprentice.HasHook);
             Assert.AreEqual(500, apprentice.Obols);
-            Assert.AreEqual(4, apprentice.maxHealingCharges);
+            Assert.AreEqual(2, apprentice.maxHealingCharges);
             Menu.Do("Back");
             Menu.Do("Back");
             Menu.Do("Reset the Apprentice");
@@ -164,7 +164,7 @@ namespace MyGame.Tests
             Assert.AreEqual(1, apprentice.Equipment.charmSlots);
             Assert.IsFalse(apprentice.HasHook);
             Assert.AreEqual(0, apprentice.Obols);
-            Assert.AreEqual(3, apprentice.maxHealingCharges);
+            Assert.AreEqual(1, apprentice.maxHealingCharges);
             yield return null;
         }
 
@@ -1263,7 +1263,7 @@ namespace MyGame.Tests
         [UnityTest]
         public IEnumerator WarmBroth_MendsSlowly()
         {
-            apprentice.TakeTickDamage(60f);
+            apprentice.TakeTickDamage(apprentice.brothAmount + 1f); // (hurt, with room to mend all of it: whatever the health's tuned to)
             float hurt = apprentice.Health;
             yield return UseFromTheBelt(Provision.WarmBroth);
             yield return new WaitForSeconds(apprentice.drinkTime + 1f);

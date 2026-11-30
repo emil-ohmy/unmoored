@@ -1,0 +1,17 @@
+{
+ "title": "the weathered wall and floor boards of the Ferryman's hut",
+ "kind": "texture",
+ "description": "Six weathered wooden boards side by side, each running the full height of the image, each a slightly different shade of grey-brown driftwood (one more silvery, one darker and browner), the grain running their length with a few knots and long splits, their edges worn soft, a thin dark gap between each board. Faint green damp and a little pale lichen creep up from the bottom; a few old nail holes with rust stains below them. Old, cared for once, now left.",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: Art/Textures/hut_boards_gen.png, laid on the code-built hut's pieces (ferryman_hut.py; MainSceneBuilder.PaintHut). The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:51 in the game: on the Ferryman's hut (ferryman_hut.py), the concept as it was (it tiled)"
+ ],
+ "game_ready_script": "environment/ferryman_hut.py",
+ "done": {
+  "in_game": true
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "title": "a boss, Father Moth, Who Gathered Autumn",
+ "kind": "creature",
+ "description": "Father Moth: a nightmarish, bug-like old Father Christmas who couldn't let go of the last autumn. A huge, round, sagging belly; a rotten red-brown coat trimmed with grey moth fur; a drooping pointed cap the feathered antennae grow through; a gaunt old face, feverish red cheeks, glinting green compound eyes, mandibles in his long white-grey beard. Wings like dead autumn leaves, veined and torn. Forearms grown into long jointed insect forelegs ending in rusty pruning shears. Thin insect legs beneath. A bone cage in his chest holding a small cold blue-white light; a ragged glowing hollow in his belly ringed with dead leaves.",
+ "pose": "standing on its legs on the ground, the wings spread fully open and flat to both sides, the shear forelegs held out forward and slightly down",
+ "keeps_code_built": "the Drowned Moon's glass, his green eyes, the hollow's glow (moved into the new body)",
+ "game_ready_script": "characters/father_moth_gen.py",
+ "rigged_script": "characters/father_moth_gen.py",
+ "done": {
+  "in_game": true,
+  "approved": false
+ },
+ "next": "First pass: wing weights by region (smearing), the shears to reach forward (his sweep never came), the hover tilted so his face shows. Run his fight tests.",
+ "history": [
+  "2026-11-20 the user's redesign (a bug-like Santa); concept (Gemini app), TRELLIS.2 on Hugging Face at 1536, rigged on the code-built skeleton; in the Glasshouse fight"
+ ]
+}

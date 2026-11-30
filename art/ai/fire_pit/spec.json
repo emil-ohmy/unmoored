@@ -1,0 +1,16 @@
+{
+ "title": "a campfire pit, unlit",
+ "kind": "prop",
+ "description": "A campfire pit, unlit, with no flames and no fire: a ring of rough grey stones around a tipi of split logs leaning together to a point, the logs charred black at their tips, grey ash at the centre.",
+ "pose": "sitting on the ground, the whole of it in view",
+ "keeps_code_built": "the flames",
+ "next": "A test against the code-built one (MainSceneBuilder.HubLayout GeneratedGrowth); maybe reverted",
+ "history": [
+  "2026-11-26 the user: 'what would happen if we used trellis to make the fire? Also the trees and bushes? Those details might bring more to life. We can test it, but we might have to revert it'",
+  "2026-11-26 12:40 2 concepts (FLUX.2-dev, 0 references): 20261126-123912-1..2",
+  "2026-11-26 12:40 picked 20261126-123912-1-picked.png",
+  "2026-11-26 12:42 mesh: TRELLIS.2 at 1024, seed 277694067, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a campfire pit, unlit: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, sitting on the ground, the whole of it in view. A campfire pit, unlit, with no flames and no fire: a ring of rough grey stones around a tipi of split logs leaning together to a point, the logs charred black at their tips, grey ash at the centre. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

@@ -4,8 +4,9 @@ using UnityEngine.UI;
 
 namespace MyGame
 {
-    // The character screen (I or C; Select on a gamepad): the world pauses behind six pages, LB / RB (Q / R) between
-    // them (left/right are for moving within a page).
+    // The character screen (I or C; Select on a gamepad): the world pauses behind its pages, LB / RB (Q / R) between
+    // them (left/right are for moving within a page). Where there's a chart (the Hub: ChartMap), it has a Map page too,
+    // opened straight with M (Select on a gamepad): the whole chart, the islands found, you on it.
     // The Apprentice (health, stamina, healing, what's carried), The Oar (its step: its name, what it is, how strong,
     // what the next step asks), Abilities (each found: what it is, how it's used, what it's for), The Satchel (the
     // Provisions carried, and the belt: pick a slot, then what goes in it), Charms (those found,
@@ -13,10 +14,16 @@ namespace MyGame
     // scroll. Closed with the same key, Esc or B. Drawn in real time.
     public sealed class CharacterScreen : MonoBehaviour
     {
-        public enum Tab { Apprentice, Oar, Abilities, Satchel, Charms, Ledger, Lantern }
-        public static readonly string[] TabNames = { "The Apprentice", "The Oar", "Abilities", "The Satchel", "Charms", "The Ledger", "The Lantern" };
+        public enum Tab { Apprentice, Oar, Abilities, Satchel, Charms, Ledger, Lantern, Map }
+        public static readonly string[] TabNames = { "The Apprentice", "The Oar", "Abilities", "The Satchel", "Charms", "The Ledger", "The Lantern", "The Map" };
         static int Tabs => TabNames.Length;
-        static float TabSpacing => Mathf.Min(300f, 1640f / (Tabs - 1)); // (as many as fit across)
+        // (the Map page only where there's a chart: the Hub)
+        static bool Has(Tab t) => t != Tab.Map || ChartMap.Instance != null;
+        static int Shown => System.Linq.Enumerable.Count(System.Linq.Enumerable.Range(0, Tabs), i => Has((Tab)i));
+        static float TabSpacing => Mathf.Min(300f, 1640f / (Shown - 1)); // (as many as fit across)
+        public ChartMap.View MapView => mapView;
+        ChartMap.View mapView;
+        Text mapNone;
 
         public Font titleFont, textFont;
         public GameObject[] oarModels;       // the oar at each step, on its own (oar_display): shown turning on the Oar page
@@ -124,8 +131,13 @@ namespace MyGame
             UiKit.Image(root, "Backdrop", UiKit.Band, Color.black.WithAlpha(0.55f), centre, new Vector2(0, 20), new Vector2(1900, 980));
 
             // The tabs, across the top.
-            for (int i = 0; i < Tabs; i++)
-                tabs[i] = UiKit.Text(root, "Tab", titleFont, 30, UiKit.Ash, TextAnchor.MiddleCenter, centre, new Vector2((i - (Tabs - 1) / 2f) * TabSpacing, 400), 2f);
+            for (int i = 0, slot = 0; i < Tabs; i++)
+            {
+                tabs[i] = UiKit.Text(root, "Tab", titleFont, 30, UiKit.Ash, TextAnchor.MiddleCenter, centre, new Vector2((slot - (Shown - 1) / 2f) * TabSpacing, 400), 2f);
+                tabs[i].gameObject.SetActive(Has((Tab)i));
+                if (Has((Tab)i))
+                    slot++;
+            }
             tabLeft = Diamond(root, UiKit.Ember, 10f);
             tabRight = Diamond(root, UiKit.Ember, 10f);
             UiKit.Image(root, "Rule", UiKit.Rule, UiKit.Bone.WithAlpha(0.55f), centre, new Vector2(0, 360), new Vector2(1600, 3));
@@ -141,6 +153,7 @@ namespace MyGame
             BuildCharms(pages[(int)Tab.Charms]);
             BuildLedger(pages[(int)Tab.Ledger]);
             BuildLantern(pages[(int)Tab.Lantern]);
+            BuildMap(pages[(int)Tab.Map]);
             root.gameObject.SetActive(false);
         }
 
@@ -155,6 +168,27 @@ namespace MyGame
         }
 
         // ---- the pages
+
+        // The whole chart of the Hub's waters, large, in the middle (ChartMap draws it).
+        void BuildMap(RectTransform page)
+        {
+            if (ChartMap.Instance != null)
+            {
+                var holder = UiKit.Rect(page, "Map", new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(660f, 660f));
+                mapView = ChartMap.Instance.NewView(holder, 660f);
+            }
+            else
+            {
+                mapNone = UiKit.Text(page, "None", textFont, 32, UiKit.Ash.WithAlpha(0.7f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 40), 1f);
+                mapNone.text = "No chart of these waters.";
+            }
+        }
+
+        void DrawMap()
+        {
+            if (mapView != null && ChartMap.Instance != null)
+                ChartMap.Instance.DrawWhole(mapView);
+        }
 
         void BuildApprentice(RectTransform page)
         {
@@ -200,9 +234,10 @@ namespace MyGame
                 for (int i = 0; i < ledgerModels.Length && i < LedgerEntry.All.Length; i++)
                 {
                     if (LedgerEntry.All[i].Standing)
-                        stage.Add(ledgerModels[i], 2.7f, byHeight: true, below: LedgerEntry.All[i].FramedBelow); // (all the same height, whatever they carry)
+                        // (as tall as a man at the most, whatever they carry; smaller than a man, at their size against one)
+                        stage.Add(ledgerModels[i], 2.7f, byHeight: true, below: LedgerEntry.All[i].FramedBelow, asIf: 1.8f);
                     else
-                        stage.Add(ledgerModels[i], 2.9f);
+                        stage.Add(ledgerModels[i], 2.9f, asIf: 1.8f);
                 }
             oarView.texture = stage.Texture;
             const float x = 260f;
@@ -395,9 +430,20 @@ namespace MyGame
                 Draw();
         }
 
+        // Straight to the map (M; Select), where there's one.
+        public void OpenMap()
+        {
+            if (Open || !Has(Tab.Map))
+                return;
+            Current = Tab.Map;
+            Toggle(true);
+        }
+
         public void Turn(int by)
         {
-            Current = (Tab)(((int)Current + by + Tabs) % Tabs);
+            do
+                Current = (Tab)(((int)Current + by + Tabs) % Tabs);
+            while (!Has(Current));
             satchelPicking = false;
             Sfx.Instance?.UiTick();
             Draw();
@@ -468,13 +514,21 @@ namespace MyGame
             input.Tick();
             if (!Open)
             {
-                if (input.CharacterPressed)
+                // M (Select): the map, where there is one; I, C (or Select where there's no chart): the character pages.
+                bool map = input.MapPressed && Has(Tab.Map);
+                if (map || input.CharacterPressed || input.MapPressed)
+                {
+                    if (map)
+                        Current = Tab.Map;
+                    else if (Current == Tab.Map)
+                        Current = Tab.Apprentice;
                     Toggle(true);
+                }
             }
             else if (input.Back && Current == Tab.Satchel && SatchelBack())
             {
             }
-            else if (input.CharacterPressed || input.Back || input.PausePressed)
+            else if (input.CharacterPressed || input.MapPressed || input.Back || input.PausePressed)
                 Toggle(false);
             else
             {
@@ -533,6 +587,7 @@ namespace MyGame
                 case Tab.Satchel: DrawSatchel(); break;
                 case Tab.Charms: DrawCharms(); break;
                 case Tab.Ledger: DrawLedger(); break;
+                case Tab.Map: DrawMap(); break;
                 default: DrawLantern(); break;
             }
         }
@@ -834,8 +889,9 @@ namespace MyGame
             }
 
             // Onto the stage, fitted: its longest side (or its height) `size` metres, its middle on the pivot. Hidden until shown.
-            // (`below`: fitted by what's under that height, metres above its feet; the rest runs on out of the picture)
-            public void Add(GameObject model, float size, bool byHeight = false, float below = float.MaxValue)
+            // (`below`: fitted by what's under that height, metres above its feet; the rest runs on out of the picture.
+            // `asIf`: a thing smaller than that is shown at its size against one that big: a hound smaller than a man)
+            public void Add(GameObject model, float size, bool byHeight = false, float below = float.MaxValue, float asIf = 0f)
             {
                 if (model == null)
                     return;
@@ -859,7 +915,15 @@ namespace MyGame
                 }
                 float longest = byHeight ? bounds.size.y : Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
                 model.transform.localPosition = -holder.InverseTransformPoint(bounds.center); // (its middle at the pivot)
-                holder.localScale = Vector3.one * (longest > 0.001f ? size / longest : 1f);
+                holder.localScale = Vector3.one * (longest > 0.001f ? size / Mathf.Max(longest, asIf) : 1f);
+                // (never stilled by the Hall's stopped time: the page is out of time, as the Apprentice is)
+                var inTime = new MaterialPropertyBlock();
+                foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.GetPropertyBlock(inTime);
+                    inTime.SetFloat("_InTime", 1f);
+                    r.SetPropertyBlock(inTime);
+                }
                 model.SetActive(false);
                 models.Add(model);
             }

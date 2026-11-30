@@ -175,9 +175,11 @@ namespace MyGame
             if (SceneFader.Busy)
                 return;
             SaveSlots.Current = slot;
-            LoadingScene = gameScene;
+            // The scene the slot was last played in (it may have crossed out of the first: the Hold into the Hub).
+            string saved = SaveSlots.Load(slot)?.scene;
+            LoadingScene = !string.IsNullOrEmpty(saved) && Application.CanStreamedLevelBeLoaded(saved) ? saved : gameScene;
             Sfx.Instance?.UiTick();
-            SceneFader.Load(gameScene); // a fade, a moment's loading, and the village fades in
+            SceneFader.Load(LoadingScene); // a fade, a moment's loading, and the village fades in
         }
 
         void Quit()

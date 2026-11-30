@@ -21,6 +21,8 @@ Timing that the game depends on (the frame where things happen, as the clip is p
   Stroke (0.62 s): the wave leaves the blade at f5.7, the oar straight ahead, low.
   Toss (0.4 s): the pot let go at f5. Pickup (0.6 s): taken at the bottom, f7.5. RaiseItem/RaiseOar (2.4 s): the flash
   at the top, f17. Death (2.2 s): kneeling by f25 (the lantern gutters out). Vault (0.55 s): its top at f6.6.
+  Lie (2 s loop): the opening, lying as Death leaves you. Wake (6.6 s): the lantern on the floor (WAKE_LANTERN) taken
+  by its ring at f100, carried in the hand, hung at the hip at f192 (WAKE_STOW); standing as at rest by f200.
 """
 import math
 
@@ -95,6 +97,15 @@ def on_hook(w, x, y, z):
 
 
 STAND = planted(10, 50)
+# The opening's lantern (the clip's frame: -y ahead, +x its right): the floor lantern's ring (bow_lantern, at the hip
+# lantern's size, stood on the floor) 0.37 m to the left of the Apprentice as it lies, 0.74 m ahead, 0.31 m up (as far
+# as the arm reaches, lying: measured): the hand takes it there (Wake f100). TheOpening stands it there, and carries it in
+# the hand after (by the ring, hanging).
+WAKE_LANTERN = (-0.37, -0.74, 0.31)
+# Where the hand brings it to hang it at the hip (Wake f192): the ring that puts its glass on the hip lantern's glass
+# (the hip's at (-0.36, -0.06, 0.38); bow_lantern's glass 0.24 m under its ring, at that size). There TheOpening hands
+# it over to the hip's (the same lantern, the same place: no jump).
+WAKE_STOW = (-0.36, -0.06, 0.62)
 FREE_L = (-0.21, -0.1, 0.31)      # the free hand, hanging by the lantern
 FREE_R = (0.21, -0.1, 0.31)
 POLE_L, POLE_R = (-1, 0.5, -0.9), (1, 0.5, -0.9)  # elbows: out, back and down
@@ -766,6 +777,62 @@ def make_actions():
         "FootR": [(6, ((0, 0, 0), (0, 0.08, 0.02))), (8, ((0, 0, 0), (0, 0.06, 0))), (12, ((40, 0, 0), (0, 0.18, 0.02))), (56, ((40, 0, 0), (0, 0.18, 0.02))), (61, ((60, 0, 0), (0, 0.08, 0.02)))],
     }), motion=[(1, (0, 3, 0)), (6, (0, 0.5, 0)), (10, (0, 0, 0))])
 
+    # The game's opening (TheOpening): lying still in the dark where Death leaves you, face down, the oar beside you;
+    # then the lantern on the floor kindles, and you take it and rise.
+    LYING = {"Root": ((0, 0, 0), (0, -0.24, -0.145)), "Pivot": (82, 0, 12), "Body": (2, 0, 0), "Head": (20, 0, 0),
+             "OAR": lying, "HandR": hand(0.6, 0, 0.26, -0.12, 0.26),
+             "FootL": ((60, 0, 0), (0, 0.06, 0.02)), "FootR": ((60, 0, 0), (0, 0.08, 0.02))}
+    # (the left hand reaches out over the floor: keyed in the clip's frame, so its limp place is Death's, carried over)
+    lying_mats = kit.pose_matrices(BONES, {b: v for b, v in LYING.items() if b in BODY_BONES})
+    limp_l = tuple(round(c, 4) for c in lying_mats["Body"] @ Vector((-0.27, -0.12, 0.26)))
+    LYING["HandL"] = hand(0.4, 0, *limp_l)
+
+    # Lie (2 s loop): Death's last pose, breathing, barely (the back rising and falling, the head after it).
+    A["Lie"] = clip(60, keys(held(LYING, 1), {
+        "Pivot": [(1, (82, 0, 12)), (24, (80.6, 0, 12)), (40, (81.6, 0, 12))],
+        "Body": [(1, (2, 0, 0)), (24, (3.4, 0, 0)), (40, (2.4, 0, 0))],
+        "Head": [(4, (20, 0, 0)), (28, (19, 0, 0)), (44, (19.8, 0, 0))],
+    }), periodic=True, free={"L": None})
+
+    # Wake (6.6 s: the opening's own pace, slow; TheOpening times itself on its frames): the lantern lit before it, it
+    #   lies still a breath (f1-30); the fingers stir (f34-46); the head lifts and turns to the light (f44-66);
+    #   the left hand slides out over the stone (f50-92), comes over the lantern and closes on its ring (f100: taken;
+    #   from here the game hangs it from the hand); the right hand finds the floor, then the oar's foot, as the body
+    #   comes up onto its knees with the light held in front (f104-140); it holds the lantern up before its face a
+    #   moment, looking at it (f140-166); then it rises off one knee, the oar tipping up under the right hand, and
+    #   lowers the lantern to its hip, hanging it there (f192: the game hands it over to the hip's); the hand lets go
+    #   and falls to its side as it settles to stand as at rest (f200).
+    # Few keys, each where a movement turns, so the hands travel in one smooth sweep (the curve rests at every turn).
+    lantern, stow = WAKE_LANTERN, WAKE_STOW
+    over = (lantern[0] + 0.03, lantern[1] + 0.02, lantern[2] + 0.07)   # (the hand over the ring, about to close on it)
+    # (held up and out to its left, kneeling, looking at it: out past the body, as the camera's behind it)
+    held_up = (-0.34, -0.36, 0.66)
+    A["Wake"] = clip(200, keys(held(LYING, 1), {
+        "Pivot": [(1, (82, 0, 12)), (16, (80.8, 0, 12)), (30, (81.8, 0, 12)), (64, (79, 0, 8)), (100, (80, 0, 5)),
+                  (122, (56, 0, 3)), (140, (28, 0, 3)), (166, (24, 0, 2)), (184, (6, 0, 0)), (194, (-1.5, 0, 0)), (200, (0, 0, 0))],
+        "Root": [(100, LYING["Root"]), (122, ((0, 0, 0), (0, -0.12, -0.21))), (140, ((0, 0, 0), (0, 0.05, -0.22))),
+                 (168, ((0, 0, 0), (0, 0.05, -0.22))), (182, ((0, 0, 0), (0, 0.03, -0.11))), (192, ((0, 0, 0), (0, 0, 0.015))),
+                 (200, REST["Root"])],
+        "Body": [(1, (2, 0, 0)), (16, (3.2, 0, 0)), (30, (2.4, 0, 0)), (100, (2, 0, 0)), (130, (11, 0, 0)), (160, (8, 0, 0)),
+                 (186, (3, 0, 0)), (200, REST["Body"])],
+        "Head": [(44, (20, 0, 0)), (66, (-6, 0, -12)), (100, (0, 0, -9)), (124, (6, 0, -10)), (148, (8, 0, -22)), (166, (8, 0, -18)),
+                 (176, (16, 0, 0)), (188, (2, 0, 0)), (196, (-4, 0, 0)), (200, REST["Head"])],
+        "HandL": [(34, LYING["HandL"]),
+                  (40, hand(0.4, 0, LYING["HandL"][1][0] - 0.015, LYING["HandL"][1][1] - 0.03, LYING["HandL"][1][2] + 0.01)),
+                  (50, LYING["HandL"]), (92, hand(0.4, 0, *over)), (100, hand(0.4, 0, *lantern)),
+                  (140, hand(0.4, 0, -0.3, -0.46, 0.52)), (156, hand(0.4, 0, *held_up)), (168, hand(0.4, 0, -0.35, -0.34, 0.64)),
+                  (192, hand(0.4, 0, *stow)), (200, hand(0.4, 0, *FREE_L))],
+        "FootL": [(104, LYING["FootL"]), (140, ((40, 0, 0), (0, 0.16, 0.02))), (170, ((40, 0, 0), (0, 0.16, 0.02))),
+                  (178, ((0, 0, 0), (-0.02, -0.08, 0.03))), (184, ((0, 0, 0), (0, -0.05, 0))), (196, ((0, 0, 0), (0, 0, 0)))],
+        "FootR": [(104, LYING["FootR"]), (140, ((40, 0, 0), (0, 0.18, 0.02))), (182, ((40, 0, 0), (0, 0.18, 0.02))),
+                  (190, ((0, 0, 0), (0, 0, 0.02))), (196, ((0, 0, 0), (0, 0, 0)))],
+        # (the right hand takes the oar by its foot while the body's still low, then slides up it as it tips upright)
+        "HandR": [(104, LYING["HandR"]), (116, hand(0.0, 0, 0.3, -0.2, 0.15)), (126, hand(0.02, 1, 0.3, -0.2, 0.15)),
+                  (146, hand(0.2, 1, *FREE_R)), (172, hand(0.4, 1, *FREE_R)), (186, hand(0.5, 1, *FREE_R)), (200, hand(0.6, 1, *FREE_R))],
+        "OAR": [(126, lying), (146, planted(55, 64, 30, butt=(0.31, -0.12, 0.03))), (172, planted(35, 60, 0, butt=(0.36, -0.1, 0.03))),
+                (186, planted(12, 56, butt=(0.36, -0.08, 0.03))), (196, STAND), (200, STAND)],
+    }), free={"L": None})
+
     # Block (loop, held): the oar across the front in both hands, the blade's face to the foe, braced low behind it,
     # the head tucked; breathing, and the guard shifting a little in the hands.
     A["Block"] = clip(48, {
@@ -793,14 +860,20 @@ def make_actions():
     # Row (loop, two strokes: right then left; the game sets the pace): sat facing the bow, a paddle stroke. The blade
     # dipped in ahead (the catch), the body leaning in after it; pulled back along the side, the body pulling back
     # (the hands' grips swap as it goes over); lifted out and swung over to the other side.
+    ROW_DIP = 110   # (the oar's pitch in the water: 90 level; it was 128)
+    ROW_BACK = 108  # (how far back the pull sweeps it: it was 128, over the generated boat's raised stern deck)
+
     def row(pitch, yaw, centre):
         return oar(pitch, yaw, 90, centre, s=0.42)  # (the hands' middle: 0.42 up the shaft)
 
     A["Row"] = clip(49, {
         "Root": [(1, ((0, 0, 0), SIT)), (9, ((0, 0, 0), (0, 0, -0.17))), (25, ((0, 0, 0), SIT)), (33, ((0, 0, 0), (0, 0, -0.17)))],
-        "OAR": [(1, row(128, 46, (0.12, -0.16, 0.42))), (9, row(124, 128, (0.14, 0.1, 0.38))), (14, row(100, 118, (0.12, 0.08, 0.5))),
+        # (flatter since 2026-11-26, the user: "the oar clips a bit into the boat when its rowing, Can he row having the oar
+        # more horizontal": the blade dipped 38 degrees below level through the generated boat's wider gunwale; now 20,
+        # the hands a little further out over the side)
+        "OAR": [(1, row(ROW_DIP, 46, (0.14, -0.16, 0.44))), (9, row(ROW_DIP - 2, ROW_BACK, (0.15, 0.1, 0.4))), (14, row(96, ROW_BACK - 10, (0.13, 0.08, 0.5))),
                 (19, row(72, 0, (0.0, -0.24, 0.4))),
-                (25, row(128, -46, (-0.12, -0.16, 0.42))), (33, row(124, -128, (-0.14, 0.1, 0.38))), (38, row(100, -118, (-0.12, 0.08, 0.5))),
+                (25, row(ROW_DIP, -46, (-0.14, -0.16, 0.44))), (33, row(ROW_DIP - 2, -ROW_BACK, (-0.15, 0.1, 0.4))), (38, row(96, -ROW_BACK + 10, (-0.13, 0.08, 0.5))),
                 (43, row(72, 0, (0.0, -0.24, 0.4)))],
         "HandL": [(1, hand(0.12, 1, *FREE_L)), (14, hand(0.12, 1, *FREE_L)), (19, hand(0.3, 1, *FREE_L)), (23, hand(0.72, 1, *FREE_L)),
                   (38, hand(0.72, 1, *FREE_L)), (43, hand(0.56, 1, *FREE_L)), (47, hand(0.12, 1, *FREE_L))],

@@ -1,0 +1,21 @@
+{
+ "title": "a small village smithy",
+ "kind": "prop",
+ "description": "A small open-fronted village smithy, cold and empty: a squat stone forge with a short stone chimney, a lean-to roof of dark weathered planks on two thick wooden posts, an anvil on a tree stump, a quench barrel, a few tongs and hammers hanging on the back wall. Its fire long out.",
+ "pose": "standing on the ground, its open front towards the viewer",
+ "keeps_code_built": "",
+ "next": "The respite's smithy (the SM marker), the blacksmith still missing",
+ "history": [
+  "2026-11-30 the user: 'Lets just make the respite a bit smaller. We need a blacksmithy, even if the blackssmith is missing still. But we can prepare. Make it smaller and more cosy, like a small community-vibe.'",
+  "2026-11-30 17:16 3 concepts (FLUX.2-dev, 0 references): 20261130-171401-1..3",
+  "2026-11-30 17:16 picked 20261130-171401-2-picked.png",
+  "2026-11-30 17:31 mesh: TRELLIS.2 at 1024, seed 973343995, from concept.png",
+  "2026-11-30 Claude picked concept 2 of 3 (open-fronted on posts, a chunky stone forge and chimney, an anvil on a stump, a quench barrel; all three drew the forge lit); TRELLIS.2 (the first try hit a RuntimeError on the Space; the second came through); hub_gen.py smithy, 4.6 m, cold (no ember colour survived to make glow); the respite's SM marker, its open front to the lantern"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a small village smithy: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing on the ground, its open front towards the viewer. A small open-fronted village smithy, cold and empty: a squat stone forge with a short stone chimney, a lean-to roof of dark weathered planks on two thick wooden posts, an anvil on a tree stump, a quench barrel, a few tongs and hammers hanging on the back wall. Its fire long out. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "environment/hub_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

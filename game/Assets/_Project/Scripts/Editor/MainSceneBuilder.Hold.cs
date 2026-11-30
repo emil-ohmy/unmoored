@@ -1,3 +1,4 @@
+using System.Linq;
 using MyGame;
 using UnityEditor;
 using UnityEngine;
@@ -229,6 +230,17 @@ public static partial class MainSceneBuilder
         foreach (var skinned in go.GetComponentsInChildren<SkinnedMeshRenderer>())
             skinned.updateWhenOffscreen = true;
         var boss = go.AddComponent<TheHoldWall>();
+        if (GeneratedVersions.Contains("Characters/the_hold"))
+        {
+            // (the generated Hold: both its forms in one model, its turned body shown from halfway through the turn; it
+            // stands before the way out, and beaten it crumbles back into the wall)
+            var bodies = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            boss.turnedBody = bodies.Where(r => r.name.StartsWith("TurnedBody")).Cast<Renderer>().ToArray();
+            boss.firstBody = bodies.Where(r => !r.name.StartsWith("TurnedBody")).Cast<Renderer>().ToArray();
+            foreach (var r in boss.turnedBody)
+                r.enabled = false;
+            boss.crumbles = true;
+        }
         boss.arenaCentre = HoldArena + shift;
         boss.arenaRadius = HoldArenaRadius;
         boss.shoulderL = Bone(go, "ShoulderL");
@@ -262,8 +274,15 @@ public static partial class MainSceneBuilder
             slam.inner.position = NailTip($"Thumb{side}b");
             trails.Add(sweep);
             trails.Add(slam);
+            // Turned (phase two): the head that comes down in the hand's place, its whole pale face smeared.
+            trails.Add(Swoosh(go, "Head" + side, "HoldKept_Breathe", SouredSwoosh, 0.25f, "HoldWall_Breathe", 0f, "HeadSlam" + side, "HeadSweep" + side));
         }
+        // Turned: the great hand where the face was, smashing down (its nails to its palm: a broad band).
+        trails.Add(Swoosh(go, "FaceHand", "TheHoldNail", SouredSwoosh, 0.25f, "HoldKept_Breathe", 0f, "Smash"));
         boss.trails = trails.ToArray();
+        boss.boneFaceHand = Bone(go, "FaceHand");
+        boss.boneHeadL = Bone(go, "HeadL");
+        boss.boneHeadR = Bone(go, "HeadR");
         HoldPart Part(string name, float radius)
         {
             var part = new GameObject(name, typeof(CharacterController), typeof(Animation));
@@ -283,6 +302,7 @@ public static partial class MainSceneBuilder
             p.staggerCapacity = 99999f;
             p.barHeight = 2.5f;
             p.obols = 0;
+            p.impactSound = Clips("the_hold_impact");
             return p;
         }
         boss.handL = Part("The Hold's Left Hand", 1.1f);
@@ -297,7 +317,7 @@ public static partial class MainSceneBuilder
         boss.music = new[]
         {
             AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_1.wav"),
-            AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_2.wav"),
+            AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_turned.wav"), // (turned: its own, after the scream's build-up)
         };
         boss.wakeSound = Clips("the_hold_wake");
         boss.slamDrawSound = Clips("the_hold_slam_draw");
@@ -309,6 +329,8 @@ public static partial class MainSceneBuilder
         boss.biteSound = Clips("the_hold_bite");
         boss.hurtSound = Clips("the_hold_hurt");
         boss.roarSound = Clips("the_hold_roar");
+        boss.screamSound = Clips("the_hold_scream");
+        boss.turnMusic = AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "Music/music_the_hold_rise.wav");
         boss.deathSound = Clips("the_hold_death");
         return boss;
     }
@@ -363,18 +385,78 @@ public static partial class MainSceneBuilder
         s.emergeSound = Clips("kept_emerge");
         s.stepSound = Clips("kept_step");
         s.hurtSound = Clips("kept_hurt");
+        s.impactSound = Clips("kept_impact");
         s.deathSound = Clips("kept_death");
         Swoosh(go, "HandR", "KeptClaw", SouredSwoosh, 0.14f, "KeptPalm"); // (its claws' swipe)
         return s;
     }
 
+    // The Mourner (the hidden way's; Mourner, mourner.py): tall, carrying its bundle; Grieve up close (three blows: a
+    // perfect block breaks it off), the Lunge from further. Harder than the Kept: about ten blows of the first oar, a
+    // riposte twice that; its blows hurt (two Grieves' last blows and you're nearly gone).
+    static Mourner Mourner(string name, Vector3 position, float yaw)
+    {
+        var go = Place("Characters/mourner", position, yaw);
+        go.name = name;
+        var controller = go.AddComponent<CharacterController>();
+        controller.center = new Vector3(0f, 1.0f, 0f);
+        controller.height = 2.0f;
+        controller.radius = 0.35f;
+        controller.minMoveDistance = 0f;
+        var s = go.AddComponent<Mourner>();
+        s.maxHealth = 140f;
+        s.radius = 0.45f;
+        s.staggerCapacity = 80f;
+        s.staggerDuration = 0.8f;
+        s.stunDuration = 2.0f;      // (perfect-blocked: time for a riposte and a blow after)
+        s.aggroRadius = 10f;
+        s.viewHalfAngle = 100f;
+        s.noticeCloseRadius = 3f;
+        s.chaseSpeed = 1.4f;        // (its Walk is planted for it)
+        s.turnSpeed = 240f;
+        s.leashRadius = 12f;
+        s.giveUpRange = 15f;
+        s.obols = 90;
+        s.eyeHeight = 1.7f;
+        s.barHeight = 2.4f;
+        s.deathDuration = 1.5f;
+        s.dissolveDuration = 0.9f;
+        s.fareMotes = 30;
+        s.attackRange = 2.1f;
+        s.primary = new SouredAttack
+        {
+            name = "Lunge", windupClip = "Crouch", strikeClip = "Lunge", recoverClip = "LungeRecover",
+            telegraph = 0.9f, strike = 0.4f, recover = 0.8f, impactAt = 0.36f,
+            lunge = 1.0f, maxLunge = 4.5f, trackUntil = 0.85f, damage = 20f, reach = 1.6f, arc = 50f, knockback = 9f,
+            windupSound = Clips("kept_windup"), swingSound = Clips("kept_swipe"), swingPitch = 0.75f,
+        };
+        s.grieve.windupSound = Clips("kept_windup");
+        s.blowSwingSound = Clips("kept_swipe");
+        s.hurtSound = Clips("kept_hurt");
+        s.impactSound = Clips("kept_impact");
+        s.impactPitch = 0.8f; // (bigger: the same clay, deeper)
+        s.deathSound = Clips("kept_death");
+        Swoosh(go, "HandR", "MournerClaw", SouredSwoosh, 0.16f, "MournerPalm", 0f, "Grieve", "Lunge"); // (its claws' swipe)
+        // What it carries gives off a faint pale light, from in the crook of its arm: it's what you see of it in the dark
+        // (black tar in a black cave), and its tells read by it: rearing up in it, sinking low with it.
+        var bundle = Bone(go, "Bundle");
+        if (bundle != null)
+        {
+            var glow = PointLight(bundle, bundle.position + Vector3.up * 0.05f, 4.5f, 3f, Hex("#c9d4e6"));
+            glow.name = "What It Carries (its light)";
+            Flicker(glow, 0.08f, 0.6f, 0.01f);
+        }
+        return s;
+    }
+
     // An eye in the living wall at `at`, looking out along `normal`: its socket, its ball and its lids (hold.py's eye_*),
     // turned so their front faces out (a static model's front is its back: see CLAUDE.md).
-    static void WallEyeAt(Transform parent, Vector3 at, Vector3 normal)
+    // (`scale` over the parts as made; `tilt`: how far it's turned up)
+    static WallEye WallEyeAt(Transform parent, Vector3 at, Vector3 normal, float scale = 1.6f, float tilt = 35f)
     {
         // Turned up towards the camera (it looks down from above: an eye looking straight out is hidden under its own
         // upper lip), and big enough to read from there.
-        normal = (new Vector3(normal.x, 0f, normal.z).normalized * Mathf.Cos(35f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(35f * Mathf.Deg2Rad)).normalized;
+        normal = (new Vector3(normal.x, 0f, normal.z).normalized * Mathf.Cos(tilt * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(tilt * Mathf.Deg2Rad)).normalized;
         var eye = new GameObject("Eye in the Wall").AddComponent<WallEye>();
         eye.transform.SetParent(parent, true);
         eye.transform.SetPositionAndRotation(at, Quaternion.LookRotation(normal, Vector3.up));
@@ -394,9 +476,10 @@ public static partial class MainSceneBuilder
         eye.lidBottom = Part("eye_lid_bottom");
         eye.open = 68f;        // (hold.py's: the top lid's front edge rises 68°, the bottom's drops 52°)
         eye.openBottom = 52f;
-        eye.transform.localScale = Vector3.one * 1.6f;
+        eye.transform.localScale = Vector3.one * scale;
         eye.openSound = Clips("hold_eye_open");
         eye.closeSound = Clips("hold_eye_close");
+        return eye;
     }
 
     // A face or a hand of the kept, in the living wall at `at`, pressing out along `normal` now and then.

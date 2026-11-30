@@ -1,0 +1,18 @@
+{
+ "title": "a boss, the Antediluvian Anchoress (a great Laden who stole the Ferryman's anchor so he would have to come back for her)",
+ "kind": "creature",
+ "description": "The Antediluvian Anchoress: a huge, broad, heavy woman-shaped figure, half again the size of a man, wrapped and veiled in layers of old yellowed linen stained by river water, the veil falling over her face and down her back, two sickly green glowing eyes behind it. Long linen robes to the ground, heavy and sodden, hung with old rope, weed and a few barnacles. At her waist a thick iron chain is fastened with a great old ferryman's boathook. Devoted, patient, immovable. (In the game she carries a huge ship's anchor on that chain: a separate model, so leave it out.)",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held, the chain at her waist hanging short",
+ "keeps_code_built": "the anchor, its chain and lantern, the Ferryman's hook (the game flies the anchor and draws the chain)",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.4 m (half again a Laden); the code-built anchor, lantern and hook kept; in the overhead blows her hands come 40-60 cm short of the anchor: judge it.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:18 mesh: TRELLIS.2 at 1536, seed 1577183656, from concept.jpg",
+  "2026-11-21 game-ready and rigged (anchoress_gen.py, genrig): Rigged at 2.4 m (half again a Laden); the code-built anchor, lantern and hook kept; in the overhead blows her hands come 40-60 cm short of the anchor: judge it."
+ ],
+ "game_ready_script": "characters/anchoress_gen.py",
+ "rigged_script": "characters/anchoress_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

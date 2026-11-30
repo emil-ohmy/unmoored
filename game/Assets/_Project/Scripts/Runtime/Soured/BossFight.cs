@@ -16,6 +16,13 @@ namespace MyGame
         string FarewellLine { get; } // the sincere line beneath it: "She let go."
     }
 
+    // A Boss whose new phase comes in on a build-up of its own (the Hold's scream as it turns): played once as the phase
+    // turns, the old track fading fast under it; the phase's loop starts from its top the moment it ends.
+    public interface IBossPhaseIntro
+    {
+        UnityEngine.AudioClip PhaseIntro(int phase); // null: the usual crossfade in step
+    }
+
     // A Boss made of parts that each have a bar of their own (the Unparted: Hold and Fast), shown side by side.
     public interface IBossParts
     {

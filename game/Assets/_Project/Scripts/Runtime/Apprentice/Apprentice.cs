@@ -9,7 +9,7 @@ namespace MyGame
     [RequireComponent(typeof(CharacterController))]
     public sealed class Apprentice : MonoBehaviour
     {
-        public enum State { Free, Dashing, Attacking, Healing, Blocking, Staggered, Dead, Hooking, PickingUp, Ceremony, Sinking, Rowing, Provision, Stroke, Vaulting }
+        public enum State { Free, Dashing, Attacking, Healing, Blocking, Staggered, Dead, Hooking, PickingUp, Ceremony, Sinking, Rowing, Provision, Stroke, Vaulting, Waking }
         enum Act { None, Dash, Light, Heavy, Vault }
 
         [Header("Movement")]
@@ -27,9 +27,9 @@ namespace MyGame
         public float dashStaminaCost = 20f;
 
         [Header("Stamina")]
-        public float maxStamina = 100f;
-        public float staminaRegenPerSecond = 45f;
-        public float staminaRegenDelay = 0.5f;
+        public float maxStamina = 50f; // (play-tests 2026-11-16: 100, then 60, too forgiving; now two dashes and a swing)
+        public float staminaRegenPerSecond = 25f; // (play-test 2026-11-16: 45/s after 0.5 s let you spam dodges and swings;
+        public float staminaRegenDelay = 0.9f;    //  now ~2.4 s from empty to full, as in the Souls games: running dry costs you)
 
         [Header("Light attack")]
         public float lightWindup = 0.13f;
@@ -61,7 +61,8 @@ namespace MyGame
         public float heavyHitStop = 0.14f;
 
         [Header("Health")]
-        public float maxHealth = 100f;   // (its start; each Warm Stone found adds healthPerStone)
+        public float maxHealth = 40f;    // (its start; each Warm Stone found adds healthPerStone. Play-tests 2026-11-16: 100,
+                                         //  then 50, too forgiving; now two of the Hold's bites kill, and one Grieve unblocked)
         public float healthPerStone = 10f;
         public float staminaPerBreath = 10f; // each Held Breath found
         public float staggerDuration = 0.35f;
@@ -83,8 +84,8 @@ namespace MyGame
         [Range(0f, 180f)] public float blockHalfAngle = 100f;
 
         [Header("Healing charges")]
-        public int maxHealingCharges = 3;
-        public float healAmount = 45f;
+        public int maxHealingCharges = 1; // (one at the start: the user's, 2026-11-18; Embers and the merchant's upgrade add more)
+        public float healAmount = 18f;   // (45% of the starting health, as it was at 100)
         public float healDuration = 0.7f;
 
         [Header("Lock-on")]
@@ -208,6 +209,7 @@ namespace MyGame
             || (CurrentState == State.Dashing && stateTime >= iFrameStart && stateTime <= iFrameEnd)
             || (CurrentState == State.Hooking && stateTime >= hookThrowTime && hookFoe == null) // pulled clear of harm (not when it's thrown at a Soured)
             || CurrentState == State.Ceremony
+            || CurrentState == State.Waking // (the opening: lying in the dark, rising)
             || CurrentState == State.Sinking
             || CurrentState == State.Rowing; // nothing on the water can hurt you (the brief)
 
@@ -248,7 +250,11 @@ namespace MyGame
         void Awake()
         {
             controller = GetComponent<CharacterController>();
-            clips = new ClipPlayer(GetComponentInChildren<Animation>());
+            var animation = GetComponentInChildren<Animation>();
+            // (always animated, seen or not: things follow its bones, the opening's lantern in its hand; and it's always
+            //  on screen anyway. Culled "based on renderers", nothing moved where nothing is drawn: the tests)
+            animation.cullingType = AnimationCullingType.AlwaysAnimate;
+            clips = new ClipPlayer(animation);
             TakeBase();
             Health = maxHealth;
             Stamina = maxStamina;
@@ -456,7 +462,10 @@ namespace MyGame
 
                 case State.Staggered:
                     if (stateTime >= stateDuration)
+                    {
+                        Cowering = false;
                         Enter(stateAfterStagger);
+                    }
                     break;
 
                 case State.Sinking:
@@ -492,6 +501,10 @@ namespace MyGame
 
                 case State.Ceremony:
                     UpdateCeremony();
+                    break;
+
+                case State.Waking:
+                    UpdateWaking();
                     break;
 
                 case State.Rowing:
@@ -1450,7 +1463,7 @@ namespace MyGame
         // dash's i-frames slip it. True if it hurt.
         public bool TakeTickDamage(float damage)
         {
-            if (!IsAlive || CurrentState == State.Ceremony
+            if (!IsAlive || CurrentState == State.Ceremony || CurrentState == State.Waking
                 || (CurrentState == State.Dashing && stateTime >= iFrameStart && stateTime <= iFrameEnd))
                 return false;
             Health = Mathf.Max(0f, Health - damage);
@@ -1563,6 +1576,33 @@ namespace MyGame
 
         public bool HeldInTime { get; private set; }
 
+        // Cowed (a Boss's scream, the Hold's as it turns): braced behind the oar where they stand, a while; nothing
+        // they press does anything. Not a blow: no harm, nothing to slip. True if it took.
+        public bool Cower(float duration)
+        {
+            if (!IsAlive || CurrentState == State.Ceremony || CurrentState == State.Rowing || CurrentState == State.Sinking
+                || CurrentState == State.Waking)
+                return false;
+            stateAfterStagger = State.Free;
+            Enter(State.Staggered);
+            stateDuration = duration;
+            buffered = Act.None;
+            knockback = Vector3.zero;
+            clips.PlayOnce("Block", 0.3f); // (the guard up, held)
+            Cowering = true;
+            return true;
+        }
+
+        public bool Cowering { get; private set; }
+
+        // The scream over: free again at once.
+        public void StopCowering()
+        {
+            if (Cowering && CurrentState == State.Staggered)
+                stateDuration = 0f;
+            Cowering = false;
+        }
+
         // Slowed a while (caught in the Widow's veil, held in the stillness): walking `factor` as fast, `duration` long.
         public void Slow(float factor, float duration)
         {
@@ -1586,6 +1626,7 @@ namespace MyGame
 
         void EnterStagger(float duration, string clip)
         {
+            Cowering = false;
             if (HeldInTime)
                 ReleaseFromTime(); // (struck: knocked back into time)
             stateAfterStagger = State.Free;
@@ -2221,8 +2262,8 @@ namespace MyGame
         {
             if (hookBone != null)
                 hookBone.localScale = HasHook && !hookInFlight ? Vector3.one : Vector3.one * 0.0001f;
-            if (lanternBone != null) // on the boat's bow while rowing, not at the hip
-                lanternBone.localScale = LanternOnTheBow ? Vector3.one * 0.0001f : Vector3.one;
+            if (lanternBone != null) // on the boat's bow while rowing, not at the hip; on the floor in the opening, till taken
+                lanternBone.localScale = LanternOnTheBow || lanternOnTheFloor ? Vector3.one * 0.0001f : Vector3.one;
             float glow = CurrentState == State.Ceremony ? 1.6f + 0.5f * Mathf.Sin(Time.time * 6f)
                        : AimingHook && CurrentState == State.Free || CurrentState == State.Hooking ? 0.7f : 0f;
             UpdateVaultShadow();
@@ -2395,7 +2436,7 @@ namespace MyGame
             {
                 case RowPhase.Boarding:
                 {
-                    float t = Mathf.Clamp01(stateTime / hopTime);
+                    float t = Mathf.Clamp01(stateTime / HopTime(hopFrom, Boat.seat.position));
                     transform.SetPositionAndRotation(Hop(hopFrom, Boat.seat.position, t), Quaternion.Slerp(hopFromRotation, Boat.seat.rotation, t));
                     if (t >= 1f)
                         rowPhase = RowPhase.Rowing;
@@ -2452,7 +2493,7 @@ namespace MyGame
                     break;
                 case RowPhase.Landing:
                 {
-                    float t = Mathf.Clamp01(stateTime / hopTime);
+                    float t = Mathf.Clamp01(stateTime / HopTime(hopFrom, landingAt.ashore.position));
                     Vector3 to = landingAt.ashore.position;
                     Vector3 face = to - hopFrom;
                     face.y = 0f;
@@ -2470,8 +2511,13 @@ namespace MyGame
             }
         }
 
+        // (a longer hop goes higher: from the boat round the far side of a landing, up over the jetty's edge, 2026-11-26)
         static Vector3 Hop(Vector3 from, Vector3 to, float t) =>
-            Vector3.Lerp(from, to, UiKit.Smooth(0f, 1f, t)) + Vector3.up * (0.45f * Mathf.Sin(t * Mathf.PI));
+            Vector3.Lerp(from, to, UiKit.Smooth(0f, 1f, t))
+            + Vector3.up * ((0.45f + 0.12f * Mathf.Max(0f, Vector3.Distance(from, to) - 1.5f)) * Mathf.Sin(t * Mathf.PI));
+
+        // How long a hop takes: hopTime, a little longer for a longer one (0.8 s at most).
+        float HopTime(Vector3 from, Vector3 to) => Mathf.Clamp(Vector3.Distance(from, to) / 5f, hopTime, 0.8f);
 
         // Into the water: a splash, and you go under while the screen dips to black; then you wash ashore.
         void GoUnder()
@@ -2539,6 +2585,88 @@ namespace MyGame
                 if (!Physics.Raycast(p + offset * 0.5f, Vector3.down, 1.5f))
                     return;
             lastSafeGround = transform.position;
+        }
+
+        // ---------------------------------------------------------------- the opening (TheOpening)
+
+        [Header("The opening")]
+        public float wakeDuration = 6.63f; // the Wake clip: reaching for the lantern, taking it, rising (200 frames, slow)
+        public float wakeTakeAt = 3.3f;    // the hand closes on the lantern's ring (its f100): TheOpening carries it in the hand
+        public float wakeStowAt = 6.37f;   // the hand hangs it at the hip (its f192): the hip's is there, the carried one gone
+
+        // Lying in the dark, the lantern lit on the floor before you and the word given: Interact takes it.
+        public bool AwaitingLight { get; private set; }
+        public bool LanternAtTheHip => !lanternOnTheFloor; // (in the opening: on the floor, then in the hand, then here)
+        public event System.Action LightTaken, LightStowed, Risen;
+        bool lanternOnTheFloor, wakeRising, wakeTaken, wakeStowed;
+
+        // Lie still where you are (Death's last pose, breathing), the lantern not at the hip but on the floor.
+        public void LieStill()
+        {
+            SetLockTarget(null);
+            buffered = Act.None;
+            AimingHook = false;
+            Enter(State.Waking);
+            lanternOnTheFloor = true;
+            wakeRising = wakeTaken = wakeStowed = AwaitingLight = false;
+            clips.Loop("Lie", 0f, true);
+        }
+
+        // "Take light": from now an Interact rises.
+        public void BidTakeLight() => AwaitingLight = CurrentState == State.Waking && !wakeRising;
+
+        // Reach for the lantern, take it, rise (Wake): free at its end.
+        public void Rise()
+        {
+            if (CurrentState != State.Waking || wakeRising)
+                return;
+            AwaitingLight = false;
+            wakeRising = true;
+            wakeTaken = wakeStowed = false;
+            stateTime = 0f;
+            clips.PlayOnce("Wake", wakeDuration, 0.25f); // (from Lie's breathing: eased into, not snapped)
+        }
+
+        // Straight up and free, the lantern at the hip (the tests; a skipped opening).
+        public void EndWaking()
+        {
+            lanternOnTheFloor = false;
+            AwaitingLight = wakeRising = false;
+            if (CurrentState != State.Waking)
+                return;
+            buffered = Act.None;
+            Enter(State.Free);
+            clips.Loop("Idle", 0.1f, true);
+        }
+
+        void UpdateWaking()
+        {
+            if (!wakeRising)
+            {
+                bool pressed = Input.InteractPressed; // (read even unbidden: a press before the word is spent, not kept for it)
+                if (AwaitingLight && pressed)
+                    Rise();
+                return;
+            }
+            if (!wakeTaken && stateTime >= wakeTakeAt)
+            {
+                wakeTaken = true; // (in the hand now: TheOpening carries the floor's lantern by its ring)
+                Sfx.Instance?.ItemTake(transform.position + Vector3.up * 0.4f);
+                LightTaken?.Invoke();
+            }
+            if (wakeTaken && !wakeStowed && stateTime >= wakeStowAt)
+            {
+                wakeStowed = true; // (hung at the hip: the hip's lantern is there, where the carried one was)
+                lanternOnTheFloor = false;
+                LightStowed?.Invoke();
+            }
+            if (stateTime >= wakeDuration)
+            {
+                wakeRising = false;
+                buffered = Act.None; // (nothing pressed while rising carries over)
+                Enter(State.Free);
+                Risen?.Invoke();
+            }
         }
 
         void Enter(State state)
