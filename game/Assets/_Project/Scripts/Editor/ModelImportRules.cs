@@ -21,7 +21,7 @@ public class ModelImportRules : AssetPostprocessor
     bool InScope => assetPath.StartsWith(Root) && assetPath.EndsWith(".fbx");
     bool IsCharacter => assetPath.StartsWith(Root + "Characters/");
     // The Apprentice and what's theirs (the Hook's head, a thrown Pitch Pot): never stilled, wherever time's stopped.
-    static readonly string[] InTimeModels = { "apprentice.fbx", "hook_head.fbx", "provision_pitch_pot.fbx" };
+    static readonly string[] InTimeModels = { "apprentice.fbx", "apprentice_gen.fbx", "hook_head.fbx", "provision_pitch_pot.fbx" };
     bool InTime => System.Array.IndexOf(InTimeModels, System.IO.Path.GetFileName(assetPath)) >= 0;
 
     // (Not thin posts: a Mooring post, a street lantern, a hook post, the far light. They hide nothing worth opening,

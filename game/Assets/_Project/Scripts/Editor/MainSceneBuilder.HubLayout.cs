@@ -19,12 +19,14 @@ public static partial class MainSceneBuilder
     const string HubLevelPath = "Assets/_Project/Levels/the_hub.json";
     const string HubSpotsPath = "Assets/_Project/Levels/the_hub.spots.json";
 
-    // The Hub's dusk (Lab_Hub's), the mist further off: it's open water, and the camera pulls back over the boat.
+    // The Hub's night, the mist further off: it's open water, and the camera pulls back over the boat. Darker since
+    // 2026-11-26 (the user: "darken the environment overall, and add some more light sources instead": the moon 0.65 ->
+    // 0.38, the sky's light and the mist about a third darker; the fires and lanterns carry the isle now).
     static readonly AreaNight HubWideNight = new AreaNight
     {
-        volume = "HubLevelVolume", moon = Hex("#c3cde6"), moonIntensity = 0.65f, moonAngles = new Vector3(32f, -40f, 0f), shadowStrength = 0.7f,
-        sky = Hex("#4d587e"), equator = Hex("#3a3f56"), ground = Hex("#16171d"),
-        fog = Hex("#20253a"), fogStart = 30f, fogEnd = 82f,
+        volume = "HubLevelVolume", moon = Hex("#c3cde6"), moonIntensity = 0.38f, moonAngles = new Vector3(32f, -40f, 0f), shadowStrength = 0.7f,
+        sky = Hex("#333a56"), equator = Hex("#26293a"), ground = Hex("#0f1014"),
+        fog = Hex("#161a29"), fogStart = 30f, fogEnd = 82f,
         saturation = 6f, contrast = 10f, exposure = 0.45f, vignette = 0.3f, grain = 0.22f, filter = Hex("#fff2e2"),
     };
 
@@ -117,7 +119,7 @@ public static partial class MainSceneBuilder
             {
                 head = from;
                 along = dir;
-                boat = BoatAt(mooring, bow, ashore);
+                boat = BoatAt(mooring, bow, ashore, BoatModel);
                 boat.home.displayName = "the Ferryman's jetty";
                 // The water you can row: round the islands built so far (their boxes hold the shores and a margin), no
                 // further: past it there's only mist (the user: "a lot of rowing through nothing").
@@ -131,7 +133,7 @@ public static partial class MainSceneBuilder
             }
             else
             {
-                dock = DockAt(j.place == "rock" ? "the merchant's rock" : "the respite", mooring, bow, ashore, false);
+                dock = DockAt(j.place == "rock" ? "Small Rock" : "the respite", mooring, bow, ashore, false);
                 if (j.place == "rock")
                     rockDock = dock;
                 else
@@ -151,17 +153,18 @@ public static partial class MainSceneBuilder
             hamlet.size = new Vector3(14f, 4f, 10f);
         }
 
-        // ---- The respite: the lantern on the old square (the Mooring post, on its dais), the lamps lit with it, the
-        // bench, the ruins, the fallen walls.
+        // ---- The respite: the lantern on its green (the Mooring post), the lamps lit with it, the bench, the ruins, its
+        // smithy. (2026-11-30, the user: "The lamppost shouldnt be on a strange castle-wall": no dais, no raised square:
+        // the post stands on the ground.)
         MooringPost post = null;
         foreach (var m in Marks("MP"))
         {
-            var dais = Place("Environment/hub_ruins_dais", At(m), 0f);
-            dais.transform.SetParent(root, true);
-            Static(dais);
-            post = MooringPostAt(At(m, 0.45f), 180f);
+            // (generated since 2026-11-30, the user: "make the lamppost nicer looking using trellis": hub_gen.py's
+            // mooring_post, once made; the code-built one till then)
+            bool made = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Environment/hub_gen_mooring_post.fbx") != null;
+            post = MooringPostAt(At(m), 180f, made ? "hub_gen_mooring_post" : "mooring_post");
             post.transform.SetParent(root, true);
-            post.respawnPoint.position = At(m) + new Vector3(0.6f, 0.02f, -2.7f); // (at the dais's foot, south)
+            post.respawnPoint.position = At(m) + new Vector3(0.6f, 0.02f, -1.8f); // (just south of it)
             post.name = "Mooring Post (the respite's lantern)";
             var motes = new GameObject("Motes").AddComponent<Motes>();
             motes.transform.SetParent(post.transform, true);
@@ -173,7 +176,9 @@ public static partial class MainSceneBuilder
         {
             if (Says(m, "guttering"))
                 continue; // (the merchant's lamp: with him)
-            var go = Place("Environment/street_lantern", At(m), 180f + Mathf.Repeat(m.e * 13f + m.n * 7f, 30f) - 15f);
+            var go = Place("Environment/" + LampModel, At(m), 180f + Mathf.Repeat(m.e * 13f + m.n * 7f, 30f) - 15f);
+            if (LampModel != "street_lantern")
+                PaintGenerated(go, LampModel);
             go.transform.SetParent(root, true);
             var light = PointLight(go.transform, GlowCentre(go, "Lantern_Glow"), 6.5f, 2.6f, LanternLight);
             Flicker(light, 0.1f, 5f, 0.01f);
@@ -186,7 +191,28 @@ public static partial class MainSceneBuilder
             }
         }
         foreach (var m in Marks("BN"))
-            Place("Environment/hub_bench", At(m), 180f + 15f).transform.SetParent(root, true);
+        {
+            // (a bench by a bonfire faces it: the respite's, 2026-11-30, the user: "a bonfire and some benches around it")
+            var fire = Marks("FIRE").Where(f => Vector2.Distance(new Vector2(f.e, f.n), new Vector2(m.e, m.n)) < 5f).FirstOrDefault();
+            float benchYaw = fire != null ? Mathf.Atan2(fire.e - m.e, fire.n - m.n) * Mathf.Rad2Deg + BenchTurn : 180f + 15f;
+            Place("Environment/hub_bench", At(m), benchYaw).transform.SetParent(root, true);
+        }
+        // The smithy (SM, 2026-11-30, the user: "We need a blacksmithy, even if the blackssmith is missing still. But we
+        // can prepare"): generated (hub_gen.py's smithy), cold, its open front to the lantern; its smith comes later.
+        foreach (var m in Marks("SM"))
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Environment/hub_gen_smithy.fbx") == null)
+            {
+                Debug.LogWarning("[MainSceneBuilder] no hub_gen_smithy yet (tools/build-models.sh hub_gen): the smithy left out");
+                continue;
+            }
+            Vector3 toPost = post != null ? post.transform.position - At(m) : Vector3.back;
+            var smithy = Place("Environment/hub_gen_smithy", At(m, -0.05f), Mathf.Atan2(toPost.x, toPost.z) * Mathf.Rad2Deg + SmithyTurn);
+            PaintGenerated(smithy, "hub_gen_smithy");
+            smithy.name = $"Smithy ({m.label})";
+            smithy.transform.SetParent(root, true);
+            Static(smithy);
+        }
         int houses = 0;
         foreach (var m in Marks("RU"))
         {
@@ -223,7 +249,22 @@ public static partial class MainSceneBuilder
             var rescue = MerchantRescueAt(root, stranded, home, boat, rockDock, respiteDock, guards, Marks("CG").FirstOrDefault(Near));
             foreach (var w in Marks("WRK"))
             {
-                var wreck = Place("Environment/hub_ruins_wreck", At(w, -0.25f), Mathf.Atan2(stranded.e - w.e, stranded.n - w.n) * Mathf.Rad2Deg + 70f);
+                // (generated since 2026-11-26, Small Rock's look: hub_gen.py's wreck, a heap of what it spilled beside it,
+                // towards the cage)
+                float wreckYaw = Mathf.Atan2(stranded.e - w.e, stranded.n - w.n) * Mathf.Rad2Deg + WreckTurn;
+                var wreck = Place(GeneratedGrowth ? "Environment/hub_gen_wreck" : "Environment/hub_ruins_wreck", At(w, GeneratedGrowth ? -0.1f : -0.25f), wreckYaw);
+                if (GeneratedGrowth)
+                {
+                    PaintGenerated(wreck, "hub_gen_wreck");
+                    Vector3 toCage = new Vector3(stranded.e - w.e, 0f, stranded.n - w.n).normalized;
+                    Vector3 spill = At(w) + toCage * 2.2f - Vector3.Cross(Vector3.up, toCage) * 2.0f; // (clear of his lamp)
+                    if (Physics.Raycast(spill + Vector3.up * 5f, Vector3.down, out var spillGround, 10f))
+                        spill = spillGround.point;
+                    var cargo = Place("Environment/hub_gen_cargo", spill, wreckYaw + 35f);
+                    PaintGenerated(cargo, "hub_gen_cargo");
+                    cargo.name = "What His Boat Spilled";
+                    cargo.transform.SetParent(rescue.transform, true);
+                }
                 wreck.transform.SetParent(rescue.transform, true);
             }
             foreach (var m in Marks("LT").Where(l => Says(l, "guttering")))
@@ -237,6 +278,61 @@ public static partial class MainSceneBuilder
                 Flicker(PointLight(lamp.transform, glass, 7f, 2.6f, LanternLight), 0.45f, 3f, 0.03f); // (guttering)
             }
         }
+
+        // ---- The bonfire south of his hut (FIRE, 2026-11-26): fire.py's, its light the isle's heart at night.
+        foreach (var m in Marks("FIRE"))
+        {
+            float yaw = Mathf.Repeat(m.e * 31f + m.n * 17f, 360f);
+            if (Says(m, "cold"))
+            {
+                // (a fire long out: the merchant's on Small Rock, 2026-11-26: the pit alone, no flames, no light)
+                if (!GeneratedGrowth)
+                    continue; // (the code-built bonfire's flames are its model: no cold one)
+                var cold = Place("Environment/hub_gen_fire_pit", At(m), yaw);
+                PaintGenerated(cold, "hub_gen_fire_pit");
+                cold.name = $"Fire Pit ({m.label})";
+                cold.transform.SetParent(root, true);
+                continue;
+            }
+            if (GeneratedGrowth)
+            {
+                // (the test: a generated pit, stones and logs; fire.py's flames, embers and seats in it)
+                var pit = Place("Environment/hub_gen_fire_pit", At(m), yaw);
+                PaintGenerated(pit, "hub_gen_fire_pit");
+                pit.transform.SetParent(root, true);
+            }
+            FireAt(GeneratedGrowth ? "fire_bonfire_flames" : "fire_bonfire", At(m), yaw, 0.18f, 1.25f, 11f, 3.2f, Hex("#ff8a45"), 0.35f, 2.5f, true, root);
+        }
+
+        // ---- The Hook's ways (HP: hook posts, in pairs, each with the nearest other within 10 m) and the Warm Stones (WS)
+        // (2026-11-26, the user: "a health upgrade that is only accessible if you have the hookshot-upgrade": a Warm Stone
+        // on an islet off Small Rock, no landing on it; a post on each shore, the Hook's pull between). Each post stands
+        // beside its landing, a little back from the water, never between the two landings (the pull would run into it).
+        var hookPosts = Marks("HP").ToList();
+        foreach (var m in hookPosts)
+        {
+            var other = hookPosts.Where(o => o != m).OrderBy(o => Vector2.Distance(new Vector2(o.e, o.n), new Vector2(m.e, m.n))).FirstOrDefault();
+            if (other == null || Vector2.Distance(new Vector2(other.e, other.n), new Vector2(m.e, m.n)) > 10f)
+                continue;
+            Vector3 at = At(m), across = At(other);
+            // (both landings to the same side of the line between the posts, so the pull runs straight: the Hook
+            // reaches 9 m, landing to landing)
+            Vector3 dir = Vector3.ProjectOnPlane(across - at, Vector3.up).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, m.e < other.e ? dir : -dir);
+            Vector3 landing = at - dir * 0.7f + side * 0.9f;
+            Physics.SyncTransforms();
+            if (Physics.Raycast(landing + Vector3.up * 5f, Vector3.down, out var landGround, 10f))
+                landing = landGround.point;
+            var hookPost = HookPostAt(at, landing, across, HookPostModel, HookPostRing);
+            hookPost.name = $"Hook Post ({m.label})";
+            hookPost.transform.SetParent(root, true);
+        }
+        foreach (var m in Marks("WS"))
+        {
+            var stone = UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Mathf.Repeat(m.e * 23f, 360f));
+            stone.transform.SetParent(root, true);
+        }
+
         foreach (var m in Marks("RK"))
         {
             var rock = Place("Environment/rock_" + "abc"[Mathf.Abs((int)(m.e * 7 + m.n * 3)) % 3], new Vector3(m.e, m.water ? -0.25f : m.u - 0.15f, m.n), Mathf.Repeat(m.e * 29f + m.n * 13f, 360f));
@@ -268,8 +364,17 @@ public static partial class MainSceneBuilder
         var plants = new System.Collections.Generic.List<FoliageSway.Plant>();
         foreach (var g in spots.growth)
         {
-            bool rock = g.m.StartsWith("rock_");
-            var go = Place(rock ? "Environment/" + g.m : "Environment/hub_foliage_" + g.m, new Vector3(g.e, g.u, g.n), g.yaw);
+            // (Small Rock's boulders and formations, 2026-11-26: generated, hub_gen.py's; solid, as the rocks are)
+            bool boulder = Formations.TryGetValue(g.m, out var formation), rock = g.m.StartsWith("rock_") || boulder;
+            string generated = null;
+            bool isGenerated = boulder ? GeneratedGrowth : !rock && GeneratedGrowth && GeneratedPlants.TryGetValue(g.m, out generated);
+            if (boulder)
+                generated = formation;
+            var go = Place(boulder ? (isGenerated ? "Environment/" + formation : "Environment/rock_a")
+                           : rock ? "Environment/" + g.m : isGenerated ? "Environment/" + generated : "Environment/hub_foliage_" + g.m,
+                           new Vector3(g.e, g.u, g.n), g.yaw);
+            if (isGenerated)
+                PaintGenerated(go, generated);
             go.transform.localScale *= g.s;
             go.transform.SetParent(growing, true);
             bool moves = false;
@@ -302,6 +407,65 @@ public static partial class MainSceneBuilder
                 r.shadowCastingMode = g.m == "grass" || g.m == "poppies" || g.m == "lilies" || g.m == "fern" || g.m == "pebbles" ? UnityEngine.Rendering.ShadowCastingMode.Off : r.shadowCastingMode;
             if (!moves)
                 Static(go);
+        }
+        // ---- The respite's buildings dressed as the Ferryman's hut is (2026-11-30, the user: "add some decorations around
+        // the houses on the respite, please see what we did with the house on ferryman island. Grass tufts around, vines,
+        // etc."): grass hugging their walls' feet, ivy (hub_foliage's) climbing some walls; the walls found by casting in
+        // from all round at knee height.
+        Physics.SyncTransforms();
+        foreach (var building in root.Cast<Transform>().Where(t => t.name.StartsWith("Ruin (") || t.name.StartsWith("Smithy (")).ToArray())
+        {
+            var cols = building.GetComponentsInChildren<Collider>();
+            if (cols.Length == 0)
+                continue;
+            var bounds = cols[0].bounds;
+            foreach (var c in cols)
+                bounds.Encapsulate(c.bounds);
+            Vector3 mid = new Vector3(bounds.center.x, 0f, bounds.center.z);
+            float reach = Mathf.Max(bounds.extents.x, bounds.extents.z) + 2f;
+            var rnd = new System.Random(Mathf.Abs((int)(mid.x * 73f + mid.z * 31f)));
+            const int Rays = 30;
+            for (int k = 0; k < Rays; k++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, (k + (float)rnd.NextDouble() * 0.6f) * 360f / Rays, 0f) * Vector3.forward;
+                Vector3 from = mid - dir * reach;
+                from.y = (Physics.Raycast(from + Vector3.up * 10f, Vector3.down, out var under, 20f) ? under.point.y : bounds.min.y) + 0.6f;
+                if (!Physics.Raycast(from, dir, out var wall, reach + 1f) || !wall.collider.transform.IsChildOf(building))
+                    continue;
+                Vector3 normal = new Vector3(wall.normal.x, 0f, wall.normal.z);
+                if (normal.sqrMagnitude < 0.3f)
+                    continue;
+                normal.Normalize();
+                Vector3 wallAlong = Vector3.Cross(Vector3.up, normal);
+                Vector3 Ground(Vector3 p) => Physics.Raycast(new Vector3(p.x, wall.point.y + 0.9f, p.z), Vector3.down, out var g, 3f) && !g.collider.transform.IsChildOf(building)
+                    ? g.point : new Vector3(p.x, from.y - 0.6f, p.z);
+                for (int j = 0; j < 2; j++)   // (two tufts at its foot, one either side)
+                {
+                    Vector3 at = Ground(wall.point + normal * (0.12f + 0.1f * (float)rnd.NextDouble()) + wallAlong * (j == 0 ? -0.3f : 0.3f) * (float)rnd.NextDouble());
+                    float s = 0.7f + 0.45f * (float)rnd.NextDouble();
+                    var tuft = Place("Environment/hub_foliage_grass", at, (float)rnd.NextDouble() * 360f);
+                    tuft.transform.localScale *= s;
+                    tuft.transform.SetParent(growing, true);
+                    foreach (var c in tuft.GetComponentsInChildren<Collider>())
+                        Object.DestroyImmediate(c);
+                    tuft.AddComponent<NavMeshIgnore>();
+                    foreach (var r in tuft.GetComponentsInChildren<Renderer>())
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var plant = Swaying("grass", s);
+                    plant.t = tuft.transform;
+                    plants.Add(plant);
+                }
+                if (rnd.NextDouble() < 0.33)   // (ivy up a third of the walls found)
+                {
+                    var ivy = Place("Environment/hub_foliage_ivy", Ground(wall.point + normal * 0.03f), Mathf.Atan2(normal.x, normal.z) * Mathf.Rad2Deg + IvyTurn);
+                    ivy.transform.localScale *= 0.85f + 0.35f * (float)rnd.NextDouble();
+                    ivy.transform.SetParent(growing, true);
+                    foreach (var c in ivy.GetComponentsInChildren<Collider>())
+                        Object.DestroyImmediate(c);
+                    ivy.AddComponent<NavMeshIgnore>();
+                    Static(ivy);
+                }
+            }
         }
         sway.plants = plants.ToArray();
 
@@ -405,7 +569,54 @@ public static partial class MainSceneBuilder
             GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
     }
 
-    // The merchant's rescue (MerchantRescue): him on his rock, beset; him in the boat's bow; him at the storehouse, his
+    // The Merchant (generated, rigged on townsfolk.py: Idle, Talk, Bow, Work), alive: idling, bowing as you come,
+    // rummaging in her pack now and then (TownsfolkClips); her light before her at chest height. `facing`: where she
+    // looks. Since 2026-11-26 the creature (style_test_merchant4_gen: a grim little toad-like soul, a mustard hood, a
+    // plum robe, a backpack; the user: "the merchant should be replaced with the new one... I'm happy with the design"),
+    // everywhere; it stood by the hut as a style test (the STY marker, gone). Before: style_test_merchant_gen, and before
+    // that merchant_soul_gen.
+    const string MerchantModel = "style_test_merchant4_gen";
+    // A test (2026-11-26, the user: "what would happen if we used trellis to make the fire? Also the trees and bushes?...
+    // we might have to revert it"): true, the trees, the bush and the bonfire's pit are generated (hub_gen.py: FLUX,
+    // TRELLIS.2), the bonfire's flames still code (fire.py's bonfire_flames); false, all code-built again (hub_foliage).
+    const bool GeneratedGrowth = true;
+    // (2026-11-26, the user: "make the boat in trellis... almost like a miniature version of a galleon"; "the road lamps
+    // ... in trellis as well"): generated (boat_gen.py, hub_gen.py's lamp); "boat" and "street_lantern" for boat.py's
+    // and the code-built lamp. The other scenes keep boat.py's.
+    const string BoatModel = "boat_gen";
+    const float WreckTurn = 70f; // (the wreck's yaw from facing the cage)
+    const float BenchTurn = 0f; // (a bench's yaw from facing its bonfire)
+    const float IvyTurn = 0f; // (an ivy patch's yaw from facing out of its wall)
+    const float SmithyTurn = 0f; // (the smithy's yaw from facing the lantern: its open front to it, as the chest's faces the room)
+    const string LampModel = "hub_gen_lamp";
+    // (2026-11-26, the user: "the hookshot poles... should be trellis, so they stick out": hub_gen.py's hook_post, its
+    // ring this high; "hook_post" and 2.42 for the code-built one. The other scenes keep the code-built.)
+    const string HookPostModel = "hub_gen_hook_post";
+    const float HookPostRing = 2.57f; // (measured off its mesh)
+    static readonly System.Collections.Generic.Dictionary<string, string> Formations = new System.Collections.Generic.Dictionary<string, string>
+    {
+        { "boulder", "hub_gen_boulder" }, { "stack", "hub_gen_rock_stack" }, { "cluster", "hub_gen_rock_cluster" },
+        { "shelf", "hub_gen_rock_shelf" }, { "spire", "hub_gen_rock_spire" },
+    };
+    static readonly System.Collections.Generic.Dictionary<string, string> GeneratedPlants = new System.Collections.Generic.Dictionary<string, string>
+    {
+        { "willow", "hub_gen_willow" }, { "cypress", "hub_gen_cypress" }, { "dead", "hub_gen_dead" }, { "bush", "hub_gen_bush" },
+    };
+
+    static GameObject MerchantFigure(string name, Vector3 at, float facing, float light, string model = MerchantModel)
+    {
+        var go = PlaceModel("Characters/" + model, at, facing);
+        go.name = name;
+        PaintGenerated(go, model);
+        var clips = go.AddComponent<TownsfolkClips>();
+        clips.anim = go.GetComponentInChildren<Animation>();
+        Vector3 ahead = Quaternion.Euler(0f, facing, 0f) * Vector3.forward;
+        if (light > 0f)   // (her lantern's light)
+            Flicker(PointLight(go.transform, at + Vector3.up * 1.1f + ahead * 0.45f, 3.2f, light, LanternLight), 0.12f, 5f, 0.015f);
+        return go;
+    }
+
+    // The merchant's rescue (MerchantRescue): her on her rock, beset; her in the boat's bow; her at the storehouse, her
     // stall set out, selling Pitch Pots and an Ember.
     static MerchantRescue MerchantRescueAt(Transform parent, HubMark on, HubMark at, Boat boat, Dock rock, Dock respite, IEnumerable<HubMark> guarding, HubMark cageMark)
     {
@@ -416,10 +627,8 @@ public static partial class MainSceneBuilder
         // Him, caged: facing the way you'll come (his landing), the cage's door that way too.
         Vector3 toLanding = rock != null ? rock.ashore.position - root.transform.position : Vector3.forward;
         float facing = Mathf.Atan2(toLanding.x, toLanding.z) * Mathf.Rad2Deg;
-        var figure = Place("Environment/merchant_soul", root.transform.position, facing + 180f); // (a static model: its visual front is its back)
-        figure.name = "The Merchant, Stranded";
+        var figure = MerchantFigure("The Merchant, Stranded", root.transform.position, facing, 1.4f);
         figure.transform.SetParent(root.transform, true);
-        Flicker(PointLight(figure.transform, GlowCentre(figure, "MerchantLantern_Glow"), 3.2f, 1.4f, LanternLight), 0.12f, 5f, 0.015f);
         rescue.figure = figure.transform;
         if (cageMark != null)
         {
@@ -429,8 +638,7 @@ public static partial class MainSceneBuilder
             rescue.cageDoor = cage.transform.Find("CageDoor");
         }
         // Him in the bow, once he's aboard.
-        var bow = Place("Environment/merchant_soul", boat.passengerSeat.position + Vector3.up * 0.12f, boat.transform.eulerAngles.y + 180f + 180f);
-        bow.name = "The Merchant, Aboard";
+        var bow = MerchantFigure("The Merchant, Aboard", boat.passengerSeat.position + Vector3.up * 0.12f, boat.transform.eulerAngles.y + 180f, 1.2f); // (facing you at the oar)
         foreach (var c in bow.GetComponentsInChildren<Collider>())
             Object.DestroyImmediate(c);
         bow.transform.SetParent(boat.passengerSeat, true);
@@ -439,9 +647,12 @@ public static partial class MainSceneBuilder
         // Him at the storehouse, trading; his things set out.
         if (at != null)
         {
-            var shop = Place("Environment/merchant_soul", new Vector3(at.e, at.u, at.n), 0f); // (facing south, where you come up from the beach: a static model faces its back)
-            shop.name = "The Merchant Soul (at the respite)";
+            var shop = MerchantFigure("The Merchant Soul (at the respite)", new Vector3(at.e, at.u, at.n), 180f, 1.6f); // (facing south, where you come up from the beach)
             shop.transform.SetParent(parent, true);
+            var body = shop.AddComponent<CapsuleCollider>(); // (not walked through)
+            body.center = new Vector3(0f, 0.68f, 0f); // (the creature: 1.35 m, round)
+            body.height = 1.36f;
+            body.radius = 0.36f;
             var merchant = shop.AddComponent<Merchant>();
             merchant.interactRadius = 1.8f;
             merchant.stockIds = new string[0];
@@ -454,13 +665,13 @@ public static partial class MainSceneBuilder
                 "Back again. I'd say I missed you, but I've been very busy not being eaten.",
                 "Everything's for sale. Except the storehouse. Squatter's rights.",
             };
-            Flicker(PointLight(shop.transform, GlowCentre(shop, "MerchantLantern_Glow"), 3.2f, 1.6f, LanternLight), 0.12f, 5f, 0.015f);
             rescue.shop = merchant;
             var stall = Place("Environment/hub_ruins_stall", new Vector3(at.e, at.u, at.n - 0.7f), 0f); // (its counter before him, its shelf behind)
             stall.name = "The Merchant's Stall";
             stall.transform.SetParent(parent, true);
             Flicker(PointLight(stall.transform, GlowCentre(stall, "StallLamp_Glow"), 6f, 2.4f, LanternLight), 0.08f, 4f, 0.01f);
             rescue.stall = stall;
+            merchant.parts = new[] { stall.transform }; // (talked to across its counter: it hid him from the front)
         }
         // His guards: two Laden archers (the user: "two archers instead"), facing the landing.
         int k = 0;

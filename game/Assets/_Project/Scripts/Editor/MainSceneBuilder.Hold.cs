@@ -1,3 +1,4 @@
+using System.Linq;
 using MyGame;
 using UnityEditor;
 using UnityEngine;
@@ -229,6 +230,17 @@ public static partial class MainSceneBuilder
         foreach (var skinned in go.GetComponentsInChildren<SkinnedMeshRenderer>())
             skinned.updateWhenOffscreen = true;
         var boss = go.AddComponent<TheHoldWall>();
+        if (GeneratedVersions.Contains("Characters/the_hold"))
+        {
+            // (the generated Hold: both its forms in one model, its turned body shown from halfway through the turn; it
+            // stands before the way out, and beaten it crumbles back into the wall)
+            var bodies = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            boss.turnedBody = bodies.Where(r => r.name.StartsWith("TurnedBody")).Cast<Renderer>().ToArray();
+            boss.firstBody = bodies.Where(r => !r.name.StartsWith("TurnedBody")).Cast<Renderer>().ToArray();
+            foreach (var r in boss.turnedBody)
+                r.enabled = false;
+            boss.crumbles = true;
+        }
         boss.arenaCentre = HoldArena + shift;
         boss.arenaRadius = HoldArenaRadius;
         boss.shoulderL = Bone(go, "ShoulderL");

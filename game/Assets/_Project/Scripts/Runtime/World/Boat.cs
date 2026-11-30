@@ -9,7 +9,7 @@ namespace MyGame
     // it back. Near a dock, "Step ashore". Nothing on the water can hurt the Apprentice (the brief). Waking at a
     // Mooring post, the boat is back at its home dock. Fast water (Current) carries it; the Stroke's surge drives it on
     // harder than any rowing (Surge), the river bending to the blade in a silver wake.
-    public sealed class Boat : MonoBehaviour, IInteractable
+    public sealed class Boat : MonoBehaviour, IInteractable, IWideReach
     {
         public Dock home;
         public Dock[] docks = new Dock[0];
@@ -30,6 +30,11 @@ namespace MyGame
         public float coastSpeed = 1.1f;  // resting the oar near a dock (a Crossing's talk): drifting in on its own
         public Rect lagoon = new Rect(-52f, -54f, 74f, 74f); // x, z: rowing further, the water turns you back
         public float interactRadius = 0.8f;
+        // (2026-11-26, the user: "its a big buggy to climb aboard on jettys. I have to be positioned only one side. I feel
+        // like its enough if im close"): "Row" anywhere this close to the moored boat (it was within interactRadius of the
+        // one spot ashore beside it); and put in from any side of a landing, the boat fading away and back at its mooring.
+        public float boardRadius = 2.0f;
+        public float fadeOut = 0.35f, fadeIn = 0.6f;
         public float rowingZoom = 1.25f;  // the camera, while rowing: a little more water in view
         public float leadSeconds = 0f;    // ...and looking ahead of the bow this far (seconds of its way: the Hub's open water)
 
@@ -56,8 +61,9 @@ namespace MyGame
                 if (!Rowing)
                     return null;
                 foreach (var d in docks)
-                    if (d != null && Flat(d.mooring.position - transform.position).magnitude <= d.reach)
-                        return d;
+                    if (d != null && (Flat(d.mooring.position - transform.position).magnitude <= d.reach
+                                      || d.ashore != null && Flat(d.ashore.position - transform.position).magnitude <= d.reach))
+                        return d; // (near its mooring, or anywhere near where you step ashore: from any side)
                 return null;
             }
         }
@@ -104,9 +110,13 @@ namespace MyGame
         void OnEnable() => Interactables.Register(this);
         void OnDisable() => Interactables.Unregister(this);
 
+        // (measured from where you step ashore beside it; and from anywhere close round it (boardRadius past its middle)
+        // when nothing else is in reach: IWideReach)
         public Vector3 InteractPosition => MooredAt != null && MooredAt.ashore != null ? MooredAt.ashore.position : transform.position;
         public float InteractRadius => interactRadius;
-        public bool Available => !Rowing && MooredAt != null;
+        public float WideRadius => MooredAt != null && MooredAt.ashore != null
+            ? Flat(MooredAt.ashore.position - transform.position).magnitude + boardRadius : boardRadius;
+        public bool Available => !Rowing && MooredAt != null && fadingSince < 0f; // (not while fading back to its mooring)
         public string PromptLabel => "Row";
         public void Interact(Apprentice apprentice) => apprentice.Board(this);
 
@@ -154,7 +164,12 @@ namespace MyGame
                 bowLantern.SetActive(false);
             CameraRig.Instance?.SetZoom(1f);
             CameraRig.Instance?.SetLead(Vector3.zero);
+            // (alongside already: drawn in; anywhere else round the landing: faded away and back at its mooring, so it never
+            // glides through the jetty)
+            bool far = at != null && Flat(at.mooring.position - transform.position).magnitude > 1.5f;
             MoorAt(at, instantly: false);
+            if (far)
+                fadingSince = Time.time;
             SteppedAshore?.Invoke(at);
         }
 
@@ -388,8 +403,53 @@ namespace MyGame
         public bool InTheLagoon(Vector3 p, float margin) =>
             p.x >= lagoon.xMin - margin && p.x <= lagoon.xMax + margin && p.z >= lagoon.yMin - margin && p.z <= lagoon.yMax + margin;
 
+        float fadingSince = -10f;
+        MaterialPropertyBlock fadeBlock;
+        static readonly int DissolveId = Shader.PropertyToID("_Dissolve"), DissolveEdgeId = Shader.PropertyToID("_DissolveEdgeColor");
+
+        void Dissolve(float amount)
+        {
+            fadeBlock ??= new MaterialPropertyBlock();
+            foreach (var r in (model != null ? model : transform).GetComponentsInChildren<Renderer>())
+            {
+                r.GetPropertyBlock(fadeBlock);
+                fadeBlock.SetFloat(DissolveId, amount);
+                fadeBlock.SetColor(DissolveEdgeId, new Color(0.8f, 1.0f, 1.4f)); // (a pale moonlit edge, not the Soured's green)
+                r.SetPropertyBlock(fadeBlock);
+            }
+        }
+
+        // Faded away where it was left, then back at its mooring: dissolving out, moved, dissolving in.
+        bool UpdateFade()
+        {
+            if (fadingSince < 0f || MooredAt == null)
+                return false;
+            float t = Time.time - fadingSince;
+            if (t < fadeOut)
+            {
+                Dissolve(UiKit.Smooth(0f, fadeOut, t));
+                return true;
+            }
+            transform.SetPositionAndRotation(MooredAt.mooring.position, MooredAt.mooring.rotation);
+            mooredAt = -10f;
+            if (t < fadeOut + fadeIn)
+            {
+                Dissolve(1f - UiKit.Smooth(fadeOut, fadeOut + fadeIn, t));
+                return true;
+            }
+            Dissolve(0f);
+            fadingSince = -10f;
+            return false;
+        }
+
         void Update()
         {
+            if (UpdateFade())
+            {
+                if (wake != null)
+                    wake.emitting = false;
+                return;
+            }
             if (MooredAt != null && mooredAt >= 0f)
             {
                 float t = Mathf.Clamp01((Time.time - mooredAt) / moorTime); // drawn in alongside and tied up

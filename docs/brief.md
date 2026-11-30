@@ -256,11 +256,11 @@ increments:
   faces it; the west, where the merchant is, is off the beaten path): a hamlet in ruins, empty (whoever lived there has gone on): roofless houses, a chapel with a bell-cote and no
   bell, a caved-in boathouse, the storehouse; the old square raised up a flight of steps, its lantern on a dais in the
   middle: the Hub's one Mooring post. Light it and the hamlet's street lamps kindle from it, one by one. Lingerers wait
-  here for their Crossing; the merchant sets up shop here once you've brought him. Safe. Named "The Waiting Hamlet".
-- **The merchant's rescue** (optional): his boat wrecked on a bare rock a little way south-west (the user: "a bit of
-  rowing should be enough"), his lamp guttering there. The Laden found him and shut him in an iron cage, two Laden
-  archers guarding it (he shouts advice through the bars: close in on them). Beat them, open the cage,
-  take the oars and he's in your bow; put in at the respite and he opens the storehouse as his shop: Pitch Pots, and
+  here for their Crossing; the merchant sets up shop here once you've brought her. Safe. Named "The Waiting Hamlet".
+- **The merchant's rescue** (optional): her boat wrecked on a bare rock a little way south-west (the user: "a bit of
+  rowing should be enough"), her lamp guttering there. The Laden found her and shut her in an iron cage, two Laden
+  archers guarding it (she shouts advice through the bars: close in on them). Beat them, open the cage,
+  take the oars and she's in your bow; put in at the respite and she opens the storehouse as her shop: Pitch Pots, and
   one Ember.
 - To come: secret islands (a drowned bell tower, a hidden cove, a sunken chapel, stilt houses, an isle of graves, a
   dark lighthouse, a sandbar), the Hook's and the Stroke's gates (high rocks, a reef strait east, a whirlpool, a

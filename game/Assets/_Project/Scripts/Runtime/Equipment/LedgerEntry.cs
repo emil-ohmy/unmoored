@@ -43,6 +43,10 @@ namespace MyGame
             "At the way out, the cave itself: a great face in the stone and two hands that would not let you leave. Whatever it was made of, it had held on so long it had forgotten how not to.",
             "A hand that slams down lies stunned a while: strike it (struck idle, it takes less). Wound both, and the face sags down within reach. At half it turns itself inside out, and there's nothing left to strike: keep out from under it, and let it break itself on the stone.");
 
+        public static readonly LedgerEntry FirstKept = new LedgerEntry("first_kept", "The First of the Kept, Who Would Not Let Go", Rank.Boss, Hold, "first_kept",
+            "The first soul the Ferryman ever kept, at the way out of his hold. Every one kept after it clung to it, and it held on to every one, until it was more of them than of itself.",
+            "Pressed into the wall, it can only turn and reach: get in close, under its claws. At half it tears itself free and comes after you, and those clinging to it start to let go: deal with them, or keep moving.");
+
         public static readonly LedgerEntry Laden = new LedgerEntry("laden", "The Laden", Rank.Soured, DrownedCity, "laden",
             "Each carries all it ever owned, roped in a heap on its back. Come close and it lifts the heap like a shield: it would sooner be crushed under it than set it down.",
             "Get round it: the heap guards only its front, and the slam leaves it open a long while. The Hook tears the heap away.");
@@ -107,7 +111,7 @@ namespace MyGame
             "The Hall's last hour, the one its mourners stopped the clocks to keep from striking, given a body: a robe, a dial for a face, long arms ending in a hammer and a blade, hung on cables in the room behind the great dial. It has waited there ever since for its time to come.",
             "Found as the Hall was left, stopped, it's a husk that a few blows bring down, and the hour never comes. Set the Hall going first and it fights in quarters, adding something at each. Hurt it too fast and it winds itself back: strike it while it winds.");
 
-        public static readonly LedgerEntry[] All = { TheKept, Mourner, TheHold, Laden, LadenArcher, Clinger, Drowned, Unparted, Anchoress, Moths, Gleaners, Threshers, Watchman, FatherMoth, Punctual, Wound, Keener, WidowHale, OneWhoWaits };
+        public static readonly LedgerEntry[] All = { TheKept, Mourner, FirstKept, TheHold, Laden, LadenArcher, Clinger, Drowned, Unparted, Anchoress, Moths, Gleaners, Threshers, Watchman, FatherMoth, Punctual, Wound, Keener, WidowHale, OneWhoWaits };
 
         public static LedgerEntry ById(string id) => System.Array.Find(All, e => e.Id == id);
 
@@ -143,6 +147,7 @@ namespace MyGame
             MyGame.Watchman _ => Watchman,
             MyGame.FatherMoth _ => FatherMoth,
             MyGame.TheHoldWall _ => TheHold,
+            MyGame.FirstKept _ => FirstKept,
             MyGame.TheHour _ => OneWhoWaits,
             MyGame.Widow _ => WidowHale,
             _ => null,

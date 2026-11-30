@@ -233,7 +233,7 @@ namespace MyGame.Tests
             yield return IntoTheChamber();
             var boss = Boss;
             HoldPart open = null;
-            for (float t = 0f; t < 20f && open == null; t += Time.deltaTime)
+            for (float t = 0f; t < 40f && open == null; t += Time.deltaTime) // (it chooses slam or sweep at random: time for a slam)
             {
                 open = boss.handL.Open ? boss.handL : boss.handR.Open ? boss.handR : null;
                 yield return null;

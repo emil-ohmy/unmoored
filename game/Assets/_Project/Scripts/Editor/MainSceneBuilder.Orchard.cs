@@ -730,9 +730,13 @@ public static partial class MainSceneBuilder
     }
 
     // Father Moth, Who Gathered Autumn (the Gardener): folded on the dead orange tree like a leaf until you come in.
+    // Which Father Moth: the code-built one (father_moth.py), or the generated one (branch feature/ai-models:
+    // father_moth_gen.py, the redesign made 3D by TRELLIS.2, on the same skeleton and clips).
+    const string FatherMothModel = "Characters/father_moth_gen";
+
     static FatherMoth FatherMoth(Transform root, Vector3 door, Transform[] lampModels, Light[] lampLights)
     {
-        var go = Place("Characters/father_moth", door + new Vector3(0f, 1.3f, GlassDepth - 1.6f), 180f); // (on the tree, facing the doors)
+        var go = Place(FatherMothModel, door + new Vector3(0f, 1.3f, GlassDepth - 1.6f), 180f); // (on the tree, facing the doors)
         go.name = "Father Moth";
         go.transform.SetParent(root, true);
         var controller = go.AddComponent<CharacterController>();
@@ -785,6 +789,20 @@ public static partial class MainSceneBuilder
         // His shears' smears (afoot): the right blade in every cut, both in the lunge.
         Swoosh(go, "ForeR", "ShearBladeR_Metal", SouredSwoosh, 0.14f, "ShearIron_Metal", 0f, "Snip", "Sweep", "Lunge");
         Swoosh(go, "ForeL", "ShearBladeL_Metal", SouredSwoosh, 0.14f, "ShearIron_Metal", 0f, "Lunge");
+        // (the generated body's painted texture, now its shears' smears are measured: its own material and the shears'
+        // tags all take it)
+        foreach (var skinned in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var mats = skinned.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+                if (mats[i] != null && (mats[i].name.StartsWith("FatherMothGen") || (FatherMothModel.EndsWith("_gen") && mats[i].name.StartsWith("Shear"))))
+                {
+                    var painted = GeneratedMaterial("M_FatherMothGen", "MyGame/Toon");
+                    painted.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/father_moth_gen.png"));
+                    mats[i] = painted;
+                }
+            skinned.sharedMaterials = mats;
+        }
         var leaf = GeneratedMaterial("M_DriftLeaf", "MyGame/Toon");
         leaf.SetColor("_BaseColor", Hex("#9a4a1e"));
         leaf.SetColor("_EmissionColor", new Color(0.6f, 0.22f, 0.05f)); // (smouldering a little: seen in the dark, still a dead leaf's brown-orange)

@@ -174,8 +174,11 @@ namespace MyGame
             State = Stage.Freed;
             spoken = false;
             OpenCage(false);
-            Invoke(nameof(Disperse), 4f); // (once the last has scattered: its fall played out)
+            Disperse(true);                // (those already scattered, out of the world at once)
+            Invoke(nameof(DisperseAll), 4f); // (and the last, once its fall has played out)
         }
+
+        void DisperseAll() => Disperse(false);
 
         void OpenCage(bool already)
         {
@@ -188,10 +191,10 @@ namespace MyGame
                 Sfx.Instance?.GateOpen(cageDoor.position + Vector3.up);
         }
 
-        void Disperse()
+        void Disperse(bool scatteredOnly)
         {
             foreach (var s in guards)
-                if (s != null)
+                if (s != null && (!scatteredOnly || s.CurrentState == Soured.State.Scattered))
                     s.gameObject.SetActive(false); // (out of the world's list: not re-formed on a Rest)
         }
 

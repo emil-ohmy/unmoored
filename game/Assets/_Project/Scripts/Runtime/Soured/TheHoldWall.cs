@@ -32,6 +32,12 @@ namespace MyGame
         public Vector3 arenaCentre;
         public float arenaRadius = 8.5f;
         public Collider wayOut;               // the tunnel behind its face, blocked till it's beaten
+        [Tooltip("The generated Hold (the_hold_gen): its first form's body, and its turned form's (shown from halfway through the turn)")]
+        public Renderer[] firstBody = new Renderer[0];
+        public Renderer[] turnedBody = new Renderer[0];
+        [Tooltip("The generated Hold stands before the way out: beaten, it crumbles back into the wall and the tunnel shows")]
+        public bool crumbles;
+        public float crumbleAfter = 2.2f, crumbleTime = 2.8f, crumbleDepth = 7f;
         // While it sleeps (or once it's gone), its arms lie withdrawn 8 m and more back in the rock: where a level's way
         // runs close behind its wall they'd show through the rock's top. Beyond this (from its chamber's middle) they're
         // folded away to nothing; 0: never.
@@ -584,6 +590,45 @@ namespace MyGame
             }
             if (boneHeadL != null) boneHeadL.localScale = Size(k * shudder);
             if (boneHeadR != null) boneHeadR.localScale = Size(k * shudder);
+            // (the generated Hold: its turned body in place of its first from halfway, the scales growing it the rest)
+            if (turnedBody.Length > 0 && !crumbled)
+            {
+                bool turnedNow = k >= 0.5f;
+                foreach (var r in firstBody) if (r != null) r.enabled = !turnedNow;
+                foreach (var r in turnedBody) if (r != null) r.enabled = turnedNow;
+            }
+        }
+
+        bool crumbled;
+        public bool Crumbled => crumbled; // (tests)
+
+        // Beaten, the generated Hold crumbles: it shudders, and sinks back into the rock it came out of, rubble pouring
+        // off it, till it's gone; the tunnel it stood before is open.
+        System.Collections.IEnumerator Crumble()
+        {
+            Vector3 from = transform.position, into = -Flat(transform.forward).normalized;
+            float nextRubble = 0f;
+            Sfx.Instance?.Attack(turnSound, boneFace.position, 1f, "the_hold_turn", 0.7f);
+            for (float t = 0f; t < crumbleTime; t += Time.deltaTime)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t / crumbleTime);
+                Vector3 shake = new Vector3(Mathf.Sin(t * 41f), 0f, Mathf.Sin(t * 33f)) * 0.06f * (1f - u);
+                transform.position = from + into * crumbleDepth * u + Vector3.down * 1.5f * u * u + shake;
+                CameraRig.Instance?.Shake(0.12f * (1f - u));
+                Rumble.Set(0.4f * (1f - u), 0.3f * (1f - u));
+                if (t >= nextRubble)
+                {
+                    nextRubble = t + 0.25f;
+                    Effects.Instance?.Rubble(Flat(from) + Vector3.up * arenaCentre.y + Flat(transform.forward).normalized * 1.5f
+                                             + Vector3.Cross(Vector3.up, transform.forward).normalized * Random.Range(-3f, 3f), 1.5f);
+                }
+                yield return null;
+            }
+            Rumble.Stop();
+            foreach (var r in GetComponentsInChildren<Renderer>())
+                r.enabled = false;
+            crumbled = true;
+            transform.position = from;
         }
 
         // Its own blow on the stone (a head, turned): it hurts itself. (Public: the tests bring it to a phase with it.)
@@ -928,9 +973,15 @@ namespace MyGame
                 Frame(true);
                 BossFall.Moment(focus, 2.6f); // (the killing blow held, time slowed, the camera closing in on its face)
             }
-            yield return new WaitForSeconds(5f);
+            if (crumbles)
+            {
+                yield return new WaitForSeconds(crumbleAfter); // (its fall's moment, then it crumbles away: as long as the old one took to open)
+                yield return Crumble();
+            }
+            else
+                yield return new WaitForSeconds(5f);
             if (wayOut != null)
-                wayOut.enabled = false; // (its mouth open on the way out)
+                wayOut.enabled = false; // (its mouth open on the way out; the generated one: crumbled away from before it)
             foreach (var part in new[] { handL, handR, face })
                 if (part != null)
                     part.gameObject.SetActive(false); // (where its hands and face were struck: gone, out of the way)

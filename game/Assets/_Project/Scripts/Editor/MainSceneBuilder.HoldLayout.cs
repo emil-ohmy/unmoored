@@ -150,21 +150,28 @@ public static partial class MainSceneBuilder
             voice.voice = whispers.Length > 0 ? whispers[spoken++ % whispers.Length] : null;
         }
 
-        // The Boss in its chamber's north wall; the arena sealed behind you while it fights; the way out behind its face.
-        TheHoldWall boss = null;
+        // The Boss, the First of the Kept (since 2026-11-23: the Hold, That Would Not Let Go, shelved), standing against its
+        // chamber's north wall before the way out (hiding its tunnel); the arena sealed behind you while it fights; the way
+        // out behind it, blocked till it falls.
+        FirstKept boss = null;
         if (spots.boss != null && spots.boss.wall != null && spots.boss.wall.Length == 3)
         {
             Vector3 wall = new Vector3(spots.boss.wall[0], Floor, spots.boss.wall[1]);
-            boss = TheHoldBoss(root, wall);
-            // Its arena: the chamber from the way in to its wall (not the Hold lab's: a deep round chamber), so it wakes as
-            // you come in and its hands are soon in reach.
-            float south = spots.boss.chamber[1] - spots.boss.chamber[2], depth = wall.z - south;
-            boss.arenaCentre = new Vector3(wall.x, Floor, south + depth / 2f);
-            boss.arenaRadius = depth / 2f + 1.25f; // (out to the chamber's sides: the fight's on anywhere in it)
-            boss.wakeInset = 2.25f;               // (it wakes a step past the seal)
-            boss.armsHiddenBeyond = boss.arenaRadius + 6f;
+            // The way out: blocked (an unseen wall at the tunnel's mouth) till it falls.
+            var block = new GameObject("The Way Out (blocked)").AddComponent<BoxCollider>();
+            block.transform.SetParent(root, true);
+            block.transform.position = wall + new Vector3(0f, 1.5f, 0.6f);
+            block.size = new Vector3(2.8f, 3f, 1f);
+            boss = FirstKeptBoss("The First of the Kept", wall + Vector3.back * FirstKeptOffWall, 180f, block); // (facing the way in)
+            boss.transform.SetParent(root, true);
+            // Its arena: the whole chamber (the fight's on from a step past the seal).
+            Vector3 chamber = new Vector3(spots.boss.chamber[0], Floor, spots.boss.chamber[1]);
+            boss.arenaCentre = chamber;
+            boss.arenaRadius = spots.boss.chamber[2] - 0.75f;
+            boss.aggroRadius = 8f;          // (not through the rock from the way round its chamber)
+            boss.noticeCloseRadius = 4f;
             Vector3 arena = boss.arenaCentre;
-            PointLight(root, arena + new Vector3(0f, 4f, 0f), 16f, 5f, Hex("#66708a")).shadows = LightShadows.None;
+            PointLight(root, arena + new Vector3(0f, 5f, -2f), 22f, 5f, Hex("#66708a")).shadows = LightShadows.None; // (its chamber, 21 m across)
             PointLight(root, wall + new Vector3(0f, 2.5f, -5f), 14f, 6f, Hex("#7d88a3")).shadows = LightShadows.None;
             // The way out: through its mouth once it's let go, up the tunnel to the cleft, the grey day falling into it.
             Vector3 opening = V(spots.boss.way_out);
@@ -344,13 +351,13 @@ public static partial class MainSceneBuilder
     }
 
     // The arena's seal: the cave's own ridge of the living stone across the way in (hold_drawn.py's HoldSeal), sunk in the
-    // floor till the Hold wakes with you inside.
-    static void HoldSealAt(Transform parent, Transform cave, Vector3 mid, Vector3 into, float width, TheHoldWall boss)
+    // floor till its Boss wakes with you inside.
+    static void HoldSealAt(Transform parent, Transform cave, Vector3 mid, Vector3 into, float width, FirstKept boss)
     {
         var seal = new GameObject("The Seal (the arena's)").AddComponent<HoldSeal>();
         seal.transform.SetParent(parent, true);
         seal.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(into, Vector3.up));
-        seal.hold = boss;
+        seal.first = boss;
         seal.wallSize = new Vector3(width + 1.2f, 3f, 1.6f);
         var ridge = new GameObject("Ridge").transform;
         ridge.SetParent(seal.transform, false);

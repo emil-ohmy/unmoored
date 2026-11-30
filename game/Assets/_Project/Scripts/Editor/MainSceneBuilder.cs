@@ -28,7 +28,7 @@ public static partial class MainSceneBuilder
     static readonly Color Fog = Hex("#10131b");
     static readonly Color LanternLight = Hex("#ffb866");
     static readonly Color TorchLight = Hex("#ff8a3d");
-    static readonly Color SouredLight = Hex("#9ee860");
+    static readonly Color SouredLight = Hex("#b2de8f"); // (paler since 2026-11-26: its pools on Small Rock's ground read as poison, the user; was #9ee860)
     static readonly Color BowLanternLight = Hex("#9fc4ff");
     static Material sparkMaterial;
 
@@ -53,6 +53,7 @@ public static partial class MainSceneBuilder
         BuildHubLab();
         BuildHoldLayoutLab();
         BuildGallery();
+        BuildBestiary();
         BuildBossArena();
         BuildTitle();
         Build();
@@ -348,7 +349,68 @@ public static partial class MainSceneBuilder
 
     // ------------------------------------------------------------ pieces
 
+    // Creatures with a generated version (branch feature/ai-models: art/models/characters/<name>_gen.py, the concept
+    // made 3D by TRELLIS.2 on the code-built one's skeleton and clips; docs/notes/ai-models.md): placed in its stead
+    // everywhere, painted (PaintGenerated). Take one out of the list to have the code-built one back.
+    static readonly HashSet<string> GeneratedVersions = new HashSet<string>
+    {
+        "Characters/laden_archer", "Characters/gleaner", "Characters/clinger", "Characters/keener", "Characters/kept",
+        "Characters/drowned", "Characters/moth", "Characters/mourner", "Characters/punctual", "Characters/watchman",
+        "Characters/wound", "Characters/thresher", "Characters/unparted", "Characters/unparted_fast", "Characters/anchoress",
+        "Characters/widow", "Characters/the_hour", // (the generated Hold, the_hold_gen: shelved, 2026-11-23)
+        "Characters/laden", "Characters/father_moth", "Characters/first_kept", // (their fights place their generated models by name; the Ledger, the statues and the gallery by this)
+    };
+
     static GameObject Place(string model, Vector3 position, float yaw)
+    {
+        bool generated = GeneratedVersions.Contains(model);
+        if (generated)
+            model += "_gen";
+        var go = PlaceModel(model, position, yaw);
+        if (generated)
+            PaintGenerated(go, Path.GetFileName(model));
+        return go;
+    }
+
+    // A generated model's painted texture (Art/Textures/<name>.png) on MyGame/Toon's _BaseMap: on its body (a material
+    // named "...Gen") and on the faces tagged for the game's lookups ("Claw_Painted": a swipe's tip). Each painted material
+    // keeps the original's name at its start, so lookups by name (Swoosh, GlowCentre) still find it.
+    static string Snake(string camel) =>
+        System.Text.RegularExpressions.Regex.Replace(camel, "(?<=[a-z0-9])([A-Z])", "_$1").ToLowerInvariant();
+
+    static void PaintGenerated(GameObject go, string name)
+    {
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{name}.png");
+        if (texture == null)
+            throw new Exception($"Missing texture Art/Textures/{name}.png; run tools/build-models.sh {name}");
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>())
+        {
+            var mats = renderer.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null || !(mats[i].name.EndsWith("Gen") || mats[i].name.Contains("_Painted")))
+                    continue;
+                var painted = GeneratedMaterial($"{mats[i].name}_{name}", "MyGame/Toon");
+                painted.CopyPropertiesFromMaterial(mats[i]);
+                // (a second body in the model with a texture of its own, by its material's name: TheHoldTurnedGen ->
+                // the_hold_turned_gen.png; otherwise the model's)
+                var own = mats[i].name.EndsWith("Gen")
+                    ? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{Snake(mats[i].name.Substring(0, mats[i].name.Length - 3))}_gen.png")
+                    : null;
+                painted.SetTexture("_BaseMap", own != null ? own : texture);
+                painted.SetColor("_BaseColor", Color.white);
+                // (things designed in the game's style get a heavier outline: their silhouette reads "drawn", as the
+                // Apprentice's does; look development, 2026-11-25)
+                if (name.StartsWith("style_test"))
+                    painted.SetFloat("_OutlineWidth", 2.6f);
+                EditorUtility.SetDirty(painted);
+                mats[i] = painted;
+            }
+            renderer.sharedMaterials = mats;
+        }
+    }
+
+    static GameObject PlaceModel(string model, Vector3 position, float yaw)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Models + model + ".fbx");
         if (prefab == null)
@@ -359,9 +421,35 @@ public static partial class MainSceneBuilder
         return go;
     }
 
+    // Which Apprentice: the code-built one (art/models/characters/apprentice.py), or the generated one (branch
+    // feature/ai-models: apprentice_gen.py, the concept made 3D by TRELLIS.2, on the same skeleton and clips).
+    const string ApprenticeModel = "Characters/apprentice_gen";
+
     static Apprentice Apprentice(Vector3 position)
     {
-        var go = Place("Characters/apprentice", position, 0f);
+        var go = Place(ApprenticeModel, position, 0f);
+        // (the generated body's painted texture, on MyGame/Toon's _BaseMap; in time, as the Apprentice's always is)
+        foreach (var skinned in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var mats = skinned.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+                if (mats[i] != null && mats[i].name.StartsWith("ApprenticeAI"))
+                {
+                    var painted = GeneratedMaterial("M_ApprenticeGen", "MyGame/Toon");
+                    painted.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/apprentice_ai.png"));
+                    painted.SetFloat("_InTime", 1f);
+                    mats[i] = painted;
+                }
+                else if (mats[i] != null && mats[i].name.Contains("_Painted"))
+                {
+                    // (faces of it tagged for a lookup, its face as "Mask": painted the same, the name's start kept)
+                    var painted = GeneratedMaterial($"{mats[i].name}_apprentice", "MyGame/Toon");
+                    painted.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/apprentice_ai.png"));
+                    painted.SetFloat("_InTime", 1f);
+                    mats[i] = painted;
+                }
+            skinned.sharedMaterials = mats;
+        }
         go.name = "Apprentice";
         var controller = go.AddComponent<CharacterController>();
         controller.center = new Vector3(0f, 0.56f, 0f);
@@ -433,15 +521,18 @@ public static partial class MainSceneBuilder
     // A hook post: the pile (with its ring for the tether) and the spot on its platform where the pull sets you down.
     // It faces `across`, the far side of the gap it crosses (its ring face-on to it, its snapped rope trailing into the
     // water between).
-    static HookPost HookPostAt(Vector3 position, Vector3 landing, Vector3 across)
+    // `model`: another post's (the Hub's generated one, hub_gen.py's hook_post, 2026-11-26), its ring `ringHeight` up.
+    static HookPost HookPostAt(Vector3 position, Vector3 landing, Vector3 across, string model = "hook_post", float ringHeight = 2.42f)
     {
         Vector3 to = across - position;
-        var go = Place("Environment/hook_post", position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+        var go = Place("Environment/" + model, position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+        if (model != "hook_post")
+            PaintGenerated(go, model);
         go.name = "Hook Post";
         var post = go.AddComponent<HookPost>();
         post.ring = new GameObject("Ring").transform;
         post.ring.SetParent(go.transform, false);
-        post.ring.position = position + Vector3.up * 2.42f;
+        post.ring.position = position + Vector3.up * ringHeight;
         post.landing = new GameObject("Landing").transform;
         post.landing.SetParent(go.transform, false);
         post.landing.position = landing;
@@ -545,9 +636,26 @@ public static partial class MainSceneBuilder
         go.AddComponent<ShortcutGate>().openFrom = Vector3.left;
     }
 
+    // Which Laden: the code-built one (laden.py), or the generated one (branch feature/ai-models: laden_gen.py, the
+    // concept made 3D by TRELLIS.2, on the same skeleton, clips and heap).
+    const string LadenModel = "Characters/laden_gen";
+
     static Laden Laden(string name, Vector3 position, float yaw)
     {
-        var go = Place("Characters/laden", position, yaw);
+        var go = Place(LadenModel, position, yaw);
+        // (the generated body's painted texture, on MyGame/Toon's _BaseMap)
+        foreach (var skinned in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var mats = skinned.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+                if (mats[i] != null && mats[i].name.StartsWith("LadenGen"))
+                {
+                    var painted = GeneratedMaterial("M_LadenGen", "MyGame/Toon");
+                    painted.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/laden_gen.png"));
+                    mats[i] = painted;
+                }
+            skinned.sharedMaterials = mats;
+        }
         go.name = name;
         var controller = go.AddComponent<CharacterController>();
         controller.center = new Vector3(0f, 0.9f, 0f);
@@ -941,9 +1049,10 @@ public static partial class MainSceneBuilder
     }
 
     // The Clinger: fast, fragile, always two. Circles, leaps, clings to your back; dash it off.
-    static Clinger Clinger(string name, Vector3 position, float yaw)
+    // (`model`: the Unparted's wife is a Clinger with a body of her own: unparted_fast)
+    static Clinger Clinger(string name, Vector3 position, float yaw, string model = "clinger")
     {
-        var go = Place("Characters/clinger", position, yaw);
+        var go = Place("Characters/" + model, position, yaw);
         go.name = name;
         var controller = go.AddComponent<CharacterController>();
         controller.center = new Vector3(0f, 0.5f, 0f);
@@ -1026,7 +1135,7 @@ public static partial class MainSceneBuilder
         BeltLantern(go, hold, "Lantern");
         Swoosh(go, "ForeR", "HoldClaw", SouredSwoosh, 0.16f, "SouredGrey", 0f, "Sweep", "Slam"); // (its right arm's sweep; both fists in the slam)
         Swoosh(go, "ForeL", "Claw", SouredSwoosh, 0.16f, "SouredGrey", 0f, "Slam");
-        var fast = Clinger("Fast", position + Quaternion.Euler(0f, yaw, 0f) * Vector3.back * 0.3f, yaw);
+        var fast = Clinger("Fast", position + Quaternion.Euler(0f, yaw, 0f) * Vector3.back * 0.3f, yaw, "unparted_fast"); // (his wife)
         fast.transform.SetParent(root.transform, true);
         fast.mount = Bone(go, "Back");
         fast.other = hold;
@@ -1095,11 +1204,26 @@ public static partial class MainSceneBuilder
     static SwingTrail Swoosh(GameObject go, string bone, string tipMaterial, Color colour, float lifetime, string innerMaterial = null, float towardsPivot = 0f,
                              params string[] attacks)
     {
-        var skinned = go.GetComponentInChildren<SkinnedMeshRenderer>();
+        var boneTransform = Bone(go, bone);
+        // (a model with more than one body, the generated Hold's two forms: the one whose `tipMaterial` is on this bone)
+        bool OnBone(SkinnedMeshRenderer r)
+        {
+            int i = Array.IndexOf(r.bones, boneTransform), m = Array.FindIndex(r.sharedMaterials, x => x != null && x.name.StartsWith(tipMaterial));
+            if (i < 0 || m < 0)
+                return false;
+            var w = r.sharedMesh.boneWeights;
+            foreach (int v in r.sharedMesh.GetTriangles(m))
+                if (v < w.Length && w[v].boneIndex0 == i && w[v].weight0 > 0.5f)
+                    return true;
+            return false;
+        }
+        var bodies = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        var skinned = bodies.FirstOrDefault(OnBone)
+                      ?? bodies.FirstOrDefault(r => r.sharedMaterials.Any(x => x != null && x.name.StartsWith(tipMaterial)))
+                      ?? go.GetComponentInChildren<SkinnedMeshRenderer>();
         var baked = new Mesh();
         skinned.BakeMesh(baked, true);
         var materials = skinned.sharedMaterials;
-        var boneTransform = Bone(go, bone);
         Vector3 pivot = boneTransform.position;
         // The material's points on this bone only (two claws can share a material; a weapon's are its bone's), or, if
         // none is weighted to it, all of them.
@@ -1114,12 +1238,20 @@ public static partial class MainSceneBuilder
             var tris = baked.GetTriangles(index);
             var on = new List<Vector3>();
             var all = new List<Vector3>();
-            foreach (int v in tris)
+            // (none on the bone itself: on its nearest parent that has some, a finger's on its hand; else all of them)
+            for (var b = boneTransform; b != null && on.Count == 0; b = b.parent)
             {
-                var p = skinned.transform.TransformPoint(verts[v]);
-                all.Add(p);
-                if (boneIndex >= 0 && v < weights.Length && weights[v].boneIndex0 == boneIndex && weights[v].weight0 > 0.5f)
-                    on.Add(p);
+                int bi = Array.IndexOf(skinned.bones, b);
+                all.Clear();
+                foreach (int v in tris)
+                {
+                    var p = skinned.transform.TransformPoint(verts[v]);
+                    all.Add(p);
+                    if (bi >= 0 && v < weights.Length && weights[v].boneIndex0 == bi && weights[v].weight0 > 0.5f)
+                        on.Add(p);
+                }
+                if (bi < 0 && b != boneTransform)
+                    break;
             }
             return (on.Count > 0 ? on : all).ToArray();
         }
@@ -1160,7 +1292,7 @@ public static partial class MainSceneBuilder
     // Soured re-forms.
     static void BeltLantern(GameObject go, Soured soured, string bone = "Spine")
     {
-        var lantern = PointLight(Bone(go, bone), GlowCentre(go, "SouredLantern_Glow"), 3.8f, 1.8f, SouredLight);
+        var lantern = PointLight(Bone(go, bone), GlowCentre(go, "SouredLantern_Glow"), 3.8f, 1.2f, SouredLight); // (1.2: was 1.8)
         Flicker(lantern, 0.15f, 5f, 0.02f);
         var dropped = new GameObject("Dropped Lantern (" + go.name + ")").AddComponent<DroppedLantern>();
         var body = Place("Environment/soured_lantern", Vector3.zero, 0f);
@@ -1200,11 +1332,13 @@ public static partial class MainSceneBuilder
     // The Ferryman's boat (Boat), moored at `at` with its bow along `bowYaw`, stepped into from `ashore`. The root
     // carries the course (its forward is the bow); the hull bobs under it. The hull has no colliders: the boat meets
     // the world by its own casts, and nobody stands on it.
-    static Boat BoatAt(Vector3 at, float bowYaw, Vector3 ashore)
+    static Boat BoatAt(Vector3 at, float bowYaw, Vector3 ashore, string modelName = "boat")
     {
         var root = new GameObject("Boat");
         root.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, bowYaw, 0f));
-        var model = Place("Environment/boat", at, bowYaw + 180f); // (a static model: its visual front is its back)
+        var model = Place("Environment/" + modelName, at, bowYaw + 180f); // (a static model: its visual front is its back)
+        if (modelName != "boat")
+            PaintGenerated(model, modelName); // (a generated hull: boat_gen, the Hub's)
         foreach (var c in model.GetComponentsInChildren<Collider>())
             UnityEngine.Object.DestroyImmediate(c);
         model.transform.SetParent(root.transform, true);
@@ -1446,19 +1580,21 @@ public static partial class MainSceneBuilder
         };
     }
 
-    // The merchant soul (standing in for the Hub's), with the warm lantern on its staff: warm light is safety.
+    // The Merchant (the generated one: MerchantFigure), her warm light before her: warm light is safety. `yaw` as the
+    // old static model's (its visual front its back): she faces the other way round from it.
     static void MerchantAt(Vector3 position, float yaw)
     {
-        var go = Place("Environment/merchant_soul", position, yaw);
-        go.name = "Merchant Soul";
+        var go = MerchantFigure("Merchant Soul", position, yaw + 180f, 1.6f);
         go.AddComponent<Merchant>().interactRadius = 1.2f; // short: the landing is small (post, gate and spawn nearby)
-        var light = PointLight(go.transform, GlowCentre(go, "MerchantLantern_Glow"), 3.2f, 1.6f, LanternLight);
-        Flicker(light, 0.12f, 5f, 0.015f);
     }
 
-    static MooringPost MooringPostAt(Vector3 position, float yaw)
+    // `model`: another post's (the respite's generated lantern post, hub_gen.py's mooring_post, 2026-11-30; its glass
+    // Lantern_Glow as the code-built one's).
+    static MooringPost MooringPostAt(Vector3 position, float yaw, string model = "mooring_post")
     {
-        var go = Place("Environment/mooring_post", position, yaw);
+        var go = Place("Environment/" + model, position, yaw);
+        if (model != "mooring_post")
+            PaintGenerated(go, model);
         go.name = "Mooring Post";
         var post = go.AddComponent<MooringPost>();
         var respawn = new GameObject("Respawn Point").transform;

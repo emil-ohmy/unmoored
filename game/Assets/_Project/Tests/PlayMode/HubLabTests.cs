@@ -59,7 +59,7 @@ namespace MyGame.Tests
 
         static readonly Vector2[] OutAndDown =
         {
-            new Vector2(0.3f, 3.9f), new Vector2(0f, 2.2f),      // (out of his door)
+            new Vector2(0.3f, 3.4f), new Vector2(0f, 0.6f),      // (out of his door: the hut rebuilt bigger, 2026-11-23, its door 3 m south of its middle, its steps beyond)
             new Vector2(0.2f, -4f), new Vector2(0.45f, -9f),     // (down the path to the jetty's head)
             new Vector2(0.45f, -22.5f), new Vector2(0.4f, -24.8f) // (down the jetty, onto the landing)
         };

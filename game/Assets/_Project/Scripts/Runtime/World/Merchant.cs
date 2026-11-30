@@ -5,9 +5,11 @@ namespace MyGame
 {
     // The merchant soul: sells Equipment for Obols. In the slice it waits on the landing by the Mooring post (standing
     // in for the Hub) with a single Charm. It sways a little, as souls do.
-    public sealed class Merchant : MonoBehaviour, IInteractable
+    public sealed class Merchant : MonoBehaviour, IInteractable, IHasParts
     {
         public float interactRadius = 1.5f;
+        public Transform[] parts = new Transform[0]; // (his stall: talked to across its counter)
+        public Transform[] Parts => parts;
         public string[] stockIds = { "eel_skin" };
         public string[] provisionIds = { "pitch_pot", "ember_tar", "way_back", "warm_broth", "bitter_root", "sodden_sack" }; // (as many as the Satchel takes)
         public int embersForSale;             // Embers he has to sell (one more Healing charge each: the one stat ever
@@ -55,7 +57,12 @@ namespace MyGame
         public float InteractRadius => interactRadius;
         public bool Available => true;
         public string PromptLabel => "Trade";
-        public void Interact(Apprentice apprentice) => apprentice.ShowMenu(Open(apprentice));
+        public void Interact(Apprentice apprentice)
+        {
+            if (TryGetComponent<TownsfolkClips>(out var clips))
+                clips.Talk(); // (she says her piece: the generated townsfolk's Talk)
+            apprentice.ShowMenu(Open(apprentice));
+        }
 
         void Update()
         {
@@ -120,7 +127,7 @@ namespace MyGame
         public override string Description => Selected < wares.Count
             ? wares[Selected].Description + (apprentice.Equipment.Owns(wares[Selected]) ? "" : "\nFit it at a Mooring post.")
             : Selected - wares.Count < provisions.Count ? $"{provisions[Selected - wares.Count].Description}\n{provisions[Selected - wares.Count].Effect}"
-            : EmberRow ? "A live coal in a pot, still warm. He won't say where he got it.\nOne more Healing charge, for good."
+            : EmberRow ? "A live coal in a pot, still warm. She won't say where she got it.\nOne more Healing charge, for good."
             : "Nothing left to sell.";
 
         bool EmberRow => merchant.embersForSale > 0 && Selected == wares.Count + provisions.Count;

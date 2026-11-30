@@ -188,9 +188,9 @@
    "type": "circle",
    "top": 0.5,
    "e": 0,
-   "n": 0,
-   "r": 6,
-   "note": "Its chamber: the Hold, That Would Not Let Go (smaller, the user's, 2026-11-17: radius 6, was 9.5: its arms reach all of it without stretching)"
+   "n": 1.5,
+   "r": 10.5,
+   "note": "Its chamber: the First of the Kept (the Hold's Boss since 2026-11-23; the user: \"the arena is very small, if this thing is supposed to move around\"): radius 10.5, its middle 1.5 m north (was radius 6 at 0, 0, sized for the Hold's arms). About 21 m across, 15 m from the way in to its wall; 2 m of rock left to the way where it bends in (the south-west), 3.5 m and more elsewhere"
   },
   {
    "type": "path",
@@ -373,14 +373,15 @@
    "code": "AG",
    "label": "Its arena: sealed while it fights",
    "e": 0,
-   "n": -6.1
+   "n": -9.5,
+   "note": "Where the way in meets the chamber (moved out with it, 2026-11-23: was n -6.1)"
   },
   {
    "code": "HOLD",
-   "label": "The Hold, That Would Not Let Go",
+   "label": "The First of the Kept",
    "e": 0,
-   "n": 1.0,
-   "note": "Its face here (its wall just behind): a short walk from the way in, its hands soon in reach"
+   "n": 5.0,
+   "note": "It stands here, its back to its wall (a metre behind: the way out's tunnel in it, hidden behind it), facing the way in: about 10 m from the seal to its reach. In place of the Hold, That Would Not Let Go (shelved, 2026-11-23; its face was at n 1)"
   },
   {
    "code": "EYE",

@@ -234,9 +234,10 @@ namespace MyGame
                 for (int i = 0; i < ledgerModels.Length && i < LedgerEntry.All.Length; i++)
                 {
                     if (LedgerEntry.All[i].Standing)
-                        stage.Add(ledgerModels[i], 2.7f, byHeight: true, below: LedgerEntry.All[i].FramedBelow); // (all the same height, whatever they carry)
+                        // (as tall as a man at the most, whatever they carry; smaller than a man, at their size against one)
+                        stage.Add(ledgerModels[i], 2.7f, byHeight: true, below: LedgerEntry.All[i].FramedBelow, asIf: 1.8f);
                     else
-                        stage.Add(ledgerModels[i], 2.9f);
+                        stage.Add(ledgerModels[i], 2.9f, asIf: 1.8f);
                 }
             oarView.texture = stage.Texture;
             const float x = 260f;
@@ -888,8 +889,9 @@ namespace MyGame
             }
 
             // Onto the stage, fitted: its longest side (or its height) `size` metres, its middle on the pivot. Hidden until shown.
-            // (`below`: fitted by what's under that height, metres above its feet; the rest runs on out of the picture)
-            public void Add(GameObject model, float size, bool byHeight = false, float below = float.MaxValue)
+            // (`below`: fitted by what's under that height, metres above its feet; the rest runs on out of the picture.
+            // `asIf`: a thing smaller than that is shown at its size against one that big: a hound smaller than a man)
+            public void Add(GameObject model, float size, bool byHeight = false, float below = float.MaxValue, float asIf = 0f)
             {
                 if (model == null)
                     return;
@@ -913,7 +915,15 @@ namespace MyGame
                 }
                 float longest = byHeight ? bounds.size.y : Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
                 model.transform.localPosition = -holder.InverseTransformPoint(bounds.center); // (its middle at the pivot)
-                holder.localScale = Vector3.one * (longest > 0.001f ? size / longest : 1f);
+                holder.localScale = Vector3.one * (longest > 0.001f ? size / Mathf.Max(longest, asIf) : 1f);
+                // (never stilled by the Hall's stopped time: the page is out of time, as the Apprentice is)
+                var inTime = new MaterialPropertyBlock();
+                foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.GetPropertyBlock(inTime);
+                    inTime.SetFloat("_InTime", 1f);
+                    r.SetPropertyBlock(inTime);
+                }
                 model.SetActive(false);
                 models.Add(model);
             }

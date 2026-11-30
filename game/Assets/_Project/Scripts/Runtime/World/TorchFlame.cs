@@ -7,6 +7,8 @@ namespace MyGame
     {
         public Material emberMaterial;
         public float rate = 7f;
+        public float scale = 1f;      // (a fire's size against a torch's: the bonfire 2.5; its embers and tongues spread and grow with it)
+        public bool tongues = true;   // (the soft tongues licking up: a fire's, not a candle's)
 
         void Start()
         {
@@ -15,17 +17,17 @@ namespace MyGame
             var main = ps.main;
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.9f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.9f * Mathf.Sqrt(scale));
             main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.35f), new Color(1f, 0.45f, 0.15f));
             main.gravityModifier = -0.15f; // rise
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 40;
+            main.maxParticles = Mathf.RoundToInt(40 * scale);
             var emission = ps.emission;
             emission.rateOverTime = rate;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.12f;
+            shape.radius = 0.12f * scale;
             var noise = ps.noise;
             noise.enabled = true;
             noise.strength = 0.4f;
@@ -41,7 +43,8 @@ namespace MyGame
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps.Play();
 
-            BuildTongues();
+            if (tongues)
+                BuildTongues();
 
             if (TryGetComponent(out AudioSource crackle) && crackle.clip != null)
             {
@@ -55,24 +58,24 @@ namespace MyGame
         {
             var go = new GameObject("Flame Tongues");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = Vector3.down * 0.25f;
+            go.transform.localPosition = Vector3.down * 0.25f * scale;
             go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f); // the cone emits along +Z: point it up
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.55f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.36f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f * Mathf.Sqrt(scale), 1.1f * Mathf.Sqrt(scale));
+            main.startSize = new ParticleSystem.MinMaxCurve(0.22f * scale, 0.36f * scale);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.3f), new Color(1f, 0.52f, 0.16f));
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 30;
+            main.maxParticles = Mathf.RoundToInt(30 * scale);
             var emission = ps.emission;
-            emission.rateOverTime = 24f;
+            emission.rateOverTime = 24f * scale;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 9f;
-            shape.radius = 0.07f;
+            shape.radius = 0.07f * scale;
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.15f));

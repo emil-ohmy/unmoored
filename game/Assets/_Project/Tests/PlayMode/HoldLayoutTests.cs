@@ -195,7 +195,8 @@ namespace MyGame.Tests
             Assert.AreEqual(Markers("WS").Length, UnityEngine.Object.FindObjectsByType<UpgradePiece>(FindObjectsSortMode.None).Count(p => p.kind == UpgradePiece.Kind.WarmStone), "the Warm Stone");
             Assert.AreEqual(Markers("OB").Length, Count<ObolCache>(), "the Obols");
             Assert.AreEqual(Markers("SG").Length, Count<ShortcutGate>(), "the shortcut");
-            Assert.AreEqual(Markers("HOLD").Length, Count<TheHoldWall>(), "the Boss");
+            Assert.AreEqual(Markers("HOLD").Length, Count<FirstKept>(), "the Boss");
+            Assert.AreEqual(0, Count<TheHoldWall>(), "the Hold, That Would Not Let Go: shelved (its lab only)");
             Assert.AreEqual(Markers("AG").Length, Count<HoldSeal>(), "its arena's seal");
             foreach (var seal in UnityEngine.Object.FindObjectsByType<HoldSeal>(FindObjectsSortMode.None))
                 Assert.IsNotNull(seal.ridge.GetComponentInChildren<Renderer>(true), "its stone in it (to sink and raise)");
@@ -207,16 +208,19 @@ namespace MyGame.Tests
             yield return null;
         }
 
-        // You walk the way in, reading each message as you come to it; the Kept come out of the walls as you pass; the
-        // Hold keeps its arms out of sight while you go round behind its wall; you come into its chamber, it wakes, and
-        // the way in heaves shut behind you.
+        // You walk the way in, reading each message as you come to it; the Kept come out of the walls as you pass; at the
+        // seal, the First of the Kept against its chamber's far wall, still; you come into its chamber, it wakes (its name
+        // only once it's on screen), and the way in heaves shut behind you.
         [UnityTest]
-        public IEnumerator YouWalkTheWayIn_ReadingTheMessages_AndTheHoldWakes_AndSealsYouIn()
+        public IEnumerator YouWalkTheWayIn_ReadingTheMessages_AndItsBossWakes_AndSealsYouIn()
         {
             var hud = UnityEngine.Object.FindAnyObjectByType<Hud>();
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            var boss = UnityEngine.Object.FindAnyObjectByType<FirstKept>();
             var seal = UnityEngine.Object.FindAnyObjectByType<HoldSeal>();
+            // (the way up to the seal: its last steps run on into the chamber)
             var way = TheWay();
+            while (way.Count > 1 && Vector3.Dot(new Vector3(way[way.Count - 1].x, 0f, way[way.Count - 1].y) - seal.transform.position, seal.transform.forward) > -1.5f)
+                way.RemoveAt(way.Count - 1);
             var messages = UnityEngine.Object.FindObjectsByType<FloorMessage>(FindObjectsSortMode.None).ToList();
             var voices = UnityEngine.Object.FindObjectsByType<VoiceLine>(FindObjectsSortMode.None).ToList();
             // (the way, with a step aside onto each message and to each voice along it, at the point it's nearest)
@@ -225,14 +229,8 @@ namespace MyGame.Tests
             var voicesAlong = voices.Where(v => way.Min(p => Vector2.Distance(p, Flat(v.transform.position))) < 6f).ToList();
             foreach (var c in along.Cast<Component>().Concat(voicesAlong).OrderByDescending(c => Nearest(way, Flat(c.transform.position))))
                 stops.Insert(Nearest(way, Flat(c.transform.position)) + 1, (Flat(c.transform.position), c));
-            bool hiddenBehind = false;
-            void Watch()
-            {
-                float d = Vector3.Distance(new Vector3(apprentice.transform.position.x, 0f, apprentice.transform.position.z),
-                                           new Vector3(hold.arenaCentre.x, 0f, hold.arenaCentre.z));
-                if (d > hold.armsHiddenBeyond + 2f && hold.ArmsHidden)
-                    hiddenBehind = true;
-            }
+            bool fightBefore = false;
+            void Watch() => fightBefore |= boss.Fighting; // (never woken from the way round its chamber)
             foreach (var (p, c) in stops)
             {
                 yield return Walk(p, Watch, c is FloorMessage ? 0.5f : 1.2f);
@@ -260,21 +258,24 @@ namespace MyGame.Tests
                 .Where(k => way.Min(p => Vector2.Distance(p, Flat(k.transform.position))) < 8f).ToList();
             Assert.GreaterOrEqual(keptAlong.Count, 4, "the Kept wait along the way");
             Assert.IsTrue(keptAlong.All(k => k.Emerged || !k.IsAlive), "the Kept torn out of the walls as you passed");
-            Assert.IsTrue(hiddenBehind, "its arms folded away while you went round behind its wall");
-            Assert.AreEqual(TheHoldWall.Mood.Dormant, hold.State, "asleep till you come in");
+            Assert.IsFalse(fightBefore, "not woken from the way round its chamber");
+            Assert.IsFalse(boss.Fighting, "still till you come in");
             var stone = seal.ridge.GetComponentInChildren<Renderer>(true);
             Assert.IsTrue(!stone.gameObject.activeInHierarchy || stone.bounds.max.y < 0.45f, $"the seal sunk in the floor (its top at {stone.bounds.max.y})");
-            Assert.Less(hold.transform.position.z - seal.transform.position.z, 13f, "a short walk from the way in to its wall");
-            // Into its chamber: it wakes, and the way in heaves shut behind you; its name only once its face has formed.
-            float wokeAt = -1f, namedAt = -1f;
+            // Its chamber: room to move in (the user, 2026-11-23: the Hold's was "very small, if this thing is supposed to
+            // move around"), and not a long walk in to where it can reach you.
+            Assert.GreaterOrEqual(boss.arenaRadius, 9f, "a chamber to fight it in");
+            float walkIn = Vector3.Distance(Flat3(seal.transform.position), Flat3(boss.transform.position)) - boss.attackRange - boss.radius;
+            Assert.Less(walkIn, 12f, $"a short walk from the way in to its reach ({walkIn:0.0} m)");
+            // Into its chamber: it wakes, and the way in heaves shut behind you; its name only once it's on screen.
+            float namedAt = -1f;
             void Waking()
             {
-                if (wokeAt < 0f && hold.State != TheHoldWall.Mood.Dormant)
-                    wokeAt = Time.time;
-                if (namedAt < 0f && BossFight.Current == (IBoss)hold)
+                if (namedAt < 0f && BossFight.Current == (IBoss)boss)
                 {
                     namedAt = Time.time;
-                    Assert.IsTrue(hold.Framed, "the camera turned to it before its name comes up");
+                    Vector3 v = Camera.main.WorldToViewportPoint(boss.transform.position + Vector3.up * 2f);
+                    Assert.IsTrue(v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f, $"on screen as its name comes up (at {v})");
                 }
             }
             yield return Walk(Flat(seal.transform.position + seal.transform.forward * 3f), Waking);
@@ -283,10 +284,9 @@ namespace MyGame.Tests
                 Waking();
                 yield return null;
             }
-            Assert.Greater(wokeAt, 0f, "it wakes as you come in");
-            Assert.Greater(namedAt, 0f, "its name up");
-            Assert.GreaterOrEqual(namedAt - wokeAt, hold.namedAfter - 0.05f, "its name not up before its face has formed");
-            Assert.IsFalse(hold.ArmsHidden, "its arms there to see");
+            Assert.IsTrue(boss.Fighting, "it wakes as you come in");
+            Assert.Greater(namedAt, 0f, $"its name up (its chest in view at {Camera.main.WorldToViewportPoint(boss.transform.position + Vector3.up * 2.3f)}, "
+                                        + $"the camera's zoom {CameraRig.Instance.Zoom:0.00}, you at {apprentice.transform.position})");
             Assert.IsTrue(seal.Shut, "the way in sealed");
             Assert.Greater(seal.Raised, 0.99f, "heaved up");
             Assert.Greater(stone.bounds.max.y, 1.4f, "its stone up across the way");
@@ -301,34 +301,45 @@ namespace MyGame.Tests
             Assert.Greater(Vector3.Dot(apprentice.transform.position - seal.transform.position, seal.transform.forward), 0f, "held in: no way back out over it");
         }
 
-        // Beaten (struck wherever it's open: the fight itself is the Hold lab's), it lets go: the seal sinks back into the
-        // floor, and its mouth is open on the way out: through it, up the tunnel behind, into the cleft where the day falls.
+        // Beaten (struck down where it stands: the fight itself is the Bestiary's and its own test below), it melts into the
+        // floor: the seal sinks back, and the way out it stood before is open: up the tunnel behind, into the cleft where
+        // the day falls.
         [UnityTest]
-        public IEnumerator TheHold_Beaten_TheSealSinks_AndYouWalkOutThroughItsMouth()
+        public IEnumerator TheFirstOfTheKept_Beaten_TheSealSinks_AndYouWalkOutBehindIt()
         {
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            var boss = UnityEngine.Object.FindAnyObjectByType<FirstKept>();
             var seal = UnityEngine.Object.FindAnyObjectByType<HoldSeal>();
-            Vector3 stand = hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f; // (inside where it wakes: its chamber's smaller now)
+            Vector3 home = boss.transform.position;
+            Vector3 stand = boss.transform.position + boss.transform.forward * 2.6f + Vector3.up * 0.05f;
             apprentice.Teleport(stand);
-            apprentice.maxHealth = 100000f; // (whatever it lands on you: the fight itself is the Hold lab's)
+            apprentice.maxHealth = 100000f; // (whatever it lands on you: the fight itself isn't what's tested)
             apprentice.RestoreFully();
-            for (float t = 0f; t < 90f && hold.IsAlive; t += Time.deltaTime)
+            for (float t = 0f; t < 10f && !boss.Fighting; t += Time.deltaTime)
+                yield return null;
+            Assert.IsTrue(boss.Fighting, "it wakes");
+            // The way out it stands before: shut while it stands.
+            var block = boss.wayOut;
+            Assert.IsNotNull(block, "the way out blocked behind it");
+            Assert.IsTrue(block.enabled, "shut while it stands");
+            Assert.Less(Mathf.Abs(block.transform.position.x - home.x), 1.5f, "the way out behind it: hidden by it");
+            for (float t = 0f; t < 60f && boss.IsAlive; t += Time.deltaTime)
             {
-                foreach (var part in new[] { hold.handL, hold.handR, hold.face })
-                    if (part.Open)
-                        part.TakeHit(new Hit { Damage = 200f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+                if (boss.CurrentState != Soured.State.Dying && !boss.Free)
+                    boss.TakeHit(new Hit { Damage = 30f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+                else if (boss.Free && t % 1f < Time.deltaTime)
+                    boss.TakeHit(new Hit { Damage = 40f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
                 if (Vector3.Distance(apprentice.transform.position, stand) > 2f)
                     apprentice.Teleport(stand); // (stood still: the test only strikes)
                 yield return null;
             }
-            Assert.IsFalse(hold.IsAlive, $"beaten (it {hold.State}, you {(apprentice.IsAlive ? "alive" : "dead")})");
+            Assert.IsFalse(boss.IsAlive, $"beaten (it {boss.CurrentState}, you {(apprentice.IsAlive ? "alive" : "dead")})");
             Assert.IsTrue(BossFall.Framing, "its fall made a moment of (time slowed, the camera on it)");
-            for (float t = 0f; t < 8f && hold.State != TheHoldWall.Mood.Gone; t += Time.deltaTime)
-                yield return null;
-            yield return new WaitForSeconds(3f);
+            yield return new WaitForSeconds(boss.deathDuration + boss.dissolveDuration + 1f);
+            Assert.IsFalse(block.enabled, "the way out open");
+            yield return new WaitForSeconds(2f);
             Assert.IsFalse(seal.Shut, "the way in open again");
             Assert.Less(seal.Raised, 0.01f, "the seal sunk back into the floor");
-            float mouthE = hold.transform.position.x, outAt = hold.transform.position.z + 4f;
+            float mouthE = home.x, outAt = home.z + 1.25f + 4f; // (its wall 1.25 m behind where it stood; then up the tunnel)
             var exit = UnityEngine.Object.FindAnyObjectByType<SceneExit>();
             apprentice.GainObols(37); // (carried out with you)
             int carrying = apprentice.Obols;
@@ -609,142 +620,75 @@ namespace MyGame.Tests
             Shot("3-behind-it");
         }
 
-        // The Hold at half turns itself inside out (the user's direction, 2026-11-17): the face shrinks back into the stone
-        // and a great hand grows where it was, a head swells at each arm's end. Then it can't stop: every head that strikes
-        // the stone hurts it, and nothing you strike does (nor can you lock on): you survive it, and it breaks itself. It
-        // dies as it was (its face again: its mouth is the way out).
+        // The First of the Kept in its chamber (the user's, 2026-11-23: a chamber big enough for it to move around in):
+        // you can lock on to it; held to its wall it strikes with the arm on your side; at half it tears itself free, and
+        // free it walks after you across its chamber, wherever you go in it, and can reach you there.
         [UnityTest]
-        public IEnumerator TheHold_AtHalf_TurnsInsideOut_AndBreaksItselfOnTheStone()
+        public IEnumerator TheFirstOfTheKept_AtHalf_TearsFree_AndComesAfterYouAcrossItsChamber()
         {
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
-            // (in, to wake it; then at the chamber's far edge, as far from it as you can get: it reaches you there too)
-            Vector3 stand = hold.arenaCentre + Vector3.back * (hold.arenaRadius - 1.5f) + Vector3.up * 0.05f;
-            apprentice.Teleport(hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f);
-            apprentice.postHitInvulnerability = 0.3f;
-            apprentice.maxHealth = 100000f; // (whatever it lands on you: what's tested is that it reaches you, and breaks itself)
-            apprentice.RestoreFully();
-            for (float t = 0f; hold.State != TheHoldWall.Mood.Fighting; t += Time.deltaTime)
-            {
-                Assert.Less(t, 10f, "it wakes as you come in");
-                yield return null;
-            }
-            apprentice.Teleport(stand);
-            hold.Harm(hold.maxHealth); // (enough to kill it: held at half, for the turn)
-            Assert.AreEqual(0.5f, hold.HealthFraction, 0.001f, "never past half before it's turned");
-            // Its scream: you're held where you stand, braced, as it screams; rings burst from it.
-            yield return new WaitForSeconds(0.6f);
-            Assert.IsTrue(apprentice.Cowering, "braced against its scream: you can't move");
-            Assert.Greater(hold.ScreamLoud, 0f, "screaming");
-            Assert.Greater(Effects.Instance.LiveScreamRings, 0, "rings of it burst from its mouth");
-            Assert.IsTrue(MusicPlayer.Instance.IntroPlaying, "the music builds up under its scream");
-            Assert.AreEqual(2, MusicPlayer.Instance.FightPhase, "into phase two's");
-            for (float t = 0f; !hold.Turned; t += Time.deltaTime)
-            {
-                Assert.Less(t, hold.turnFor + 2f, "turned in time");
-                yield return null;
-            }
-            yield return null;
-            Assert.IsFalse(apprentice.Cowering, "free again once it's turned");
-            Assert.AreEqual(0f, hold.ScreamLoud, "its scream over");
-            Assert.Less(hold.boneFace.localScale.x, 0.05f, "its face shrunk back into the stone");
-            Assert.Less(hold.boneHandL.localScale.x, 0.05f, "its hands shrunk away");
-            Assert.Greater(hold.boneFaceHand.localScale.x, 0.9f, "a great hand where its face was");
-            Assert.Greater(hold.boneHeadL.localScale.x, 0.9f, "a head at each arm's end");
-            Assert.Greater(hold.boneHeadR.localScale.x, 0.9f);
-            Assert.IsFalse(hold.handL.Out || hold.handR.Out || hold.face.Out, "nothing to lock on to");
-            float was = hold.HealthFraction;
-            foreach (var part in new[] { hold.handL, hold.handR, hold.face })
-                part.TakeHit(new Hit { Damage = 200f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
-            Assert.AreEqual(was, hold.HealthFraction, 0.001f, "nothing you strike harms it now");
-            int struck = 0, blowsSeen = 0;
-            var landed = new System.Text.StringBuilder();
-            float health = apprentice.Health, slid = 0f;
-            for (float t = 0f; hold.IsAlive; t += Time.deltaTime)
-            {
-                Assert.Less(t, 75f, $"it breaks itself in time (at {hold.HealthFraction:P0}: {hold.SelfBlows} blows on the stone, {hold.Smashes} smashes)");
-                if (apprentice.Health < health - 0.01f)
-                    struck++;
-                health = apprentice.Health;
-                slid = Mathf.Max(slid, hold.Slide(true), hold.Slide(false));
-                if (hold.SelfBlows > blowsSeen)
-                {
-                    blowsSeen = hold.SelfBlows;
-                    Vector2 you = Flat(apprentice.transform.position);
-                    float dl = Vector2.Distance(Flat(hold.boneHandL.position), you), dr = Vector2.Distance(Flat(hold.boneHandR.position), you);
-                    bool l = dl < dr;
-                    Vector2 sh = Flat((l ? hold.shoulderL : hold.shoulderR).position), at = Flat((l ? hold.boneHandL : hold.boneHandR).position);
-                    landed.Append($" [{Mathf.Min(dl, dr):0.0}m off; slid {hold.Slide(l):0.0}; shoulder to you {Vector2.Distance(sh, you):0.0}, to it {Vector2.Distance(sh, at):0.0}, angle {Vector2.Angle(you - sh, at - sh):0}]");
-                }
-                if (Vector3.Distance(apprentice.transform.position, stand) > 2f)
-                    apprentice.Teleport(stand); // (stood there: it comes at you; its heads strike the stone)
-                yield return null;
-            }
-            Assert.GreaterOrEqual(hold.SelfBlows, 5, "beaten by its own blows on the stone");
-            Assert.Greater(slid, 0.5f, "its arms pushed out of the wall to reach you");
-            Assert.GreaterOrEqual(struck, 2, "no standing back out of its reach: its heads came down on you there (landed from you:" + landed + ")");
-            Assert.IsTrue(apprentice.IsAlive);
-            yield return new WaitForSeconds(2f);
-            Assert.Less(hold.TurnedBy, 0.05f, "it dies as it was: its face again");
-        }
-
-        // A hand hanging idle between its blows can be struck (the user's, 2026-11-17: it swiped on and on and gave no
-        // opening), for half what it takes lying stunned; a hand busy at a blow can't. A blow landing lights its skin.
-        [UnityTest]
-        public IEnumerator TheHold_AnIdleHand_CanBeStruck_ForLess()
-        {
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
-            apprentice.Teleport(hold.arenaCentre + Vector3.back * 2f + Vector3.up * 0.05f);
+            var boss = UnityEngine.Object.FindAnyObjectByType<FirstKept>();
+            Vector3 home = boss.transform.position;
+            apprentice.Teleport(home + boss.transform.forward * 5f + Vector3.up * 0.05f);
             apprentice.maxHealth = 100000f;
             apprentice.RestoreFully();
-            for (float t = 0f; hold.State != TheHoldWall.Mood.Fighting; t += Time.deltaTime)
+            for (float t = 0f; t < 10f && !boss.Fighting; t += Time.deltaTime)
+                yield return null;
+            Assert.IsTrue(boss.Fighting, "it wakes as you come in");
+            input.PressLock();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(boss, apprentice.LockTarget, "locked on to it");
+            input.PressLock();
+            yield return null;
+            // Held: to its left, its left arm comes for you.
+            Vector3 left = home - boss.transform.right * 2.6f + boss.transform.forward * 1.2f + Vector3.up * 0.05f;
+            string blow = null;
+            for (float t = 0f; t < 12f && blow == null; t += Time.deltaTime)
             {
-                Assert.Less(t, 10f, "it wakes as you come in");
+                if (boss.CurrentState == Soured.State.Telegraph)
+                    blow = boss.CurrentAttack.name;
+                else if (Vector3.Distance(apprentice.transform.position, left) > 0.6f)
+                    apprentice.Teleport(left);
                 yield return null;
             }
-            bool sawBusy = false;
-            HoldPart idle = null;
-            for (float t = 0f; idle == null || !sawBusy; t += Time.deltaTime)
+            Assert.AreEqual("Backhand", blow, "to its left, its left arm");
+            Assert.Less(Vector2.Distance(Flat(boss.transform.position), Flat(home)), 0.05f, "held to its wall");
+            // At half, it tears free and steps out.
+            boss.TakeHit(new Hit { Damage = boss.maxHealth * 0.55f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+            for (float t = 0f; t < 10f && !boss.Free; t += Time.deltaTime)
+                yield return null;
+            Assert.IsTrue(boss.Free, "torn free at half");
+            Assert.AreEqual(2, MusicPlayer.Instance.FightPhase, "phase two's music");
+            // Free, it comes after you across its chamber: to its far west side, then its far east.
+            foreach (float side in new[] { -1f, 1f })
             {
-                Assert.Less(t, 20f, $"a hand idle between blows (idle seen: {idle != null}), and one busy at a blow (seen: {sawBusy})");
-                foreach (var h in new[] { hold.handL, hold.handR })
+                Vector3 far = boss.arenaCentre + Vector3.right * side * (boss.arenaRadius - 2.5f) + Vector3.back * 1.5f + Vector3.up * 0.05f;
+                apprentice.Teleport(far);
+                yield return new WaitForSeconds(0.3f);
+                float from = Vector2.Distance(Flat(boss.transform.position), Flat(far));
+                Assert.Greater(from, 5f, "room between you");
+                bool reached = false;
+                for (float t = 0f; t < 20f && !reached; t += Time.deltaTime)
                 {
-                    if (h.Out && !h.Idle && !h.Open)
-                    {
-                        sawBusy = true;
-                        Assert.IsFalse(h.Targetable, "a hand busy at a blow can't be struck");
-                    }
-                    if (h.Idle && idle == null)
-                        idle = h;
+                    reached = Vector2.Distance(Flat(boss.transform.position), Flat(far)) < boss.attackRange + 0.5f;
+                    if (Vector3.Distance(apprentice.transform.position, far) > 1f)
+                        apprentice.Teleport(far); // (stood there)
+                    yield return null;
                 }
-                yield return null;
+                Assert.IsTrue(reached, $"it came after you across its chamber (to {far}; got to {boss.transform.position})");
             }
-            yield return new WaitUntil(() => idle.Idle);
-            Assert.IsTrue(idle.Targetable && !idle.OutOfReach, "an idle hand can be struck");
-            float was = hold.HealthFraction;
-            int wounds = hold.Wounds;
-            var heard = new List<string>();
-            System.Action<AudioClip, AudioSource> listen = (clip, _) => heard.Add(clip.name);
-            Sfx.Played += listen;
-            idle.TakeHit(new Hit { Damage = 20f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
-            Assert.AreEqual(was - 20f * hold.idleVulnerability / hold.maxHealth, hold.HealthFraction, 0.001f, "struck idle: half");
-            Sfx.Played -= listen;
-            Assert.AreEqual(wounds + 1, hold.Wounds, "the blow shows on it");
-            Assert.IsTrue(heard.Exists(n => n.StartsWith("the_hold_impact")), "and sounds of stone (heard: " + string.Join(", ", heard) + ")");
-            foreach (var kept in UnityEngine.Object.FindObjectsByType<Soured>(FindObjectsInactive.Include))
-                if (kept is Kept || kept is Mourner)
-                    Assert.IsTrue(kept.impactSound != null && kept.impactSound.Length > 0 && kept.impactSound[0] != null
-                                  && kept.impactSound[0].name.StartsWith("kept_impact"), $"{kept.name}: struck, it sounds of wet clay");
+            Assert.IsTrue(boss.IsAlive);
         }
 
-        // (SHOTS=dir) The Hold turned, from the game camera: before; turning; turned; a head coming down; the great hand's smash.
+        // (SHOTS=dir) The First of the Kept from the game camera: at its wall as you come in; a blow; torn free.
         [UnityTest]
-        public IEnumerator TheHold_Turned_Captured()
+        public IEnumerator TheFirstOfTheKept_Captured()
         {
             string outDir = Environment.GetEnvironmentVariable("SHOTS");
             if (string.IsNullOrEmpty(outDir))
                 Assert.Ignore("set SHOTS to capture");
             Directory.CreateDirectory(outDir);
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
+            var boss = UnityEngine.Object.FindAnyObjectByType<FirstKept>();
             var cam = Camera.main;
             void Shot(string name)
             {
@@ -754,40 +698,30 @@ namespace MyGame.Tests
                 RenderTexture.active = rt;
                 var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
-                File.WriteAllBytes(Path.Combine(outDir, $"turn-{name}.png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(outDir, $"first-kept-{name}.png"), tex.EncodeToPNG());
                 cam.targetTexture = null;
                 RenderTexture.active = null;
                 UnityEngine.Object.Destroy(tex);
                 rt.Release();
             }
-            IEnumerator Until(Func<bool> what, float within)
-            {
-                for (float t = 0f; !what() && t < within; t += Time.deltaTime)
-                    yield return null;
-            }
-            Vector3 stand = hold.arenaCentre + Vector3.back * 2.5f + Vector3.up * 0.05f;
-            apprentice.Teleport(stand);
+            var seal = UnityEngine.Object.FindAnyObjectByType<HoldSeal>();
+            apprentice.Teleport(seal.transform.position + seal.transform.forward * 2f + Vector3.up * 0.05f);
             apprentice.maxHealth = 100000f;
             apprentice.RestoreFully();
-            yield return Until(() => hold.State == TheHoldWall.Mood.Fighting, 10f);
-            yield return new WaitForSeconds(1f);
-            Shot("1-before");
-            hold.Harm(hold.maxHealth);
-            yield return Until(() => hold.TurnedBy > 0.45f, 5f);
-            Shot("2-turning");
-            yield return Until(() => hold.Turned, 5f);
-            yield return new WaitForSeconds(0.3f);
-            Shot("3-turned");
-            int blows = hold.SelfBlows, smashes = hold.Smashes;
-            bool head = false, smash = false;
-            for (float t = 0f; t < 30f && (!head || !smash) && hold.IsAlive; t += Time.deltaTime)
-            {
-                if (!head && hold.SelfBlows > blows) { head = true; Shot("4-a-head-on-the-stone"); }
-                if (!smash && hold.Smashes > smashes) { smash = true; Shot("5-the-great-hand-smashes"); }
-                if (Vector3.Distance(apprentice.transform.position, stand) > 2f)
-                    apprentice.Teleport(stand);
+            yield return new WaitForSeconds(2.5f);
+            Shot("1-coming-in");
+            Vector3 stand = boss.transform.position + boss.transform.forward * 3f + Vector3.up * 0.05f;
+            apprentice.Teleport(stand);
+            for (float t = 0f; t < 10f && boss.CurrentState != Soured.State.Strike; t += Time.deltaTime)
                 yield return null;
-            }
+            Shot("2-a-blow-" + boss.CurrentAttack?.name);
+            boss.TakeHit(new Hit { Damage = boss.maxHealth * 0.55f, Stagger = 0f, From = apprentice.transform.position, Knockback = Vector3.zero });
+            yield return new WaitForSeconds(1.2f);
+            Shot("3-tearing-free");
+            yield return new WaitForSeconds(2.5f);
+            apprentice.Teleport(boss.arenaCentre + Vector3.back * 4f + Vector3.up * 0.05f);
+            yield return new WaitForSeconds(2f);
+            Shot("4-free");
         }
 
         // The shortcut back to the Mooring post: barred from the post's side; opened from the antechamber's, for good.
@@ -1009,15 +943,16 @@ namespace MyGame.Tests
             var gate = UnityEngine.Object.FindAnyObjectByType<ShortcutGate>();
             yield return At(Flat(gate.transform.position - gate.openFrom.normalized * 2.5f), "65-the-shortcut-gate");
             yield return At(Flat(gate.transform.position + gate.openFrom.normalized * 2.5f), "66-the-shortcut-gate-behind");
-            var hold = UnityEngine.Object.FindAnyObjectByType<TheHoldWall>();
-            yield return At(Flat(hold.arenaCentre) + Vector2.down * 11f, "70-the-antechamber");
-            yield return At(Flat(hold.arenaCentre) + Vector2.down * 3f, "71-the-hold-wakes", hold.namedAfter + 0.3f);
+            var boss = UnityEngine.Object.FindAnyObjectByType<FirstKept>();
+            yield return At(Flat(boss.arenaCentre) + Vector2.down * (boss.arenaRadius + 2.5f), "70-the-antechamber");
+            yield return At(Flat(boss.arenaCentre) + Vector2.down * 3f, "71-it-wakes", 1.5f);
             var seal = UnityEngine.Object.FindAnyObjectByType<HoldSeal>();
             yield return At(Flat(seal.transform.position + seal.transform.forward * 1.8f), "72-sealed-in", 0.6f);
-            yield return At(Flat(hold.arenaCentre) + Vector2.down * 3f, "73-the-fight", 3f);
+            yield return At(Flat(boss.arenaCentre) + Vector2.down * 3f, "73-the-fight", 3f);
         }
 
         static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
+        static Vector3 Flat3(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         static int Nearest(List<Vector2> way, Vector2 p)
         {

@@ -70,7 +70,7 @@ namespace MyGame.Tests
                 yield return new WaitForSeconds(0.25f);
                 if (apprentice.OpenMenu is Conversation)
                     yield return Interact();
-                else
+                else if (apprentice.OpenMenu != null) // (it may have ended while we waited)
                     apprentice.OpenMenu.Close();
             }
             yield return null;
@@ -129,7 +129,8 @@ namespace MyGame.Tests
         [UnityTest]
         public IEnumerator TheGrowth_WalkedThrough_Bends_AndRustles_AndAStumpIsSolid()
         {
-            var sway = UnityEngine.Object.FindAnyObjectByType<FoliageSway>();
+            // (the island's growth: the hut has its own, for the grass at its foot)
+            var sway = UnityEngine.Object.FindObjectsByType<FoliageSway>(FindObjectsSortMode.None).FirstOrDefault(s => s.name == "What Grows");
             Assert.IsNotNull(sway, "the growth moves");
             Assert.Greater(sway.plants.Length, 50, "the low growth all moves");
 
@@ -177,6 +178,141 @@ namespace MyGame.Tests
             }
             input.Move = Vector2.zero;
             Assert.Greater(nearest, 0.5f, "stopped at the stump, not through it");
+        }
+
+        // A Warm Stone off Small Rock (2026-11-26, the user: "a health upgrade that is only accessible if you have the
+        // hookshot-upgrade"): on an islet with no landing; from Small Rock's hook post the Hook pulls you over; taken, more
+        // health for good.
+        [UnityTest]
+        public IEnumerator SmallRock_TheHooksIslet_HoldsAWarmStone_ReachedOnlyByTheHook()
+        {
+            var stone = UnityEngine.Object.FindObjectsByType<UpgradePiece>(FindObjectsSortMode.None).Single(u => u.kind == UpgradePiece.Kind.WarmStone);
+            float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+            var posts = UnityEngine.Object.FindObjectsByType<HookPost>(FindObjectsSortMode.None).Where(p => Flat(p.transform.position, stone.transform.position) < 12f)
+                .OrderByDescending(p => Flat(p.transform.position, stone.transform.position)).ToArray();
+            Assert.AreEqual(2, posts.Length, "a hook post on Small Rock and one on the islet");
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            Assert.IsFalse(boat.docks.Any(d => Flat(d.ashore.position, stone.transform.position) < 8f), "no landing on the islet: only the Hook");
+            HookPost from = posts[0], to = posts[1];
+
+            apprentice.GiveHook();
+            apprentice.Teleport(from.landing.position);
+            Vector3 aim = to.landing.position - from.landing.position;
+            apprentice.transform.rotation = Quaternion.LookRotation(new Vector3(aim.x, 0f, aim.z));
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(to, apprentice.HookTarget, "the islet's post, in reach");
+            input.HookHeld = true;
+            yield return new WaitForSeconds(0.2f);
+            input.HookHeld = false;
+            yield return Until(() => apprentice.CurrentState == Apprentice.State.Hooking, 1f);
+            Assert.AreEqual(Apprentice.State.Hooking, apprentice.CurrentState, "pulled");
+            yield return Until(() => apprentice.CurrentState != Apprentice.State.Hooking, 5f);
+            Assert.Less(Flat(apprentice.transform.position, to.landing.position), 0.8f, "set down on the islet");
+
+            float before = apprentice.maxHealth;
+            apprentice.Teleport(stone.transform.position + (to.landing.position - stone.transform.position).normalized * 0.8f);
+            yield return new WaitForSeconds(0.3f);
+            yield return Interact();
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(stone.Taken, "the Warm Stone taken");
+            Assert.Greater(apprentice.maxHealth, before, "more health, for good");
+        }
+
+        // Rowing wearies him (2026-11-26): 8 s at the oars, then every 25 s, he thinks something, a line of his, over his head
+        // (on the screen, just above it: the first try showed it half a screen off, out of view).
+        [UnityTest]
+        public IEnumerator Rowing_HeThinks_EveryWhile()
+        {
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            apprentice.Teleport(boat.home.ashore.position);
+            yield return null;
+            var thoughts = new System.Collections.Generic.List<string>();
+            void Heard(string line) => thoughts.Add(line);
+            ThoughtBubble.Thought += Heard;
+            try
+            {
+                apprentice.Board(boat);
+                yield return Until(() => apprentice.CurrentState == Apprentice.State.Rowing && boat.Rowing, 3f);
+                yield return new WaitForSeconds(ThoughtBubble.First - 3f);
+                Assert.IsEmpty(thoughts, "not yet");
+                yield return new WaitForSeconds(4f);
+                Assert.AreEqual(1, thoughts.Count, "a thought, once he's rowed a while");
+                CollectionAssert.Contains(ThoughtBubble.RowingLines, thoughts[0]);
+                var hud = UnityEngine.Object.FindAnyObjectByType<Hud>();
+                yield return null;
+                Assert.IsTrue(hud.Thought.Showing && hud.Thought.Current == thoughts[0], "shown");
+                Vector3 head = Camera.main.WorldToScreenPoint(apprentice.transform.position + Vector3.up * 1.75f);
+                Assert.Less(Vector2.Distance(hud.Thought.Root.position, head), 4f, "over his head, on the screen");
+                // (THOUGHT_SHOT=<dir>: pictures of it coming, held and going, the HUD drawn in, for Claude's checks)
+                string shots = System.Environment.GetEnvironmentVariable("THOUGHT_SHOT");
+                if (!string.IsNullOrEmpty(shots))
+                {
+                    System.IO.Directory.CreateDirectory(shots);
+                    var canvas = hud.GetComponentsInChildren<Canvas>(true).First(c => c.name == "HUD Canvas");
+                    for (int k = 0; k < 4; k++)
+                    {
+                        if (k == 0)
+                        {
+                            hud.Thought.Think(thoughts[0]);
+                            yield return new WaitForSeconds(0.2f);
+                        }
+                        else
+                            yield return new WaitForSeconds(k == 1 ? 0.6f : k == 2 ? 2.0f : 1.9f);
+                        var cam = Camera.main;
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = cam;
+                        canvas.planeDistance = 1f;
+                        var rt = new RenderTexture(1280, 720, 24);
+                        cam.targetTexture = rt;
+                        Canvas.ForceUpdateCanvases();
+                        cam.Render();
+                        RenderTexture.active = rt;
+                        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+                        tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(shots, $"thought-{k}.png"), tex.EncodeToPNG());
+                        cam.targetTexture = null;
+                        RenderTexture.active = null;
+                        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                    }
+                    yield break; // (its own thought shown for the pictures: the count below would be off)
+                }
+                yield return new WaitForSeconds(ThoughtBubble.Interval);
+                Assert.AreEqual(2, thoughts.Count, "and again a while later");
+                Assert.AreNotEqual(thoughts[0], thoughts[1], "never the same twice running");
+            }
+            finally
+            {
+                ThoughtBubble.Thought -= Heard;
+            }
+        }
+
+        // From any side (2026-11-26, the user: "I have to be positioned only one side. I feel like its enough if im close"):
+        // "Row" from anywhere close to the boat; rowed round to the far side of his jetty's end, you can still put in, hop
+        // up onto it, and the boat fades away and back at its mooring (never gliding through the jetty).
+        [UnityTest]
+        public IEnumerator HisBoat_BoardedFromClose_PutsIn_FromTheJettysFarSide()
+        {
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            var dock = boat.home;
+            Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+            Assert.Greater(boat.WideRadius, 2f, "Row from close by, not one spot");
+            apprentice.Teleport(dock.ashore.position);
+            yield return null;
+            apprentice.Board(boat);
+            yield return Until(() => boat.Rowing, 3f);
+            yield return new WaitForSeconds(0.6f);
+            // Across the jetty's end from its mooring.
+            Vector3 across = dock.ashore.position + Flat(dock.ashore.position - dock.mooring.position);
+            boat.PlaceAt(across, dock.mooring.forward);
+            yield return null;
+            Assert.AreEqual(dock, boat.DockInReach, "the landing in reach from its far side");
+            apprentice.StepAshore(dock);
+            yield return Until(() => apprentice.CurrentState == Apprentice.State.Free, 3f);
+            Assert.AreEqual(Apprentice.State.Free, apprentice.CurrentState, "ashore");
+            Assert.Less(Flat(apprentice.transform.position - dock.ashore.position).magnitude, 0.5f, "on the jetty");
+            yield return new WaitForSeconds(boat.fadeOut + boat.fadeIn + 0.3f);
+            Assert.Less(Flat(boat.transform.position - dock.mooring.position).magnitude, 0.05f, "back at its mooring");
+            Assert.IsTrue(boat.Available, "and ready to row again");
         }
 
         // His boat waits at his jetty's end: take the oars, row it over the water to the respite, close by, put in at its
@@ -233,7 +369,7 @@ namespace MyGame.Tests
             Assert.AreEqual(3, chart.islands.Length, "the three islands built");
             Assert.IsTrue(chart.IsCharted("The Ferryman's Isle"), "his isle known from the start");
             Assert.IsFalse(chart.IsCharted("The Waiting Hamlet"), "the respite not yet found");
-            Assert.IsFalse(chart.IsCharted("The Merchant's Rock"), "nor his rock");
+            Assert.IsFalse(chart.IsCharted("Small Rock"), "nor Small Rock, the merchant's");
             yield return new WaitForSeconds(0.5f);
             Assert.AreEqual(0f, chart.Alpha, "not out on foot");
 
@@ -373,6 +509,71 @@ namespace MyGame.Tests
             Assert.IsEmpty(stuck, string.Join("; ", stuck));
         }
 
+        // The townsfolk live: every one (the merchant on her rock, the style test by the hut) plays its clips, idling. Their
+        // FBX names the clips "TownsfolkRig|Idle": looked up as plain "Idle", none was found and they stood still in their
+        // rest pose (2026-11-25).
+        [UnityTest]
+        public IEnumerator TheTownsfolk_Idle()
+        {
+            yield return new WaitForSeconds(0.5f);
+            var folk = UnityEngine.Object.FindObjectsByType<TownsfolkClips>(FindObjectsSortMode.None);
+            Assert.IsNotEmpty(folk, "townsfolk in the Hub");
+            foreach (var f in folk)
+            {
+                var anim = f.GetComponentInChildren<Animation>();
+                Assert.IsNotNull(anim, $"{f.name}'s clips");
+                bool playing = false;
+                foreach (AnimationState s in anim)
+                    playing |= anim.IsPlaying(s.name);
+                Assert.IsTrue(playing, $"{f.name} plays a clip");
+                Assert.IsTrue(anim.Cast<AnimationState>().Any(s => s.name.EndsWith("Idle") && s.wrapMode == WrapMode.Loop), $"{f.name}'s Idle loops");
+            }
+            var merchants = folk.Where(f => f.name.Contains("Merchant")).ToArray();
+            Assert.IsNotEmpty(merchants, "the merchant");
+            Assert.IsTrue(merchants.All(f => f.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m != null && m.name.Contains("style_test_merchant4_gen")))),
+                          "the merchant is the creature (style_test_merchant4_gen), everywhere"); // (2026-11-26)
+        }
+
+        // His hut lives (2026-11-26): its hearth, the desk's candles and the bonfire south of it burn (flames, light); the
+        // journal on his desk, read, shows its first page, then the next.
+        [UnityTest]
+        public IEnumerator TheHut_ItsFiresBurn_AndHisJournalReads()
+        {
+            foreach (var fire in new[] { "fire_hearth", "fire_candle", "fire_bonfire" })
+            {
+                var go = GameObject.Find(fire) ?? GameObject.Find(fire + "_flames"); // (the bonfire: its flames alone in a generated pit, MainSceneBuilder.HubLayout.GeneratedGrowth)
+                Assert.IsNotNull(go, fire);
+                var light = go.GetComponentInChildren<Light>();
+                Assert.IsTrue(light != null && light.enabled && light.intensity > 0f, $"{fire} gives light");
+                Assert.IsTrue(go.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m != null && m.shader.name == "MyGame/Flame")), $"{fire}'s flames burn");
+            }
+            var journal = UnityEngine.Object.FindAnyObjectByType<Journal>();
+            Assert.IsNotNull(journal, "his journal");
+            string title = null, line = null;
+            apprentice.Found += Heard;
+            void Heard(string t, string l) { title = t; line = l; }
+            try
+            {
+                Vector3 at = journal.transform.position;
+                apprentice.Teleport(new Vector3(at.x, apprentice.transform.position.y, at.z - 0.7f)); // (before the desk: it's on the north wall)
+                yield return new WaitForSeconds(0.3f);
+                input.PressInteract();
+                yield return Until(() => title != null, 1f);
+                Assert.AreEqual(1, journal.Read, "read");
+                StringAssert.Contains("1/", title);
+                Assert.IsNotEmpty(line, "its first page");
+                title = null;
+                yield return new WaitForSeconds(0.5f);
+                input.PressInteract();
+                yield return Until(() => title != null, 1f);
+                StringAssert.Contains("2/", title, "the next page");
+            }
+            finally
+            {
+                apprentice.Found -= Heard;
+            }
+        }
+
         // The map (M; Select on a gamepad): the character screen opens on the whole chart, the world paused behind it,
         // the islands not yet found each a "?".
         [UnityTest]
@@ -398,7 +599,7 @@ namespace MyGame.Tests
             Assert.IsFalse(Pause.IsPaused, "closed: the world goes on");
         }
 
-        // The respite's lantern, on its dais on the old square: Rest there and it's lit, the Mooring post you wake at;
+        // The respite's lantern, on its green (since 2026-11-30: no dais, no square): Rest there and it's lit, the Mooring post you wake at;
         // the dark street lamps round it kindle one by one, spreading out from it.
         [UnityTest]
         public IEnumerator TheRespitesLantern_Rested_LightsIt_AndTheLampsKindleFromIt()
@@ -501,8 +702,16 @@ namespace MyGame.Tests
             Assert.AreEqual(MerchantRescue.Stage.Stranded, rescue.State, "still shut in, till you open it");
             Assert.AreEqual("Open the cage", rescue.PromptLabel);
             Quaternion shut = rescue.cageDoor.localRotation;
+            yield return Until(() => rescue.guards.All(g => g.CurrentState == Soured.State.Scattered), 6f); // (their falls played out)
             rescue.Interact(apprentice);
             Assert.AreEqual(MerchantRescue.Stage.Freed, rescue.State, "free");
+            // (the user, 2026-11-26: "both archers are visible again while the dialogue plays": the lab's spawner re-formed
+            // every Soured whenever a menu opened, his talk too)
+            yield return null;
+            yield return null;
+            foreach (var g in rescue.guards)
+                Assert.IsFalse(g.gameObject.activeInHierarchy && g.GetComponentsInChildren<Renderer>().Any(r => r.enabled),
+                               $"{g.name}, beaten, stays gone while he talks");
             yield return TalkThrough();
             yield return new WaitForSeconds(1f);
             Assert.Greater(Quaternion.Angle(shut, rescue.cageDoor.localRotation), 80f, "the cage's door swung wide");
@@ -525,6 +734,13 @@ namespace MyGame.Tests
             yield return new WaitForSeconds(2.5f);
             Assert.IsTrue(rescue.shop.gameObject.activeSelf && rescue.stall.activeSelf, "his shop and his stall at the storehouse");
             Assert.IsFalse(rescue.boatFigure.activeSelf, "out of the boat");
+            // Talked to across his counter, from the front (2026-11-30, the user: "you can't talk to the merchant when
+            // he's standing infront of his stall, you need to move and talk to his back": the counter hid him).
+            Vector3 toFront = rescue.stall.transform.position - rescue.shop.transform.position;
+            toFront.y = 0f;
+            apprentice.Teleport(rescue.stall.transform.position + toFront.normalized * 0.9f);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(rescue.shop, apprentice.Nearby, "the merchant, across his counter");
             // His wares: Pitch Pots and an Ember.
             int charges = apprentice.maxHealingCharges;
             apprentice.GainObols(700 - apprentice.Obols);

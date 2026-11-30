@@ -23,7 +23,8 @@ public static partial class MainSceneBuilder
     };
 
     static readonly Vector3 HubHut = new Vector3(0f, QuayTop, 5.2f);              // the hut's floor centre on the island (hub.py)
-    const float HubHutFloor = 0.28f;                                               // (its floor above the island's top)
+    const float HubHutFloor = 0.32f;  // (ferryman_hut.py's FLOOR)
+    // (was 0.28: the first hut, hub.py's)                                               // (its floor above the island's top)
     static readonly Vector3 HubJettyHead = new Vector3(0f, QuayTop - 0.03f, -9.3f); // where the jetty leaves the shore
     const int HubJettyPieces = 3;
 
@@ -153,38 +154,98 @@ public static partial class MainSceneBuilder
         FinishScene(scene, HubLabPath, start, apprentice, "music_hub");
     }
 
-    // His hut, its roof and what's in it; the trapdoor laid open (and covered by an unseen lid, so no one falls down
-    // the shaft: the Hold is another scene for now).
+    // The Ferryman's hut (ferryman_hut.py: built in code, every board its own, in flat tones like the jetty's since
+    // 2026-11-25; its things too, the generated ones taken out till their style is found): its ground storey (the
+    // floor, the walls, the south walls to the rail) and its roof (with the south walls above the rail: it fades while
+    // you're inside, so the camera sees the room); the trapdoor's lid thrown open (an unseen lid over the shaft: the
+    // Hold is another scene); his things where ferryman_hut.py put them (Art/Models/Environment/ferryman_hut.places.json),
+    // and its light. (PaintHut and PaintGenerated still paint the textured or generated pieces, if any come back.)
+    [System.Serializable] sealed class HutThing { public string model, storey, collider; public float e, n, u, yaw; }
+    [System.Serializable] sealed class HutLamp { public float e, n, u, range, intensity, flicker; public string colour, storey; }
+    [System.Serializable] sealed class HutTuft { public float e, n, u, yaw, s; public string storey; }
+    [System.Serializable] sealed class HutFire { public string model, colour, storey; public float e, n, u, yaw, @base, height, range, intensity, flicker; public bool embers, sound; }
+    [System.Serializable] sealed class HutPlaces
+    {
+        public float floor;
+        public float[] footprint, more, hatch;
+        public HutThing[] things;
+        public HutLamp[] lights;
+        public HutTuft[] tufts;
+        public HutFire[] fires;
+    }
+
+    // The Ferryman's journal, on his desk (Journal: a page a reading). A first draft from the brief (the Story): his
+    // own words, sincere; the user will rewrite them.
+    static readonly string[] JournalPages =
+    {
+        "Forty-one across tonight. A woman on the jetty asked me to wait for her husband. I didn't. I never wait. That is the work.",
+        "I kept one back. An old man, afraid of the water. One more night in the dry, below the hut. What harm is one?",
+        "There are more below now. I hear them through the floor at night. Every time the boat is ready, I find something to mend.",
+        "They don't sleep down there any more. They have stopped being who they were. I know what I've made, and I can't undo it.",
+        "The young one asks where the souls go. Across, I say. If I'm gone when you read this: take the oar. Row them. Let them go. I couldn't.",
+    };
+
+    static HutPlaces HutPlan => JsonUtility.FromJson<HutPlaces>(System.IO.File.ReadAllText(
+        System.IO.Path.Combine(Application.dataPath, "_Project/Art/Models/Environment/ferryman_hut.places.json")));
+
+    // The hut's own pieces painted: each kind of piece its texture (generated: art/ai/hut_boards, hut_shingles,
+    // hut_stone), tinted (the darker boards, the timbers).
+    static void PaintHut(GameObject go)
+    {
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>())
+        {
+            var mats = renderer.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                string n = mats[i] != null ? mats[i].name : "";
+                string tex = null;
+                Color tint = Color.white;
+                if (n.StartsWith("HutBoardsDark")) { tex = "hut_boards_gen"; tint = new Color(0.72f, 0.7f, 0.68f); }
+                else if (n.StartsWith("HutBoards")) tex = "hut_boards_gen";
+                else if (n.StartsWith("HutTimber")) { tex = "hut_boards_gen"; tint = new Color(0.58f, 0.52f, 0.46f); }
+                else if (n.StartsWith("HutShingles")) tex = "hut_shingles_gen";
+                else if (n.StartsWith("HutStone")) tex = "hut_stone_gen";
+                if (tex == null)
+                    continue;
+                var painted = GeneratedMaterial($"{n}_Painted", "MyGame/Toon");
+                painted.CopyPropertiesFromMaterial(mats[i]);
+                painted.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{tex}.png"));
+                painted.SetColor("_BaseColor", tint);
+                EditorUtility.SetDirty(painted);
+                mats[i] = painted;
+            }
+            renderer.sharedMaterials = mats;
+        }
+    }
+
     static Transform HubHutWithin(Transform parent, Vector3? at = null)
     {
         Vector3 HubHut = at ?? MainSceneBuilder.HubHut; // (the lab's island, or wherever a level has it: the hut's floor centre on the ground)
+        var plan = HutPlan;
         var root = new GameObject("The Ferryman's Hut").transform;
         root.SetParent(parent, true);
         root.position = HubHut;
         var storeys = root.gameObject.AddComponent<Storeys>();
-        storeys.footprint = new Vector2(2.8f, 2.3f);
+        storeys.footprint = new Vector2(plan.footprint[0], plan.footprint[1]);
+        storeys.moreFootprint = new[] { new Vector4(plan.more[0], plan.more[1], plan.more[2], plan.more[3]) }; // (the lean-to)
         GameObject Part(string model)
         {
-            var go = Place("Environment/" + model, HubHut, 0f);
+            var go = PlaceModel("Environment/" + model, HubHut, 0f);
             go.transform.SetParent(root, true);
+            PaintHut(go);
             return go;
         }
-        var ground = Part("hub_hut");
-        var roof = Part("hub_hut_roof");
+        var ground = Part("ferryman_hut_ground");
+        var roof = Part("ferryman_hut_roof");
         storeys.storeys = new[]
         {
-            new Storeys.Storey { floor = HubHut.y + HubHutFloor, parts = new[] { ground } },
+            new Storeys.Storey { floor = HubHut.y + plan.floor, parts = new[] { ground } },
             new Storeys.Storey { floor = HubHut.y + 99f, parts = new[] { roof } }, // (never stood on: gone whenever you're inside)
         };
-        float floor = HubHut.y + HubHutFloor;
-        Vector3 In(float e, float n) => new Vector3(HubHut.x + e, floor, HubHut.z + n);
-        void Prop(string name, float e, float n, float yaw)
-        {
-            var go = Place("Environment/tower_props_" + name, In(e, n), yaw);
-            go.transform.SetParent(ground.transform, true);
-        }
+        Vector3 At(float e, float n, float u) => HubHut + new Vector3(e, u, n);
         // The trapdoor's lid, thrown back open on its hinges (north), and the lid nobody sees over the shaft.
-        var hatch = Place("Environment/hub_hatch", In(1.2f, 1.1f), 0f);
+        var hatch = PlaceModel("Environment/ferryman_hut_hatch", At(plan.hatch[0], plan.hatch[1], plan.floor), 0f);
+        PaintHut(hatch);
         hatch.transform.rotation = Quaternion.AngleAxis(100f, Vector3.right) * hatch.transform.rotation; // (up past upright, leaning back north)
         hatch.transform.SetParent(ground.transform, true);
         var heaved = hatch.AddComponent<AudioSource>(); // (as the scene opens: you've just heaved it open and climbed out)
@@ -197,28 +258,74 @@ public static partial class MainSceneBuilder
         heaved.dopplerLevel = 0f;
         var cover = new GameObject("Over the Shaft (unseen)").AddComponent<BoxCollider>();
         cover.transform.SetParent(ground.transform, true);
-        cover.transform.position = In(1.2f, 0.6f) + Vector3.down * 0.05f;
+        cover.transform.position = At(plan.hatch[0], plan.hatch[1] - 0.5f, plan.floor - 0.05f);
         cover.size = new Vector3(1.05f, 0.1f, 1.05f);
-        // His things: his spare oars on their rack, a cot, a table and a stool, a shelf, a lantern by the door (inside
-        // and out), a coil of rope; the hearth's glow.
-        Prop("oar_rack", -1.0f, 2.08f, 0f);
-        Prop("shelf", 0.4f, 2.08f, 0f);
-        Prop("cot", 2.1f, 1.3f, 90f);
-        Prop("table", -1.6f, -1.2f, 0f);
-        Prop("stool", -1.0f, -0.6f, 30f);
-        Prop("stool", -2.0f, 0.5f, 250f);
-        var lamp = Place("Environment/tower_props_lantern", In(-1.6f, -2.08f), 180f);
-        lamp.transform.SetParent(ground.transform, true);
-        Flicker(PointLight(lamp.transform, GlowCentre(lamp, "HangingLantern_Glow"), 4.5f, 2f, LanternLight), 0.1f, 5f, 0.01f);
-        var porch = Place("Environment/tower_props_lantern", new Vector3(HubHut.x - 1.0f, floor, HubHut.z - 2.32f), 0f); // (outside, by the door)
-        porch.transform.SetParent(root, true);
-        Flicker(PointLight(porch.transform, GlowCentre(porch, "HangingLantern_Glow") + Vector3.back * 0.3f, 6f, 2.6f, LanternLight), 0.1f, 5f, 0.01f);
-        Place("Environment/tower_props_rope", new Vector3(HubHut.x + 1.5f, QuayTop, HubHut.z - 2.7f), 160f).transform.SetParent(root, true);
-        var hearth = PointLight(ground.transform, In(-2.2f, 0f) + Vector3.up * 0.4f, 4f, 2.2f, Hex("#ff8a45"));
-        Flicker(hearth, 0.25f, 4f, 0.03f);
-        // The windows' light, out onto the grass east and west.
-        foreach (float e in new[] { -3.2f, 3.2f })
-            PointLight(root, new Vector3(HubHut.x + e, floor + 1.3f, HubHut.z), 4.5f, 1.2f, LanternLight);
+        // His things: generated, painted, where the hut's script put them; only the big ones block (a box round each).
+        foreach (var thing in plan.things)
+        {
+            var go = PlaceModel("Environment/" + thing.model, At(thing.e, thing.n, thing.u), thing.yaw);
+            go.name = thing.model;
+            if (thing.model.EndsWith("journal"))
+            {
+                var journal = go.AddComponent<Journal>();
+                journal.pages = JournalPages;
+            }
+            if (thing.model.StartsWith("ferryman_hut"))
+                PaintHut(go); // (the hut's own: the stool)
+            else
+                PaintGenerated(go, thing.model);
+            go.transform.SetParent((thing.storey == "roof" ? roof : ground).transform, true);
+            foreach (var c in go.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(c);
+            if (thing.collider == "box")
+            {
+                var b = new Bounds(go.transform.position, Vector3.zero);
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                    b.Encapsulate(r.bounds);
+                var box = new GameObject(thing.model + " (solid)").AddComponent<BoxCollider>();
+                box.transform.SetParent(go.transform, true);
+                box.transform.position = b.center;
+                box.size = new Vector3(b.size.x * 0.9f, b.size.y, b.size.z * 0.9f);
+            }
+        }
+        // The grass at its foot and on its roofs (hub_foliage's tufts), swaying and brushed aside as the island's own.
+        if (plan.tufts != null && plan.tufts.Length > 0)
+        {
+            var sway = root.gameObject.AddComponent<FoliageSway>();
+            sway.brush = Clips("foliage_brush");
+            var plants = new System.Collections.Generic.List<FoliageSway.Plant>();
+            foreach (var tuft in plan.tufts)
+            {
+                var go = PlaceModel("Environment/hub_foliage_grass", At(tuft.e, tuft.n, tuft.u), tuft.yaw);
+                go.name = "Grass";
+                go.transform.localScale *= tuft.s;
+                go.transform.SetParent(tuft.storey == "roof" ? roof.transform : root, true);
+                foreach (var c in go.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(c);
+                go.AddComponent<NavMeshIgnore>();
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var plant = Swaying("grass", tuft.s);
+                plant.t = go.transform;
+                plants.Add(plant);
+            }
+            sway.plants = plants.ToArray();
+        }
+        // Their light: the hearth's embers, the candles, his lanterns, the windows' warmth out onto the grass.
+        // The fires: the hearth's, the desk's candles (fire.py; FireAt: their flames, light, embers, crackle).
+        foreach (var fire in plan.fires ?? new HutFire[0])
+            FireAt(fire.model, At(fire.e, fire.n, fire.u), fire.yaw, fire.@base, fire.height, fire.range, fire.intensity, Hex(fire.colour),
+                   fire.flicker, fire.embers ? (fire.model.EndsWith("bonfire") ? 2.5f : 1.2f) : 0f, fire.sound,
+                   (fire.storey == "roof" ? roof : ground).transform);
+        foreach (var lamp in plan.lights)
+        {
+            // (the windows' warmth outside goes with the roof: off while you're inside, where it shone in through the
+            //  walls, 2026-11-25)
+            var light = PointLight(lamp.storey == "roof" || lamp.storey == "outside" ? roof.transform : ground.transform,
+                                   At(lamp.e, lamp.n, lamp.u), lamp.range, lamp.intensity, Hex(lamp.colour));
+            if (lamp.flicker > 0f)
+                Flicker(light, lamp.flicker, 4.5f, lamp.flicker * 0.1f);
+        }
         return root;
     }
 }

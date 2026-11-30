@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace MyGame
 {
-    // The Hold's arena sealed while it fights: as it wakes, the floor of the way in heaves up behind you into a low ridge
+    // The Hold's arena sealed while its Boss fights (the First of the Kept; the shelved Hold, That Would Not Let Go, in its lab): as it wakes, the floor of the way in heaves up behind you into a low ridge
     // of the living stone, hands of the kept clawing out of it (hold_pieces' seal), and an unseen wall holds the way;
     // when the fight ends (you fall, or it lets go) it sinks back into the floor. Only behind you: if you've stepped back
     // out while it woke, it stays down. This transform: the ridge's middle on the floor, its forward into the chamber.
     public sealed class HoldSeal : MonoBehaviour
     {
-        public TheHoldWall hold;
+        public TheHoldWall hold;               // (one or the other)
+        public FirstKept first;
         public Transform ridge;                // (its pieces: risen at this transform's height, sunk `sunk` below)
         public Vector3 wallSize = new Vector3(6.5f, 3f, 1.2f);
         public float sunk = 1.9f, riseTime = 0.55f, sinkTime = 2.5f;
@@ -34,9 +35,11 @@ namespace MyGame
 
         void Update()
         {
-            if (hold == null)
+            if (hold == null && first == null)
                 return;
-            bool on = (hold.State == TheHoldWall.Mood.Waking || hold.State == TheHoldWall.Mood.Fighting)
+            bool fighting = hold != null ? hold.State == TheHoldWall.Mood.Waking || hold.State == TheHoldWall.Mood.Fighting
+                                         : first.Fighting;
+            bool on = fighting
                       && apprentice != null && apprentice.IsAlive
                       && (Shut || Vector3.Dot(apprentice.transform.position - transform.position, transform.forward) > 0.8f);
             if (on != Shut)

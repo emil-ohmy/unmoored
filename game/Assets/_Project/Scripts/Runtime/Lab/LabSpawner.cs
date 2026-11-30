@@ -81,9 +81,12 @@ namespace MyGame
             if (now == inMenu)
                 return;
             inMenu = now;
+            // (re-formed only for the Tester's own menu, 2026-11-26: any menu did it, so in a level with a Tester's Post
+            // talking to the freed merchant stood his scattered guards back up through the talk)
+            bool tester = apprentice.OpenMenu is TesterMenu;
             foreach (var s in WorldState.AllSoured)
             {
-                if (now)
+                if (now && tester)
                     s.Reform(); // back where it was set down, whole, calm
                 s.Held = now || wokeAt >= 0f;
             }
@@ -204,6 +207,11 @@ namespace MyGame
                     lantern.carried = soured.GetComponentInChildren<Light>(true);
                     lantern.gameObject.SetActive(true);
                     soured.droppedLantern = lantern;
+                }
+                if (soured is Kept kept)
+                {
+                    kept.inWall = spot - Vector3.up * 1.4f; // (no wall here: it tears up out of the floor)
+                    kept.wakeWithin = followRange;           // (and at once: it came for you)
                 }
                 soured.passive = !Aggressive;
                 if (Aggressive)

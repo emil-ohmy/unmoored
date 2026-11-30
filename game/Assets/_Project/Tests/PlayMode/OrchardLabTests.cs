@@ -966,7 +966,7 @@ namespace MyGame.Tests
         IEnumerator AfloatAt(Vector3 at, Vector3 bow)
         {
             var boat = TheBoat();
-            apprentice.Teleport(boat.InteractPosition);
+            apprentice.Teleport(boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */);
             yield return new WaitForSeconds(0.3f);
             input.PressInteract();
             yield return new WaitForSeconds(apprentice.hopTime + 0.1f);
@@ -990,7 +990,7 @@ namespace MyGame.Tests
         public IEnumerator TheBoat_WalkedInto_YouTakeTheOars()
         {
             var boat = TheBoat();
-            Vector3 jetty = boat.InteractPosition; // (on the jetty, beside it)
+            Vector3 jetty = boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */; // (on the jetty, beside it)
             Vector3 toBoat = boat.transform.position - jetty;
             toBoat.y = 0f;
             yield return StandAt(jetty, toBoat);
@@ -2307,7 +2307,7 @@ namespace MyGame.Tests
                 apprentice.postHitInvulnerability = 1000f;
                 var current = TheCurrent();
                 var boat = TheBoat();
-                apprentice.Teleport(boat.InteractPosition, true, true);
+                apprentice.Teleport(boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */, true, true);
                 yield return new WaitForSeconds(1.5f);
                 Shot("tailrace-00-the-jetty");
                 yield return AfloatAt(current.transform.position + current.transform.forward * 6f, -current.transform.forward);

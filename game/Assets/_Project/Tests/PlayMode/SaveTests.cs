@@ -215,7 +215,7 @@ namespace MyGame.Tests
             var boat = Object.FindAnyObjectByType<Boat>();
             var far = boat.docks.First(d => d.farShore);
             hesper.Restore(Lingerer.Business.Paid);
-            apprentice.Teleport(boat.InteractPosition);
+            apprentice.Teleport(boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */);
             yield return null;
             boat.Interact(apprentice);
             yield return new WaitForSeconds(1.6f);

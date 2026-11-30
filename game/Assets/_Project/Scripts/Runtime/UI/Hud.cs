@@ -31,6 +31,7 @@ namespace MyGame
         const int MaxChargeSlots = 8;
         public MenuPanel Menu { get; private set; }
         public DialogueBox Dialogue { get; private set; }
+        public ThoughtBubble Thought { get; private set; } // (his thoughts while rowing, over his head)
         public BossBar Boss { get; private set; }
         public Banner Farewell { get; private set; }     // a Boss beaten: its joke ("ANCHOR DOWN")...
         public Banner FarewellLine { get; private set; } // ...and the sincere line beneath ("She let go.")
@@ -98,6 +99,7 @@ namespace MyGame
             var hudRoot = UiKit.Stretch(UiKit.Rect(canvasRect, "HUD", Vector2.zero, Vector2.zero, Vector2.zero));
             hudGroup = hudRoot.gameObject.AddComponent<CanvasGroup>();
             BuildLockBar(hudRoot);
+            Thought = new ThoughtBubble(hudRoot, textFont);
             hpFill = Bar(hudRoot, "Health", new Vector2(56, -46), 380, 14, HealthRed, out hpTrail);
             hpFillImage = hpFill.GetComponent<Image>();
             staminaFill = Bar(hudRoot, "Stamina", new Vector2(56, -70), 300, 8, StaminaMoss, out _);
@@ -376,6 +378,7 @@ namespace MyGame
         {
             if (apprentice == null)
                 return;
+            Thought.Tick(apprentice);
             float now = UiKit.Now;
             float health = apprentice.Health / apprentice.maxHealth;
             hpFill.anchorMax = new Vector2(health, 1f);

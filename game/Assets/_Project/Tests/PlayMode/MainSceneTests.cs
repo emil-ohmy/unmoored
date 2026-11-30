@@ -1543,7 +1543,7 @@ namespace MyGame.Tests
 
         IEnumerator TakeTheOars(Boat boat)
         {
-            apprentice.Teleport(boat.InteractPosition);
+            apprentice.Teleport(boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */);
             yield return new WaitForSeconds(0.3f);
             Assert.AreEqual(boat, apprentice.Nearby, "the boat, moored: Row");
             input.PressInteract();
@@ -1574,7 +1574,7 @@ namespace MyGame.Tests
             var hud = Object.FindAnyObjectByType<Hud>();
             Assert.AreEqual(boat.home, boat.MooredAt);
             Assert.Greater(Vector3.Dot(boat.bowLantern.transform.position - boat.transform.position, boat.Bow), 1f, "the bow pole is at its bow");
-            apprentice.Teleport(boat.InteractPosition);
+            apprentice.Teleport(boat.MooredAt.ashore.position /* (where you step ashore beside it: its InteractPosition is the boat itself since 2026-11-26) */);
             yield return new WaitForSeconds(0.3f);
             yield return null;
             Assert.AreEqual("Row", hud.PromptText);

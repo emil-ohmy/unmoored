@@ -2436,7 +2436,7 @@ namespace MyGame
             {
                 case RowPhase.Boarding:
                 {
-                    float t = Mathf.Clamp01(stateTime / hopTime);
+                    float t = Mathf.Clamp01(stateTime / HopTime(hopFrom, Boat.seat.position));
                     transform.SetPositionAndRotation(Hop(hopFrom, Boat.seat.position, t), Quaternion.Slerp(hopFromRotation, Boat.seat.rotation, t));
                     if (t >= 1f)
                         rowPhase = RowPhase.Rowing;
@@ -2493,7 +2493,7 @@ namespace MyGame
                     break;
                 case RowPhase.Landing:
                 {
-                    float t = Mathf.Clamp01(stateTime / hopTime);
+                    float t = Mathf.Clamp01(stateTime / HopTime(hopFrom, landingAt.ashore.position));
                     Vector3 to = landingAt.ashore.position;
                     Vector3 face = to - hopFrom;
                     face.y = 0f;
@@ -2511,8 +2511,13 @@ namespace MyGame
             }
         }
 
+        // (a longer hop goes higher: from the boat round the far side of a landing, up over the jetty's edge, 2026-11-26)
         static Vector3 Hop(Vector3 from, Vector3 to, float t) =>
-            Vector3.Lerp(from, to, UiKit.Smooth(0f, 1f, t)) + Vector3.up * (0.45f * Mathf.Sin(t * Mathf.PI));
+            Vector3.Lerp(from, to, UiKit.Smooth(0f, 1f, t))
+            + Vector3.up * ((0.45f + 0.12f * Mathf.Max(0f, Vector3.Distance(from, to) - 1.5f)) * Mathf.Sin(t * Mathf.PI));
+
+        // How long a hop takes: hopTime, a little longer for a longer one (0.8 s at most).
+        float HopTime(Vector3 from, Vector3 to) => Mathf.Clamp(Vector3.Distance(from, to) / 5f, hopTime, 0.8f);
 
         // Into the water: a splash, and you go under while the screen dips to black; then you wash ashore.
         void GoUnder()

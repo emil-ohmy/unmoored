@@ -231,7 +231,9 @@ public static partial class MainSceneBuilder
         plinthStone.SetColor("_BaseColor", Hex("#8e887d"));
         EditorUtility.SetDirty(plinthStone);
 
-        var models = Directory.GetFiles(Models + "Characters", "*.fbx").Select(Path.GetFileNameWithoutExtension).ToList();
+        // (a generated version stands in for its model wherever Place puts it: not an exhibit of its own)
+        var models = Directory.GetFiles(Models + "Characters", "*.fbx").Select(Path.GetFileNameWithoutExtension)
+            .Where(m => !m.EndsWith("_gen")).ToList();
         var order = GalleryOrder.Where(o => models.Contains(o.model)).ToList();
         foreach (var m in models.Where(m => GalleryOrder.All(o => o.model != m)))
             order.Add((m, ObjectNames.NicifyVariableName(m), null));

@@ -32,55 +32,31 @@
    "type": "rect",
    "top": 0.5,
    "e": 40,
-   "n": 22,
-   "w": 46,
-   "h": 40,
-   "rot": -8,
-   "note": "The respite: a hamlet in ruins, empty; the hub's heart (Firelink-like). Safe: nothing Soured sets foot here; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle"
-  },
-  {
-   "type": "circle",
-   "top": 2.4,
-   "e": 40,
-   "n": 24,
-   "r": 8,
-   "note": "The old square, up a few steps: the lantern in the middle of it; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle"
-  },
-  {
-   "type": "path",
-   "top": 2.4,
-   "width": 4,
-   "points": [
-    [
-     41.9,
-     13.7
-    ],
-    [
-     41.2,
-     17.6
-    ]
-   ],
-   "note": "Steps up to the square; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle"
+   "n": 17,
+   "w": 30,
+   "h": 24,
+   "rot": -6,
+   "note": "The respite: a hamlet in ruins, empty; the hub's heart (Firelink-like). Safe: nothing Soured sets foot here; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): 30 x 24 m (was 46 x 40): a green in the middle round the lantern, the chapel west, the merchant's shack east, a smithy north"
   },
   {
    "type": "path",
    "top": 0.5,
-   "width": 7,
+   "width": 6,
    "points": [
     [
-     51,
-     7
+     48,
+     6.5
     ],
     [
-     41,
-     4
+     40,
+     4.5
     ],
     [
-     31,
-     7
+     32,
+     6.5
     ]
    ],
-   "note": "The beach you land on, south; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle"
+   "note": "The beach you land on, south; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): shorter, with the island"
   },
   {
    "type": "circle",
@@ -88,7 +64,7 @@
    "e": -52.0,
    "n": -50.0,
    "r": 10,
-   "note": "The merchant's islet: bare rock, far out in the mist; Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): now ~14 m of water off his jetty's end (was ~22); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
+   "note": "Small Rock (the user's name for it, 2026-11-26; was \"the merchant's rock\"). The merchant's islet: bare rock, far out in the mist; Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): now ~14 m of water off his jetty's end (was ~22); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
    "type": "path",
@@ -301,6 +277,14 @@
     ]
    ],
    "note": "Reed shallows on the way west: wading-deep, the boat runs aground in them; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
+  },
+  {
+   "type": "circle",
+   "top": 0.5,
+   "e": -68.5,
+   "n": -48.5,
+   "r": 2.6,
+   "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): a little rock off Small Rock's west shore, ~3.5 m of water between: no landing, so the Hook (from Small Rock's hook post) is the only way on; a Warm Stone on it"
   }
  ],
  "markers": [
@@ -309,7 +293,28 @@
    "label": "The Ferryman's hut",
    "e": 0,
    "n": -20,
-   "note": "You climb up into it through the trapdoor in its floor (the tunnel out of the Hold); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
+   "note": "You climb up into it through the trapdoor in its floor (the tunnel out of the Hold); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Rebuilt bigger by Claude (2026-11-23, the user: 'it might be too small really. it should feel like a strange home'): ferryman_hut.py, 7.6 x 6 m and a lean-to on its east (out to 6.2 m east of this point), its door south (its steps to 4.3 m south); the ground levelled 6.7 x 3.7 m either side of it (hub_drawn's LEVELLED)"
+  },
+  {
+   "code": "FIRE",
+   "label": "A bonfire",
+   "e": -1.2,
+   "n": -28.6,
+   "note": "Placed by Claude (2026-11-26, the user: 'darken the environment overall, and add some more light sources instead... a big bonfire a bit south of the house and some lanterns'): south of the hut's door and the way to the jetty, a ring of stones, a tipi of logs, two logs to sit on (fire.py's bonfire); its warm light the isle's heart at night"
+  },
+  {
+   "code": "LT",
+   "label": "A lantern by the way, lit",
+   "e": 4.4,
+   "n": -23.7,
+   "note": "Placed by Claude (2026-11-26, the user: 'some lanterns'): on the north side of the way from the hut's door to the jetty (nothing tall south of a way: the camera looks north); Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): in beside the way's north side, ~1.6 m off it"
+  },
+  {
+   "code": "LT",
+   "label": "A lantern by the way, lit",
+   "e": 7.9,
+   "n": -27.0,
+   "note": "Placed by Claude (2026-11-26, the user: 'some lanterns'): further along the way's north side, halfway to the jetty's head lantern; Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): in beside the way's north side, ~1.2 m off its middle (the way moved south with the jetty's run)"
   },
   {
    "code": "START",
@@ -328,9 +333,9 @@
   {
    "code": "LT",
    "label": "A lantern at the jetty's head, lit",
-   "e": 15,
-   "n": -31,
-   "note": "Warm: the first warm light after the Hold; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with his jetty, east"
+   "e": 12.3,
+   "n": -27.8,
+   "note": "Warm: the first warm light after the Hold; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with his jetty, east; Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): across the way, on its north side at the jetty's foot, ~1.2 m off its middle (it stood south of the jetty)"
   },
   {
    "code": "DK",
@@ -352,104 +357,6 @@
    "e": 44,
    "n": -5.5,
    "note": "Moor here; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; out in the water off the beach (it had ended up on the beach itself, the boat running aground): its landing stage reaches it, Claude 2026-11-18; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "MP",
-   "label": "The lantern on the old square, unlit",
-   "e": 40,
-   "n": 24,
-   "note": "Light it: the Mooring post, the first Rest after the Hold. Lit, the hamlet's other lamps take light from it; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "BN",
-   "label": "A bench by the lantern",
-   "e": 44,
-   "n": 20.5,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "LT",
-   "label": "A street lamp, dark (lit with the square's)",
-   "e": 46.5,
-   "n": 9,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "LT",
-   "label": "A street lamp, dark (lit with the square's)",
-   "e": 49,
-   "n": 24,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "LT",
-   "label": "A street lamp, dark (lit with the square's)",
-   "e": 33.5,
-   "n": 27,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RU",
-   "label": "A roofless chapel, empty",
-   "e": 26,
-   "n": 26,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RU",
-   "label": "A house, its door hanging, empty",
-   "e": 51,
-   "n": 32,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RU",
-   "label": "A house, empty",
-   "e": 31,
-   "n": 37,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RU",
-   "label": "A boathouse, caved in",
-   "e": 58,
-   "n": 22,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RU",
-   "label": "A storehouse, empty",
-   "e": 52,
-   "n": 14,
-   "note": "Where the merchant sets up shop once you've brought him; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "ME",
-   "label": "The merchant, once rescued",
-   "e": 52,
-   "n": 8.6,
-   "note": "Sells Pitch Pots and a healing upgrade (one more Healing charge, an Ember's worth); Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; out in front of the storehouse's door, 2.4 m south of it (in the doorway, his stall shut you in: the user got stuck inside), Claude 2026-11-18; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "LG",
-   "label": "Lingerers wait here",
-   "e": 46.5,
-   "n": 11.5,
-   "note": "The dead you meet in the Areas come here to wait for a Crossing; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RW",
-   "label": "A fallen wall",
-   "e": 54,
-   "n": 36,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
-  },
-  {
-   "code": "RW",
-   "label": "A fallen wall",
-   "e": 22,
-   "n": 16,
-   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
   },
   {
    "code": "MK",
@@ -940,6 +847,139 @@
    "e": -34,
    "n": 13,
    "note": "Rising at a boat that passes near the oar; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): by the oar, west"
+  },
+  {
+   "code": "HP",
+   "label": "Hook post on Small Rock's west shore",
+   "e": -60.4,
+   "n": -48.3,
+   "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): the Hook pulls you from here to the islet's post; its landing beside it, back from the water"
+  },
+  {
+   "code": "HP",
+   "label": "Hook post on the islet",
+   "e": -67.0,
+   "n": -47.8,
+   "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): the way back to Small Rock"
+  },
+  {
+   "code": "WS",
+   "label": "A Warm Stone, on the Hook's islet off Small Rock",
+   "e": -69.0,
+   "n": -49.2,
+   "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): more health for good; seen glowing from Small Rock, out of reach without the Hook"
+  },
+  {
+   "code": "FIRE",
+   "label": "His campfire, cold",
+   "e": -56.8,
+   "n": -46.4,
+   "note": "Placed by Claude (2026-11-26, the user: Small Rock 'very grey and basic... Take your time and add stuff'): the merchant's campfire, long out (the pit alone: 'cold' in the label), north-west of his cage, out of the guards' fight"
+  },
+  {
+   "code": "MP",
+   "label": "The lantern on the green, unlit",
+   "e": 40,
+   "n": 17,
+   "note": "Light it: the Mooring post, the first Rest after the Hold. Lit, the hamlet's other lamps take light from it; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): on the ground in the middle of a small green (no square, no dais)"
+  },
+  {
+   "code": "BN",
+   "label": "A bench by the lantern",
+   "e": 42.8,
+   "n": 15.2,
+   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the lantern, facing the beach"
+  },
+  {
+   "code": "LG",
+   "label": "Lingerers wait here",
+   "e": 37.0,
+   "n": 15.0,
+   "note": "The dead you meet in the Areas come here to wait for a Crossing; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): by the lantern, the bench across from them"
+  },
+  {
+   "code": "RU",
+   "label": "A roofless chapel, empty",
+   "e": 28.5,
+   "n": 22.5,
+   "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): kept (the user: 'We can keep the ruined church'), in on the green's west side"
+  },
+  {
+   "code": "RU",
+   "label": "A storehouse, empty",
+   "e": 51.5,
+   "n": 20.5,
+   "note": "Where the merchant sets up shop once you've brought him; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): kept (the user: 'and the merchant shack'), on the green's east side"
+  },
+  {
+   "code": "ME",
+   "label": "The merchant, once rescued",
+   "e": 51.5,
+   "n": 15.1,
+   "note": "Sells Pitch Pots and a healing upgrade (one more Healing charge, an Ember's worth); Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; out in front of the storehouse's door, 2.4 m south of it (in the doorway, his stall shut you in: the user got stuck inside), Claude 2026-11-18; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): before his shack, facing the green"
+  },
+  {
+   "code": "SM",
+   "label": "A smithy, cold (its smith not come yet)",
+   "e": 40,
+   "n": 25.5,
+   "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): new (the user: 'We need a blacksmithy, even if the blackssmith is missing still. But we can prepare'): on the green's north side, its open front to the lantern"
+  },
+  {
+   "code": "LT",
+   "label": "A street lamp, dark (lit with the lantern)",
+   "e": 44.2,
+   "n": 9.6,
+   "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the way up from the beach, east"
+  },
+  {
+   "code": "LT",
+   "label": "A street lamp, dark (lit with the lantern)",
+   "e": 33.6,
+   "n": 8.4,
+   "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the way up from the beach, west; moved by Claude (2026-11-30): out of the way of the bonfire's benches"
+  },
+  {
+   "code": "LT",
+   "label": "A street lamp, dark (lit with the lantern)",
+   "e": 33.4,
+   "n": 19.0,
+   "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): at the chapel's corner"
+  },
+  {
+   "code": "LT",
+   "label": "A street lamp, dark (lit with the lantern)",
+   "e": 46.4,
+   "n": 23.6,
+   "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): between the smithy and the merchant's shack"
+  },
+  {
+   "code": "FIRE",
+   "label": "A bonfire on the green",
+   "e": 36.0,
+   "n": 12.6,
+   "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): south-west of the lantern, west of the way up from the beach; benches round it (BN)"
+  },
+  {
+   "code": "BN",
+   "label": "A bench by the bonfire",
+   "e": 33.2,
+   "n": 13.6,
+   "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): west of the fire, facing it"
+  },
+  {
+   "code": "BN",
+   "label": "A bench by the bonfire",
+   "e": 35.4,
+   "n": 9.8,
+   "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): south of the fire, facing it"
+  },
+  {
+   "code": "BN",
+   "label": "A bench by the bonfire",
+   "e": 38.8,
+   "n": 11.6,
+   "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): east of the fire, facing it"
   }
  ],
  "notes": [

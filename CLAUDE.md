@@ -21,6 +21,7 @@ has them. Save new lasting notes there (and commit them), never in Claude's per-
 @docs/notes/level-editor.md
 @docs/notes/test-cadence.md
 @docs/notes/one-who-waits-two-endings.md
+@docs/notes/ai-models.md
 
 ## Layout
 
@@ -83,7 +84,7 @@ game/Assets/_Project/
                                   its floors (the Boss's chamber and wall, the tunnel out behind its face, a built wall for the
                                   door of eyes, the arena's seal) and writes where it put things to the_hold_spiral.spots.json;
                                   MainSceneBuilder.HoldLayout places the set pieces (the Kept, eyes, faces, hands, the
-                                  messages: FloorMessage, the Mooring post, the Warm Stone, the shortcut, the Hold, its seal:
+                                  messages: FloorMessage, the Mooring post, the Warm Stone, the shortcut, the Boss (the First of the Kept: FirstKept, since 2026-11-23; the Hold, That Would Not Let Go, shelved to Lab_Hold), its seal:
                                   HoldSeal, the door of eyes: EyeDoor, hold_pieces.py). HoldLayoutTests read the level's own
                                   file, so they follow it as it changes. It opens with the game's opening (TheOpening: lying
                                   in the dark, a lantern on the floor kindles, "Apprentice. Take light.", you take it and rise:
@@ -101,7 +102,7 @@ game/Assets/_Project/
                                   (shingle shores, turf, worn ways: the ground: MyGame/Ground ("_Ground" materials: what it is per vertex, crisp edges and its detail per pixel); a raised square walled round and flagged, its steps;
                                   BUILT says which islands so far) and scatters what grows (hub_foliage: asphodel, poppies,
                                   grass, ferns, willows, cypresses, dead trees, reeds, lilies) into the_hub.spots.json;
-                                  MainSceneBuilder.HubLayout places it all (the ruins: hub_ruins; the merchant's rescue:
+                                  MainSceneBuilder.HubLayout places it all (his hut: ferryman_hut.py, its things hut_gen.py, where ferryman_hut.places.json says; the ruins: hub_ruins; the merchant's rescue:
                                   MerchantRescue; the lamps lit with the square's lantern: LitWithPost; the low growth bends from you and the boat and rustles: FoliageSway; trees and stumps are solid; while rowing, the chart: ChartMap, its ink baked by tools/blender/chart.py into Art/Textures/hub_chart*.png). The water goes with the camera (WaterFollow); rowing, the camera leads the
                                   bow (Boat.leadSeconds). You arrive from the Hold: walking into its mouth once it's let go
                                   (SceneExit) carries you up into the Ferryman's hut (SaveSystem.Cross). HubLayoutTests
@@ -111,6 +112,10 @@ game/Assets/_Project/
                                   art/models/characters on a plinth; its clips as made, its attacks as a fight times them
                                   (read from the creature as the builder makes it), everyone at once; slow motion, pause,
                                   frame steps, bones (AnimationGallery; AnimationGalleryTests)
+  Scenes/Lab_Bestiary.unity       the meta lab (Build Lab (Bestiary)): every Soured on a plinth round a stone arena;
+                                  walk up to one, "Fight": it's set down in the middle, alone, you made whole
+                                  (BestiaryStatue over the labs' LabSpawner; BestiaryTests). Bosses, the Widow and the
+                                  Watchman stay in their own arenas
   Scenes/Lab_DrownedCity.unity    the Drowned City's lab (Build Lab (Drowned City)): the Tester's Post spawns any Soured and gives the Apprentice
                                   anything; a training Laden; a readout. Nothing saved. New enemies and upgrades go here first
   Scripts/Runtime/                game code, assembly MyGame.Runtime (namespace MyGame)
