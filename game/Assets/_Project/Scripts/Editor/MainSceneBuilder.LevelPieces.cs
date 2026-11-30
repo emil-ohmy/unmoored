@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using MyGame;
+using UnityEditor;
+using UnityEngine;
+
+// The map editor's set pieces (2026-11-30, docs/notes/map-editor.md): what a level marker's code builds, wherever it's
+// placed, for the codes a level's builder doesn't handle itself (the Hub's builder builds its own lantern, lamps, ruins,
+// fires...; any other creature, find or provision placed in the Unity level editor is built from here). And the model
+// that stands for each code in the editor's palette and while it's being placed (`PieceModels`), so the palette shows
+// the thing, not a sticker.
+public static partial class MainSceneBuilder
+{
+    // code -> (name, where, yaw, label) -> the built thing (its root).
+    static readonly Dictionary<string, Func<string, Vector3, float, string, GameObject>> GenericPieces =
+        new Dictionary<string, Func<string, Vector3, float, string, GameObject>>
+        {
+            // The Soured: as the lab's Tester's Post sets them down (LabTemplates), awake where they're put.
+            { "LA", (n, at, yaw, label) => Laden(n, at, yaw).gameObject },
+            { "AR", (n, at, yaw, label) => LadenArcher(n, at, yaw).gameObject },
+            { "CL", (n, at, yaw, label) => Clinger(n, at, yaw).gameObject },
+            { "DR", (n, at, yaw, label) => Drowned(n, new Vector3(at.x, 0f, at.z), yaw).gameObject },
+            { "MO", (n, at, yaw, label) => MothFlockAt(n, at + Vector3.up * 1.5f, null, 6).gameObject },
+            { "GL", (n, at, yaw, label) => Gleaner(n, at, yaw).gameObject },
+            { "TH", (n, at, yaw, label) => Thresher(n, at, yaw).gameObject },
+            { "PU", (n, at, yaw, label) => Punctual(n, at, yaw).gameObject },
+            { "WO", (n, at, yaw, label) => Wound(n, at, yaw).gameObject },
+            { "KE", (n, at, yaw, label) => Keener(n, at, yaw).gameObject },
+            { "MRN", (n, at, yaw, label) => Mourner(n, at, yaw).gameObject },
+            { "UNP", (n, at, yaw, label) => TheUnparted(n, at, yaw).gameObject },
+            // Finds: picked up for good (saved by where they lie).
+            { "WS", (n, at, yaw, label) => UpgradePieceAt(UpgradePiece.Kind.WarmStone, at, yaw).gameObject },
+            { "FN", (n, at, yaw, label) => UpgradePieceAt(UpgradePiece.Kind.FerryNail, at, yaw).gameObject },
+            { "HB", (n, at, yaw, label) => UpgradePieceAt(UpgradePiece.Kind.HeldBreath, at, yaw).gameObject },
+            { "EM", (n, at, yaw, label) => EmberAt(at, yaw) },
+            // Provisions lying about (one each; "2"..."9" in the label for more).
+            { "PP", (n, at, yaw, label) => ProvisionAt("pitch_pot", Count(label), at, yaw).gameObject },
+            { "ET", (n, at, yaw, label) => ProvisionAt("ember_tar", Count(label), at, yaw).gameObject },
+            { "WB", (n, at, yaw, label) => ProvisionAt("way_back", Count(label), at, yaw).gameObject },
+            { "BR", (n, at, yaw, label) => ProvisionAt("warm_broth", Count(label), at, yaw).gameObject },
+            { "RT", (n, at, yaw, label) => ProvisionAt("bitter_root", Count(label), at, yaw).gameObject },
+            { "SS", (n, at, yaw, label) => ProvisionAt("sodden_sack", Count(label), at, yaw).gameObject },
+        };
+
+    static int Count(string label)
+    {
+        foreach (char c in label ?? "")
+            if (c >= '2' && c <= '9')
+                return c - '0';
+        return 1;
+    }
+
+    // An Ember (one more Healing charge, for good), as the Drowned City's Hook islet has it.
+    static GameObject EmberAt(Vector3 at, float yaw)
+    {
+        var ember = Place("Environment/charge_ember", at, yaw);
+        ember.name = "Healing Charge Piece";
+        ember.AddComponent<ChargePiece>();
+        var glow = ember.AddComponent<PickupGlow>();
+        glow.tier = PickupGlow.Tier.Item;
+        glow.colour = LanternLight;
+        glow.height = 1.0f;
+        return ember;
+    }
+
+    // The model that stands for a code in the level editor (its palette's picture, the ghost while placing): the thing
+    // itself where it's one model (a creature's generated body, a lamp), else the nearest thing to it.
+    public static readonly Dictionary<string, string> PieceModels = new Dictionary<string, string>
+    {
+        { "MP", "Environment/hub_gen_mooring_post" }, { "LT", "Environment/hub_gen_lamp" }, { "BN", "Environment/hub_bench" },
+        { "SM", "Environment/hub_gen_smithy" }, { "RU", "Environment/hub_ruins_house_a" }, { "RW", "Environment/ruined_wall_long" },
+        { "FIRE", "Environment/hub_gen_fire_pit" }, { "HP", "Environment/hub_gen_hook_post" }, { "RK", "Environment/hub_gen_boulder" },
+        { "CG", "Environment/hub_ruins_cage" }, { "WRK", "Environment/hub_gen_wreck" }, { "MK", "Environment/hub_ruins_great_oar" },
+        { "ME", "Characters/style_test_merchant4_gen" }, { "HUT", "Environment/ferryman_hut_ground" }, { "DK", "Environment/jetty_landing" },
+        { "BOAT", "Environment/boat_gen" },
+        { "LA", "Characters/laden_gen" }, { "AR", "Characters/laden_archer_gen" }, { "CL", "Characters/clinger_gen" },
+        { "DR", "Characters/drowned_gen" }, { "MO", "Characters/moth_gen" }, { "GL", "Characters/gleaner_gen" },
+        { "TH", "Characters/thresher_gen" }, { "PU", "Characters/punctual_gen" }, { "WO", "Characters/wound_gen" },
+        { "KE", "Characters/keener_gen" }, { "MRN", "Characters/mourner_gen" }, { "UNP", "Characters/unparted_gen" },
+        { "KP", "Characters/kept_gen" },
+        { "WS", "Environment/upgrade_piece_warm_stone" }, { "FN", "Environment/upgrade_piece_ferry_nail" },
+        { "HB", "Environment/upgrade_piece_held_breath" }, { "EM", "Environment/charge_ember" },
+        { "PP", "Environment/provision_pitch_pot" }, { "ET", "Environment/provision_ember_tar" }, { "WB", "Environment/provision_way_back" },
+        { "BR", "Environment/provision_warm_broth" }, { "RT", "Environment/provision_bitter_root" }, { "SS", "Environment/provision_sodden_sack" },
+    };
+
+    // A model as the builder places it, painted if it's a generated one (its texture made): for the level editor's
+    // thumbnails and ghosts, and a prop placed in it. Null if there's no such model.
+    public static GameObject LevelEditorModel(string model, Vector3 at, float yaw)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(Models + model + ".fbx") == null)
+            return null;
+        var go = PlaceModel(model, at, yaw);
+        string texture = System.IO.Path.GetFileName(model);
+        if (AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{texture}.png") != null)
+            PaintGenerated(go, texture);
+        return go;
+    }
+
+    // The levels the Unity level editor can open: each its file's name, its scene, its builder.
+    public static readonly (string level, string scene, Action build)[] EditableLevels =
+    {
+        ("the_hub", "Assets/_Project/Scenes/Lab_HubLayout.unity", BuildHubLayoutLabFromCommandLine),
+    };
+
+    // Whether a code is built in this level (by its builder's own handling or the generic pieces): the editor shows the
+    // others as "not built here yet".
+    public static bool HubBuilds(string code) => HubOwnCodes.Contains(code) || GenericPieces.ContainsKey(code);
+    static readonly HashSet<string> HubOwnCodes = new HashSet<string>
+        { "HUT", "MP", "LT", "BN", "SM", "RU", "RW", "FIRE", "HP", "WS", "RK", "ME", "CG", "AR", "LA", "WRK", "MK", "DK", "BOAT" };
+}

@@ -100,7 +100,9 @@ public sealed class LevelFile
     // A number for the file, as the tools write it: whole numbers plain, else to the centimetre (a yaw to the tenth).
     public static JToken Num(float v, int places = 2)
     {
-        float r = (float)System.Math.Round(v, places);
-        return Mathf.Approximately(r, Mathf.Round(r)) ? new JValue((long)Mathf.Round(r)) : new JValue((double)r);
+        // (rounded as a double from the float's shortest form: 0.85f is 0.85, not 0.85000002384185791)
+        double r = System.Math.Round(double.Parse(v.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                                                  System.Globalization.CultureInfo.InvariantCulture), places);
+        return System.Math.Abs(r - System.Math.Round(r)) < 1e-9 ? new JValue((long)System.Math.Round(r)) : new JValue(r);
     }
 }

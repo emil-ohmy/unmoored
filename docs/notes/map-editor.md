@@ -68,3 +68,28 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
   yet: the landings and the boat (made from the jetties' floors: the terrain phase), the waiting souls (nothing built
   for them), hub_drawn's pier. HubLayoutTests.TheLevelsEntries_EachBuiltOnce_WithItsId. Newtonsoft is a direct package
   now (3.2.2).
+- 2026-11-30, **phases 2 and 3 done** (the catalogue and the window):
+  - **The builder reads set pieces from the level file** (HubFileMarks), not hub_drawn's spots: one placed or moved in
+    the editor is built at once on a rebuild (a few seconds), its height from the spots while it hasn't moved, else a
+    ray down onto the islands (off every built island: left out). Regrowing the islands (Blender, ~1 min) is only
+    needed for the ground round things (growth cleared, ground levelled, ways).
+  - **Anything placeable is built**: MainSceneBuilder.LevelPieces' `GenericPieces` (code -> builder: every Soured kind
+    with a factory, Warm Stones, Ferry Nails, Held Breaths, Embers, provisions); the Hub builds every marker it doesn't
+    handle itself from there (and a Laden or an archer that isn't the merchant's guard). `PieceModels`: the model
+    standing for each code in the palette.
+  - **LevelCatalogue**: 86 set pieces (the browser editor's sticker sheet, read from tools/level-editor/index.html, with
+    variants where a word in the label changes the build: a lamp lit/dark/guttering, a fire lit/cold, a ruin's kind,
+    the merchant caged/at home), 288 props (every environment model, by family). Thumbnails rendered with
+    PreviewRenderUtility, cached per machine in game/Library/LevelEditorThumbs (rigged bodies framed by their mesh).
+  - **LevelEditorWindow** (Window > MyGame > Level Editor): open the level; the palette (search, groups,
+    thumbnails, "not built here" for kinds no builder makes yet); pick and click in the Scene view to place on what's
+    under the mouse ([ ] turn, - = scale, Esc/right-click stop); clicking any piece selects the whole entry ("Whole");
+    the selected entry's label and note edited in place; Save (only what changed: an untouched save leaves the file
+    byte for byte the same), Save & Rebuild, Save & Play (plays from the ground under the Scene view's pivot).
+  - **The yaw rule**: an entry remembers the yaw it was built with (`builtYaw`) and its turn then (`turnAtBuild`); a
+    save writes built + turned since. A composite's tagged objects (the hut, the cage...) are moved, not turned.
+  - Checked by driving the window from scripts: an untouched save changes nothing; a bench moved and turned, a rock
+    deleted, a boulder and a Laden placed: the file had exactly those; rebuilt, the scene had them (the Laden alive).
+  - Not yet: an automated test of the window (the editor code is in Assembly-CSharp-Editor, the tests' asmdef can't
+    reach it: a test assembly for it, phase 4).
+

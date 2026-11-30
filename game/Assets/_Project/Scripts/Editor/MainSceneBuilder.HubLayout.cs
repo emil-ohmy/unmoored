@@ -77,15 +77,64 @@ public static partial class MainSceneBuilder
         ground.transform.SetParent(root, true);
         Static(ground);
 
+        // The set pieces (the map editor's, 2026-11-30): from the level file itself, so one placed or moved in the Unity
+        // level editor is built at once, before the islands are regrown; its ground height from hub_drawn's spots while
+        // it stands where they have it, else found by a ray down onto the islands (one off every built island is left
+        // out: its island isn't grown yet). hub_drawn's own (a pier) from the spots.
+        Physics.SyncTransforms();
+        var islandColliders = new HashSet<Collider>(ground.GetComponentsInChildren<Collider>());
+        float? GroundAt(float e, float n)
+        {
+            var hit = Physics.RaycastAll(new Vector3(e, 60f, n), Vector3.down, 120f).Where(h => islandColliders.Contains(h.collider))
+                .OrderBy(h => h.distance).FirstOrDefault();
+            return hit.collider != null ? hit.point.y : (float?)null;
+        }
+        var spotById = spots.markers.Where(s => !string.IsNullOrEmpty(s.id)).GroupBy(s => s.id).ToDictionary(g => g.Key, g => g.First());
+        var marks = new List<HubMark>();
+        foreach (var fm in HubFileMarks())
+        {
+            if (spotById.TryGetValue(fm.id ?? "", out var s))
+            {
+                bool moved = Mathf.Abs(s.e - fm.e) > 0.02f || Mathf.Abs(s.n - fm.n) > 0.02f;
+                if (!moved || fm.code == "DR") // (hub_drawn moves a Drowned in to its shore itself: keep its place)
+                {
+                    s.label = fm.label;
+                    s.hasYaw = fm.hasYaw;
+                    s.yaw = fm.yaw;
+                    s.scale = fm.scale;
+                    marks.Add(s);
+                    continue;
+                }
+                var moveGround = GroundAt(fm.e, fm.n);
+                fm.u = Mathf.Max(0f, moveGround ?? 0f);
+                fm.water = moveGround == null || moveGround.Value < 0.3f;
+                marks.Add(fm);
+                continue;
+            }
+            var newGround = GroundAt(fm.e, fm.n);
+            if (newGround == null)
+                continue; // (off every built island)
+            fm.u = Mathf.Max(0f, newGround.Value);
+            fm.water = newGround.Value < 0.3f;
+            marks.Add(fm);
+        }
+        marks.AddRange(spots.markers.Where(s => string.IsNullOrEmpty(s.id))); // (hub_drawn's own: the pier)
+
         Vector3 At(HubMark m, float lift = 0f) => new Vector3(m.e, m.u + lift, m.n);
-        IEnumerable<HubMark> Marks(string code) => spots.markers.Where(m => m.code == code);
+        IEnumerable<HubMark> Marks(string code) => marks.Where(m => m.code == code);
         bool Says(HubMark m, string word) => (m.label ?? "").IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0;
         HubMark Nearest(string code, Vector3 to) => Marks(code).OrderBy(m => (new Vector2(m.e, m.n) - new Vector2(to.x, to.z)).sqrMagnitude).FirstOrDefault();
         // The map editor's (2026-11-30, docs/notes/map-editor.md): each marker's pieces under one object, its entry (a
         // LevelEntry: its id in the level's file), so the Unity level editor moves it as one; a yaw of its own when the
         // file gives one, else the builder's (`derived`); its scale applied once everything's built.
         var scaled = new List<(Transform t, float s)>();
-        float Yaw(HubMark m, float derived) => m.hasYaw ? m.yaw : derived;
+        HubMark yawOf = null;
+        float lastYaw = float.NaN;
+        float Yaw(HubMark m, float derived)
+        {
+            yawOf = m;
+            return lastYaw = m.hasYaw ? m.yaw : derived;
+        }
         Transform Entry(HubMark m)
         {
             var go = new GameObject($"{m.code} · {(string.IsNullOrEmpty(m.label) ? m.code : m.label)}");
@@ -97,6 +146,8 @@ public static partial class MainSceneBuilder
             entry.kind = "marker";
             entry.code = m.code;
             entry.derivedYaw = !m.hasYaw;
+            entry.builtYaw = yawOf == m ? lastYaw : float.NaN; // (the yaw its pieces were given, when they were given one)
+            entry.turnAtBuild = 0f;
             if (m.scale > 0f && !Mathf.Approximately(m.scale, 1f))
                 scaled.Add((go.transform, m.scale));
             return go.transform;
@@ -365,6 +416,19 @@ public static partial class MainSceneBuilder
             rock.transform.SetParent(Entry(m), true);
         }
 
+        // ---- Anything else placed (the map editor's, 2026-11-30): a marker whose code this builder doesn't make itself
+        // but the level pieces do (a creature, a find, a provision: MainSceneBuilder.LevelPieces), built where it is; and
+        // a Laden or an archer that isn't guarding the merchant.
+        bool Guarding(HubMark m) => stranded != null && Vector2.Distance(new Vector2(m.e, m.n), new Vector2(stranded.e, stranded.n)) < 15f;
+        foreach (var m in marks.Where(m => GenericPieces.ContainsKey(m.code)
+                                           && (!HubOwnCodes.Contains(m.code) || ((m.code == "AR" || m.code == "LA") && !Guarding(m)))))
+        {
+            float pieceYaw = Yaw(m, 180f);
+            var entry = Entry(m);
+            var piece = GenericPieces[m.code]($"{m.code} ({(string.IsNullOrEmpty(m.label) ? m.id : m.label)})", At(m), pieceYaw, m.label);
+            piece.transform.SetParent(entry, true);
+        }
+
         // ---- Props (the map editor's, 2026-11-30): anything placed freely, a model where the level file says, its yaw and
         // scale its own; set on the ground where no height's given. Painted if it's a generated model (its texture made).
         Physics.SyncTransforms();
@@ -379,6 +443,7 @@ public static partial class MainSceneBuilder
             entry.id = prop.id;
             entry.kind = "prop";
             entry.code = prop.model;
+            entry.builtYaw = prop.yaw;
             if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/{prop.model}.fbx") == null)
             {
                 Debug.LogWarning($"[MainSceneBuilder] prop {prop.id}: no model Art/Models/{prop.model}.fbx");
@@ -655,6 +720,20 @@ public static partial class MainSceneBuilder
         entry.kind = "marker";
         entry.code = m.code;
         entry.derivedYaw = !m.hasYaw;
+        entry.builtYaw = float.NaN; // (a composite's pieces face ways of their own: moved, not turned, by the editor)
+        entry.turnAtBuild = go.transform.eulerAngles.y;
+        entry.unitScale = go.transform.localScale.x;
+    }
+
+    // The level file's markers (the map editor's, 2026-11-30), read with Newtonsoft: a yaw only where the file has one.
+    static List<HubMark> HubFileMarks()
+    {
+        var file = LevelFile.Load(HubLevelName);
+        return file.Markers.OfType<Newtonsoft.Json.Linq.JObject>().Select(m => new HubMark
+        {
+            id = (string)m["id"], code = (string)m["code"], label = (string)m["label"] ?? "", e = (float?)m["e"] ?? 0f,
+            n = (float?)m["n"] ?? 0f, hasYaw = m["yaw"] != null, yaw = (float?)m["yaw"] ?? 0f, scale = (float?)m["scale"] ?? 1f,
+        }).ToList();
     }
 
     // The level file's props (the map editor's, 2026-11-30): read with Newtonsoft, so a prop's fields are only what it has.
