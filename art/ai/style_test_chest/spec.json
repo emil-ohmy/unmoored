@@ -1,0 +1,20 @@
+{
+ "title": "a sea chest, the Ferryman's",
+ "kind": "prop",
+ "description": "The Ferryman's old sea chest: a sturdy wooden chest with a low domed lid, a little lopsided with age, built of thick, clearly separate planks with deep grooves between them and bevelled edges, a warm brown wood; three flat iron bands round it with chunky rivets, dark slate iron; a heavy old padlock, brass; thick rope handles at the ends; on the lid, the Ferryman's mark inlaid in iron: an oar passing through a ring.",
+ "pose": "standing on the floor, seen whole",
+ "attach": "nothing at all, not even the style references in art/ai/style/: this prompt describes the style in words (attached, the Apprentice's concept was drawn into every result)",
+ "keeps_code_built": "",
+ "next": "A concept in the Gemini app (art/ai/PROMPTS.md), attaching the in-game screenshots; then TRELLIS.2 and genmesh, and compared by the old hut (MainSceneBuilder.LookdevHut*): does a model designed in the world's style fit it?",
+ "history": [
+  "2026-11-25 10:31 spec: a style test (the user, 2026-11-24: the generated props and NPCs don't fit the old style they prefer; recolouring them doesn't help: 'adjust the prompts and generate new models')",
+  "2026-11-25 10:34 rewritten (the user: 'use the apprentice original concept art as reference... more cartoonish and colorful')",
+  "2026-11-25 10:38 toned down (the user: 'a bit too cartoony'), and told to use the reference for its style only (Gemini drew the Apprentice into the chest and the boathook)",
+  "2026-11-25 10:42 text only, no image attached (Gemini kept drawing the attached Apprentice behind the subject)",
+  "2026-11-25 10:49 picked 20261125-gemini-app-2.jpg",
+  "2026-11-25 10:52 mesh: TRELLIS.2 at 1024, seed 134466359, from concept.jpg",
+  "2026-11-25 11:18 the shared style (pipeline WORLD_STYLE): deeply sculpted, crisp, a little brighter (the user: 'lets try')"
+ ],
+ "style": "world",
+ "redo": true
+}

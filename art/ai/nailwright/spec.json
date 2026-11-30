@@ -1,0 +1,18 @@
+{
+ "title": "a friendly character, the Nailwright (a small, strange woman blacksmith of boats with one enormous hammering arm, who drives the Ferry Nails into the Apprentice's oar)",
+ "kind": "creature",
+ "description": "The Nailwright: a small, slight woman, barely up to a man's chest, with one strange enormous arm. Her left arm is small and thin like the rest of her, but her right arm is huge, longer than she is tall and as thick as her whole body, grown that way from a lifetime of hammering: grey and knotted with muscle, banded with iron hoops riveted into the skin, old nails driven into it all along its length, ending in a giant hand with thick scarred fingers and knuckles flattened like a hammer's face. It drags her right shoulder down so she stands a little lopsided. A small, sharp, kind woman's face, soot-smudged, with bright ember-orange eyes and small iron rings in her ears; a few iron nails held between her lips like a seamstress holds pins. Long grey hair in one thin braid tied with wire, a scorched red headscarf. A short work dress with one sleeve torn off at the shoulder for the great arm, a scorched leather apron, heavy boots too big for her. A small hammer and a pair of tongs hang from her belt. Strange, wry, gentle, a little sad.",
+ "pose": "standing upright and a little lopsided, both arms held out from the body, the small left hand open with fingers apart, the enormous right arm held out to the side with its giant hand open, nothing held",
+ "keeps_code_built": "",
+ "next": "Rigged on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: the great arm brought down on the anvil); her great right arm on its own long bones. Not placed in the game yet (the hamlet; her job: the oar's Ferry Nails, or only the smith: the user's call).",
+ "history": [
+  "2026-11-21 made a woman (the user: too many male characters)",
+  "2026-11-21 made unmistakably a woman (the user: it still came out a man): 'a woman' first, a soft round face, a braid, earrings, a dress; no 'taller than a man' or 'heavy brow'",
+  "2026-11-21 made stranger (the user): small, with one enormous iron-banded hammering arm",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:30 mesh: TRELLIS.2 at 1024, seed 784015922, from concept.jpg",
+  "2026-11-21 game-ready and rigged (nailwright_gen.py, genrig) on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: the great arm brought down on the anvil); her great right arm on its own long bones. Not placed in the game yet (the hamlet; her job: the oar's Ferry Nails, or only the smith: the user's call)."
+ ],
+ "game_ready_script": "characters/nailwright_gen.py",
+ "rigged_script": "characters/nailwright_gen.py"
+}

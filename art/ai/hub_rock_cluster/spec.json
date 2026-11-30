@@ -1,0 +1,22 @@
+{
+ "title": "a cluster of rocks",
+ "kind": "prop",
+ "description": "A cluster of three big angular grey rocks leaning together, of different heights and greys, with deep clefts between them and a patch of moss at their feet.",
+ "pose": "sitting on the ground, the whole of it in view",
+ "keeps_code_built": "",
+ "next": "Small Rock's formations",
+ "history": [
+  "2026-11-26 the user: 'Perhaps make it a real rock, with different shades of grey, and also adding some trellis-rocks that are bigger and look more distinct. Lets make some various types of rocks and formations and see how that feels'",
+  "2026-11-26 19:42 2 concepts (FLUX.2-dev, 0 references): 20261126-194046-1..2",
+  "2026-11-26 19:44 picked 20261126-194046-1-picked.png",
+  "2026-11-26 Claude picked concept 1 of 2 (the greyest); not meshed yet: TRELLIS.2's ZeroGPU quota ran out (tools/ai-model.sh mesh hub_rock_cluster 1024, then build hub_gen and hub_drawn: it grows by itself)",
+  "2026-11-30 17:22 mesh: TRELLIS.2 at 1024, seed 854732608, from concept.png",
+  "2026-11-30 meshed (TRELLIS.2, the quota back); hub_gen.py; Small Rock grows it (hub_drawn FORMATION_KINDS)"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a cluster of rocks: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, sitting on the ground, the whole of it in view. A cluster of three big angular grey rocks leaning together, of different heights and greys, with deep clefts between them and a patch of moss at their feet. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "environment/hub_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

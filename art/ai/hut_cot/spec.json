@@ -1,0 +1,19 @@
+{
+ "title": "the Ferryman's bed",
+ "kind": "prop",
+ "description": "A narrow, low plank bed, a thin straw mattress on it and a worn grey wool blanket thrown back, a folded old coat for a pillow. Long unslept in.",
+ "pose": "standing, seen whole from the side",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'cot' (Art/Models/Environment/hut_gen_cot.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:18 mesh: TRELLIS.2 at 1024, seed 401596569, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

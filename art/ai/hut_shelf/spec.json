@@ -1,0 +1,19 @@
+{
+ "title": "a shelf of the Ferryman's things",
+ "kind": "prop",
+ "description": "A single rough wall shelf on two iron brackets, crowded with his things: stoppered clay jars and dusty green bottles of different sizes, a ball of twine, a folded cloth, a small bundle tied with string, a few dried herbs hanging from its edge.",
+ "pose": "upright, seen whole from the front, slightly turned",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'shelf' (Art/Models/Environment/hut_gen_shelf.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:19 mesh: TRELLIS.2 at 1024, seed 1961848082, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

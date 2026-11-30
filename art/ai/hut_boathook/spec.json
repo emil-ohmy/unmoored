@@ -1,0 +1,13 @@
+{
+ "title": "a boathook and a pole, in the Ferryman's hut",
+ "kind": "prop",
+ "description": "A long wooden boathook with a worn iron hook and spike at its end, and a long plain punting pole, leaning together, their shafts worn smooth and dark where hands held them (no oars: there is only ever one Oar).",
+ "pose": "standing upright leaning together, seen whole",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "Built in code instead (ferryman_hut.py): the concept drew someone holding the boathook.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 21:51 replaced by code in ferryman_hut.py"
+ ]
+}

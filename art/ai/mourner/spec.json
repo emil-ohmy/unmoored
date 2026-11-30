@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Mourner (one of the Soured: a soul that never stopped grieving)",
+ "kind": "creature",
+ "description": "The Mourner: a very tall, thin figure, taller than a man, of dark glossy tar under a long black mourning veil that falls from its head to the ground, hiding its face but for a faint pale glow where eyes should be. It cradles something small, wrapped in a pale cloth, against its chest in its left arm, tenderly. Its right arm is long and thin, hanging, with long fingers. Silent, heavy with grief, gentle and terrible.",
+ "pose": "standing upright, its left arm cradling the wrapped bundle to its chest, its right arm held out from the body with fingers apart",
+ "keeps_code_built": "",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: its joints replaced (as the Kept's); the robe glides with the hips (no legs under it); Death's melt spreads it flat, as designed.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:07 mesh: TRELLIS.2 at 1024, seed 379075771, from concept.jpg",
+  "2026-11-21 game-ready and rigged (mourner_gen.py, genrig): Rigged: its joints replaced (as the Kept's); the robe glides with the hips (no legs under it); Death's melt spreads it flat, as designed."
+ ],
+ "game_ready_script": "characters/mourner_gen.py",
+ "rigged_script": "characters/mourner_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

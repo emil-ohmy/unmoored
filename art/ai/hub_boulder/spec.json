@@ -1,0 +1,21 @@
+{
+ "title": "a sea boulder",
+ "kind": "prop",
+ "description": "A big rounded sea boulder, grey-brown, split by one deep crack, soft green moss on its top and a band of pale barnacles and dark weed round its foot.",
+ "pose": "sitting on the ground, the whole of it in view",
+ "keeps_code_built": "",
+ "next": "Small Rock and the Hub's rocks (RK markers)",
+ "history": [
+  "2026-11-26 the user: Small Rock's look: its rocks",
+  "2026-11-26 18:28 2 concepts (FLUX.2-dev, 0 references): 20261126-182728-1..2",
+  "2026-11-26 18:31 picked 20261126-182728-1-picked.png",
+  "2026-11-26 18:33 mesh: TRELLIS.2 at 1024, seed 1744799644, from concept.png",
+  "2026-11-26 Claude picked concept 1 of 2; TRELLIS.2; hub_gen.py boulder, 1.2 m; Small Rock's shore and shallows (hub_drawn growth 'boulder')"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a sea boulder: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, sitting on the ground, the whole of it in view. A big rounded sea boulder, grey-brown, split by one deep crack, soft green moss on its top and a band of pale barnacles and dark weed round its foot. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "environment/hub_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

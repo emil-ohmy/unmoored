@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Watchman (a scarecrow who keeps watch over a field)",
+ "kind": "creature",
+ "description": "The Watchman: a tall straw scarecrow with no legs, its body ending in a straggly fringe of straw over a single wooden post. A long, ragged, dark coat stuffed with straw, a battered wide-brimmed hat, a stitched sack for a face with two sickly green glowing eyes and a stitched frown. Straw bursting from its cuffs and collar. Lonely and stern.",
+ "pose": "upright on its post, arms held straight out to the sides like a scarecrow, straw hands open and apart, nothing held",
+ "keeps_code_built": "the reaping hook, the lantern",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: sized to the stake's crossbar (1.52 m), the post and its own lantern cut away; the code-built hook and lantern moved in to its hands.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:09 mesh: TRELLIS.2 at 1024, seed 629136132, from concept.jpg",
+  "2026-11-21 game-ready and rigged (watchman_gen.py, genrig): Rigged: sized to the stake's crossbar (1.52 m), the post and its own lantern cut away; the code-built hook and lantern moved in to its hands."
+ ],
+ "game_ready_script": "characters/watchman_gen.py",
+ "rigged_script": "characters/watchman_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

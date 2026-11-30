@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Punctual (a footman who was never once late)",
+ "kind": "creature",
+ "description": "The Punctual: a tall, thin, upright footman in faded claret livery with tarnished brass buttons, a high collar, white stockings and buckled shoes, a powdered grey wig. A large brass pocket watch grown into the middle of its chest, its face cracked, the hands stopped. Its own face grey and stiff, with sickly green glowing eyes. Prim, rigid, impatient.",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held",
+ "keeps_code_built": "the brass winding key",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: joints replaced; the code-built key and watch hand kept.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:08 mesh: TRELLIS.2 at 1024, seed 155666169, from concept.jpg",
+  "2026-11-21 game-ready and rigged (punctual_gen.py, genrig): Rigged: joints replaced; the code-built key and watch hand kept."
+ ],
+ "game_ready_script": "characters/punctual_gen.py",
+ "rigged_script": "characters/punctual_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

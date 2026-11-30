@@ -1,0 +1,19 @@
+{
+ "title": "a miniboss, the Unparted, of the Last Embrace (an old married couple who drowned together and would not let go: the wife, who rides on his back)",
+ "kind": "creature",
+ "description": "The Unparted, the wife: a small, thin, stooped old bride, about the height of a child, with very long thin arms that reach the ground so she can scuttle on her knuckles, long bony fingers made for holding on. A yellowed, waterlogged lace wedding dress, torn and ragged at the hem, and a long torn veil hanging from a wilted crown of white flowers, weed and little shells caught in the lace. A grey drowned face, gaunt and devoted, faint sickly green glowing eyes. A faded red ribbon tied in a lover's knot round her left wrist, its torn end hanging. A small green lantern at her waist. Clinging, lonely, fierce. (In the game she rides on her husband's back: he is a separate model, so leave him out.)",
+ "pose": "standing stooped in an A-pose with her very long arms held out from the body, hands open with long fingers apart, nothing held",
+ "keeps_code_built": "the lantern's glow",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged on the Clinger's skeleton at 1.05 m; the Unparted's factory makes her with Clinger(..., \"unparted_fast\").",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:15 mesh: TRELLIS.2 at 1024, seed 1320746554, from concept.jpg",
+  "2026-11-21 game-ready and rigged (unparted_fast_gen.py, genrig): Rigged on the Clinger's skeleton at 1.05 m; the Unparted's factory makes her with Clinger(..., \"unparted_fast\")."
+ ],
+ "attach": "the pair's image (`art/ai/unparted/concepts/pair...`), so she matches him.",
+ "game_ready_script": "characters/unparted_fast_gen.py",
+ "rigged_script": "characters/unparted_fast_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

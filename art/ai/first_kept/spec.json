@@ -1,0 +1,13 @@
+{
+ "title": "a boss, the First of the Kept (the first soul the Ferryman ever kept, grown huge from all the others that clung to it)",
+ "kind": "creature",
+ "description": "The First of the Kept: a towering, hunched giant three times a man's height, made of dark, glossy, half-set tar, smooth and drippy at the edges, like the small Kept it is made of. Its whole body is a mass of smaller Kept clinging to it and half sunk into it: round tar heads with two pale, faintly glowing eyes pushing out of its shoulders, back and chest, small long-fingered hands gripping its arms, a few little scraps of nightshirts and ribbons caught in the tar. Its own head is a great round head with no mouth, only two large pale glowing eyes, sad and old. Enormously long, heavy arms ending in huge clawed hands; short thick legs. Ancient, weary, and unable to let go of any of them: pitiable more than monstrous.",
+ "pose": "standing hunched in an A-pose with its long heavy arms held out from the body, huge clawed hands open with fingers apart, nothing held, its feet apart",
+ "keeps_code_built": "",
+ "next": "A concept in the Gemini app (art/ai/PROMPTS.md); save it to art/ai/first_kept/concepts/. The Hold's new Boss (the user's choice, 2026-11-23): a new skeleton, clips and fight of its own, standing before the way out (the old Hold's design: beaten, it falls apart and the tunnel shows).",
+ "history": [
+  "2026-11-23 spec: the Hold's new Boss, replacing the generated Hold (its arms fused to the boulder stretched in every blow); the user picked it from four",
+  "2026-11-23 18:06 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 18:09 mesh: TRELLIS.2 at 1536, seed 1084775796, from concept.jpg"
+ ]
+}

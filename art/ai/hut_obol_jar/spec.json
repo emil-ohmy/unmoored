@@ -1,0 +1,19 @@
+{
+ "title": "a jar of Obols, in the Ferryman's hut",
+ "kind": "prop",
+ "description": "A squat old clay jar, its glaze crazed and chipped at the lip, filled to overflowing with small dull silver and bronze coins (Obols: the fares of the dead), a few spilled in a little heap at its foot.",
+ "pose": "standing upright, seen whole",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'obol_jar' (Art/Models/Environment/hut_gen_obol_jar.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:10 mesh: TRELLIS.2 at 1024, seed 1386278170, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

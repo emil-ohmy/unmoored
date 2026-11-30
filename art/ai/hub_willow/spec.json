@@ -1,0 +1,16 @@
+{
+ "title": "a weeping willow tree",
+ "kind": "prop",
+ "description": "A weeping willow, about six metres tall: a short, thick, gnarled trunk leaning a little, a broad dome of pale sage-green leaf clumps, long curtains of drooping strands hanging almost to the ground.",
+ "pose": "standing upright, the whole tree in view",
+ "keeps_code_built": "",
+ "next": "A test against the code-built one (MainSceneBuilder.HubLayout GeneratedGrowth); maybe reverted",
+ "history": [
+  "2026-11-26 the user: 'what would happen if we used trellis to make the fire? Also the trees and bushes? Those details might bring more to life. We can test it, but we might have to revert it'",
+  "2026-11-26 12:35 2 concepts (FLUX.2-dev, 0 references): 20261126-123428-1..2",
+  "2026-11-26 12:46 picked 20261126-123428-2-picked.png",
+  "2026-11-26 12:48 mesh: TRELLIS.2 at 1024, seed 484133561, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a weeping willow tree: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, the whole tree in view. A weeping willow, about six metres tall: a short, thick, gnarled trunk leaning a little, a broad dome of pale sage-green leaf clumps, long curtains of drooping strands hanging almost to the ground. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

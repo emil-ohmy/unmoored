@@ -1,0 +1,16 @@
+{
+ "title": "a boss, the Hold, That Would Not Let Go (the cave itself, refusing to let you leave: a face and two arms of living stone)",
+ "kind": "creature",
+ "description": "The Hold: a great face of living stone swelling out of a rounded slab of dark cave wall, worn smooth like a river stone: a heavy brow, big heavy-lidded eyes, a broad nose and a wide, closed, down-turned mouth. Out of the stone on either side of the face tear two enormous long arms of the same grey living stone, each with an elbow and a huge open hand, long bony fingers and long dark nails, thin strands of stone still stretching back to the wall from the forearms. Faint veins of pale light in the cracks. Ancient, sorrowful, possessive.",
+ "pose": "the slab of wall upright and facing forward, the face in its middle, the two arms reaching straight out to the sides from the wall and slightly forward, the hands open with fingers spread",
+ "keeps_code_built": "its eyes (they turn and blink), the mouth's opening onto the tunnel behind it",
+ "next": "Shelved (in the arsenal: decoration, a questline). The concept, the mesh and the_hold_gen.py are kept; not in the game (GeneratedVersions).",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:23 mesh: TRELLIS.2 at 1536, seed 872545231, from concept.jpg",
+  "2026-11-21 game-ready and rigged with its turned form in one model (the_hold_gen.py): an 8 m boulder before the way out, its arms bound by their distance from the arm; the game (TheHoldWall.crumbles) sinks it back into the rock when it's beaten, the tunnel showing.",
+  "2026-11-23 shelved: rigged, it stretched in every blow (its arms fused to the boulder, the fight made for arms that slide out of the wall and stretch); the user keeps it in the arsenal, for decoration or a questline. The Hold's Boss is to be the First of the Kept."
+ ],
+ "game_ready_script": "characters/the_hold_gen.py",
+ "rigged_script": "characters/the_hold_gen.py"
+}

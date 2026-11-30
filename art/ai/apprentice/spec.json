@@ -1,0 +1,17 @@
+{
+ "title": "the hero, the Apprentice",
+ "kind": "creature",
+ "description": "The Apprentice: the Ferryman's young helper, a small, round, child-sized creature. A deep red hooded cloak that falls almost to the ground like a bell, worn and patched at the hem, its hood ending in a soft floppy point. Where the face should be, a smooth bone-white mask with two round dark eye holes and a small round mouth: curious, a little sad, endearing. Small hands poking out of wide sleeves; feet barely showing under the cloak. A small lantern hangs at the hip on a cord, glowing cold pale blue.",
+ "pose": "standing in an A-pose with arms held slightly out from the body, empty hands with fingers apart",
+ "keeps_code_built": "the oar (five steps), the bow lantern, the Hook",
+ "game_ready_script": "environment/apprentice_ai.py",
+ "rigged_script": "characters/apprentice_gen.py",
+ "done": {
+  "in_game": true,
+  "approved": true
+ },
+ "next": "Approved. Hands slip off the oar by up to 14 cm in Row and Vault (shorter arms): adjust if it shows.",
+ "history": [
+  "2026-11-20 concept (Gemini app), TRELLIS.2 on Hugging Face, rigged on the code-built skeleton; in the Hub, approved by the user"
+ ]
+}

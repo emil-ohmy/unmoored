@@ -1,0 +1,18 @@
+{
+ "title": "a boss's second form, the Hold Turned Inside Out (the same face and arms of living stone, turned inside out at half its strength)",
+ "kind": "creature",
+ "description": "The Hold, turned inside out: the same rounded slab of dark living cave wall, worn smooth like a river stone, and the same two enormous long arms of grey living stone tearing out of it on either side. But the face is gone: where it was, the stone has sunk into a deep smooth hollow, and out of that hollow grows one single great hand of stone, thrust forward, palm open towards the viewer, its long bony fingers spread, long dark nails. And the two arms no longer end in hands: each ends in a small round head of the same stone swelling out of the wrist, blind, eyes squeezed shut, mouth wide open in a silent scream. Cracks across all of it glowing a faint pale light, as if it is breaking itself. Desperate, grotesque, sorrowful.",
+ "pose": "the slab of wall upright and facing forward, the great hand thrust straight forward out of its middle, the two arms reaching out to the sides from the wall and slightly forward, a head at each arm's end",
+ "keeps_code_built": "",
+ "attach": "the Hold's concept (`art/ai/the_hold/concept.jpg`), so the stone, the arms and the slab match its first form.",
+ "next": "Shelved (in the arsenal: decoration, a questline). The concept, the mesh and the_hold_gen.py are kept; not in the game (GeneratedVersions).",
+ "history": [
+  "2026-11-21 spec: the user chose a concept of its own for the turned form (the new Hold, phase two)",
+  "2026-11-21 09:17 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 09:21 mesh: TRELLIS.2 at 1536, seed 372311805, from concept.jpg",
+  "2026-11-21 game-ready and rigged as the_hold_gen's second body (TurnedBody: the great hand on FaceHand, the heads on HeadL/HeadR, patched onto the moved wrists); the game shows it from halfway through the turn.",
+  "2026-11-23 shelved: rigged, it stretched in every blow (its arms fused to the boulder, the fight made for arms that slide out of the wall and stretch); the user keeps it in the arsenal, for decoration or a questline. The Hold's Boss is to be the First of the Kept."
+ ],
+ "game_ready_script": "characters/the_hold_gen.py",
+ "rigged_script": "characters/the_hold_gen.py"
+}

@@ -1,0 +1,19 @@
+{
+ "title": "an enemy, the Laden (one of the Soured: the souls who soured, unable to let go)",
+ "kind": "creature",
+ "description": "The Laden: a Soured who couldn't let go of things. A big, hunched, heavy figure in a long ragged robe, its hood drawn low, the face under it gone grey and hollow, two sickly green glowing eyes. Broad back and strong arms from carrying; the robe patched, stained and tied with cords, things tucked into its belt and sleeves (spoons, keys, a little bell). A small lantern on its hip glowing sickly green. Pitiable more than frightening: weighed down, stubborn, sad. (In the game it clutches a towering heap of its belongings in front of it, as shield and weapon: that heap is a separate model, so leave it out here.)",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held, nothing on its back",
+ "keeps_code_built": "the heap of belongings (shield and weapon: its hands grip it every frame), the belt lantern",
+ "next": "In the Drowned City lab (Lab_DrownedCity): judge it in play. Built with genmesh voxel=0.01 (its robe was thin open sheets: reduced as it was it tore into spikes). Later: its heap of belongings generated too.",
+ "history": [
+  "2026-11-20 16:56 picked 20261120-gemini-app-1.jpg",
+  "2026-11-20 16:59 mesh: TRELLIS.2 at 1024, seed 1556639177, from concept.jpg",
+  "2026-11-20 rigged on the code-built Laden skeleton (laden_gen.py), the code-built heap kept; in Lab_DrownedCity",
+  "2026-11-20 rebuilt: robe thickened and rebuilt as one shell before reducing (14,000 triangles); the lab tests pass"
+ ],
+ "game_ready_script": "characters/laden_gen.py",
+ "rigged_script": "characters/laden_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Wound hound (a clockwork dog that runs only while it is wound)",
+ "kind": "creature",
+ "description": "The Wound: a lean grey sighthound, part dog and part clockwork. Its body a thin grey hide stretched over brass, its legs long and of dark iron with small jointed brass wheels showing at the hips and shoulders, a long narrow head with pale glassy eyes, a thin whip tail. A large brass wind-up key sticking out of its back, at rest. Elegant, starved, sad, like a forgotten toy.",
+ "pose": "standing on all four legs, square and still, side-on turned slightly towards the viewer, legs apart, tail straight out",
+ "keeps_code_built": "the wind-up key (it turns as it runs)",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size.",
+ "history": [
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:10 mesh: TRELLIS.2 at 1024, seed 196327632, from concept.jpg",
+  "2026-11-21 game-ready and rigged (wound_gen.py, genrig): Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size."
+ ],
+ "game_ready_script": "characters/wound_gen.py",
+ "rigged_script": "characters/wound_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

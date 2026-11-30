@@ -1,0 +1,18 @@
+{
+ "title": "an enemy, the Keener (a professional mourner who weeps for the dead)",
+ "kind": "creature",
+ "description": "The Keener: a woman-shaped figure in black crape mourning, a wide bell skirt to the ground, a fitted bodice, a black weeping veil over her face. In one gloved hand she holds a white handkerchief, at her waist a silver pocket watch on a chain. Her face behind the veil is grey with dark streaks of tears. Theatrical sorrow, dignified and eerie.",
+ "pose": "standing upright in an A-pose with arms held out from the body, one gloved hand holding a white handkerchief, the other empty with fingers apart",
+ "keeps_code_built": "",
+ "next": "In Lab_LastHour: judge it in play.",
+ "history": [
+  "2026-11-20 17:37 picked 20261120-gemini-app-1.jpg",
+  "2026-11-20 17:43 mesh: TRELLIS.2 at 1024, seed 1496604772, from concept.jpg",
+  "2026-11-20 game-ready and rigged on the code-built skeleton (keener_gen.py, genrig): 1.9 m, mirrored (the handkerchief to the right hand), voxel 1 cm, 16,000 triangles; the code-built watch and chain and belt lantern kept (TRELLIS left the concept's lantern out)"
+ ],
+ "game_ready_script": "characters/keener_gen.py",
+ "rigged_script": "characters/keener_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

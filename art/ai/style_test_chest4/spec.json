@@ -1,0 +1,21 @@
+{
+ "title": "the Ferryman's old sea chest",
+ "kind": "prop",
+ "description": "A sturdy, chunky old wooden sea chest with a low rounded lid, a little lopsided with age: a few wide dark-brown planks, two plain dark iron bands round it, a simple iron lock plate on the front, thick rope handles at the ends. The lid shut.",
+ "pose": "standing on its base, closed",
+ "keeps_code_built": "",
+ "next": "The user judges it in the hut (ferryman_hut.py THINGS, by the north wall)",
+ "history": [
+  "2026-11-25 the user: after the Merchant as a creature, 'can we do the same for the chest? ... keep it simple. Outlines are important': the first spec on the default FLUX prompt (pipeline.py FLUX_PROP)",
+  "2026-11-25 21:02 4 concepts (FLUX.2-dev, 0 references): 20261125-210041-1..4",
+  "2026-11-25 21:02 picked 20261125-210041-1-picked.png",
+  "2026-11-25 21:04 mesh: TRELLIS.2 at 1024, seed 649530473, from concept.png",
+  "2026-11-25 Claude picked concept 1 of 4 (the chunkiest, the darkest wood); TRELLIS.2 at 1024; game-ready (style_test.py chest4, 0.9 m wide, lift 1.0/1.0/1.05); in the hut by its north wall"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of the Ferryman's old sea chest: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing on its base, closed. A sturdy, chunky old wooden sea chest with a low rounded lid, a little lopsided with age: a few wide dark-brown planks, two plain dark iron bands round it, a simple iron lock plate on the front, thick rope handles at the ends. The lid shut. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "environment/style_test.py",
+ "done": {
+  "in_game": true
+ }
+}

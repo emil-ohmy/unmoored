@@ -1,0 +1,19 @@
+{
+ "title": "a boss, Widow Hale (a great widow who stopped every clock when her husband died)",
+ "kind": "creature",
+ "description": "Widow Hale: an enormous, tall, regal widow who rules a stopped clockwork castle, a head taller than the women who mourn for her. Not in plain black, but in Victorian half-mourning: a stiff, structured gown of dove-grey and deep mauve silk trimmed with black lace, its narrow bodice and tall panelled skirt shaped like a grandfather clock's case, widening at the foot like the clock's base, with a long train behind. Rising behind her head like a mourning crown, a great round clock dial of tarnished brass and green copper, its glass cracked, its hands stopped. A widow's cap with a long veil of fine grey lace falling over her face to her waist and down her back; her face behind it pale as porcelain, only two faint silver eyes. Long, pale, bare hands. At her waist a brass chatelaine hung with many small stopped pocket watches and one great winding key. Proud, cold, majestic, more queen than mourner.",
+ "pose": "standing upright in an A-pose with arms held out from the body, empty hands with fingers apart, nothing held",
+ "keeps_code_built": "",
+ "next": "Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank.",
+ "history": [
+  "2026-11-21 Prompt made her own (the user: too like the Mourner and the Keener): half-mourning grey and mauve, a gown shaped like a long-case clock, a stopped brass dial behind her head, a grey lace veil, bare pale hands (as the code-built one), a winding key.",
+  "2026-11-21 08:03 picked 20261121-gemini-app-1.jpg",
+  "2026-11-21 08:19 mesh: TRELLIS.2 at 1024, seed 317709201, from concept.jpg",
+  "2026-11-21 game-ready and rigged (widow_gen.py, genrig): Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank."
+ ],
+ "game_ready_script": "characters/widow_gen.py",
+ "rigged_script": "characters/widow_gen.py",
+ "done": {
+  "rigged": true
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "title": "the lantern by the Ferryman's door",
+ "kind": "prop",
+ "description": "A small old iron lantern hanging from a curled iron bracket (the bracket's flat end for fixing to a wall): a square cage with a little pointed cap and a ring on top, its glass panes empty and dark (the light is added later), a little rust and a drip of old wax.",
+ "pose": "hanging, seen whole from the front, slightly turned",
+ "keeps_code_built": "its light",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'lantern' (Art/Models/Environment/hut_gen_lantern.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 21:05 mesh: TRELLIS.2 at 1024, seed 1190372529, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

@@ -49,9 +49,10 @@ def main(folder):
     lx, ly, lz = (np.interp(t, t_frames, [f[k] for f in frames]) for k in ("x", "y", "z"))
     mix = np.zeros((2, n))
 
-    music = load(log["music"])
-    reps = int(np.ceil(n / music.shape[1]))
-    mix += np.tile(music, reps)[:, :n] * np.interp(t, t_frames, [f["music"] for f in frames])
+    if log.get("music"):   # (a recording without music: the hut's film, its island's ambience only)
+        music = load(log["music"])
+        reps = int(np.ceil(n / music.shape[1]))
+        mix += np.tile(music, reps)[:, :n] * np.interp(t, t_frames, [f["music"] for f in frames])
 
     cache = {}
     for loop in log["loops"]:

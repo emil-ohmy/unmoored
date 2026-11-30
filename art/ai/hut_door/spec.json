@@ -1,0 +1,19 @@
+{
+ "title": "the door of the Ferryman's hut",
+ "kind": "prop",
+ "description": "A narrow, heavy plank door of grey weathered boards (the planks a little uneven, one shorter than the rest), held by two black iron strap hinges and a cross brace, an old iron ring for a handle. Burnt or inlaid into its middle board at eye height, a small mark: an oar passing through a ring (the Ferryman's mark). Worn smooth where hands have pushed it.",
+ "pose": "standing upright, seen whole from the front, slightly turned",
+ "keeps_code_built": "",
+ "context": "The Ferryman's hut, on his little island at the middle of the underworld: where the game begins (the Apprentice climbs up into it through a trapdoor in its floor). The Ferryman has vanished; his things are as he left them.",
+ "next": "In the game: hut_gen.py's 'door' (Art/Models/Environment/hut_gen_door.fbx), placed by ferryman_hut.py's THINGS. The user to judge in Lab_HubLayout.",
+ "history": [
+  "2026-11-23 20:41 spec: the Ferryman's hut, made to feel good (the user, 2026-11-23: the house first)",
+  "2026-11-23 20:57 picked 20261123-gemini-app-1.jpg",
+  "2026-11-23 20:58 mesh: TRELLIS.2 at 1024, seed 1588359711, from concept.jpg",
+  "2026-11-23 21:51 game-ready (hut_gen.py) and in the Ferryman's hut"
+ ],
+ "game_ready_script": "environment/hut_gen.py",
+ "done": {
+  "in_game": true
+ }
+}

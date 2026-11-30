@@ -1,0 +1,21 @@
+{
+ "title": "the hamlet's lantern post",
+ "kind": "prop",
+ "description": "A sturdy old lantern post for a village green: a thick, weathered wooden pole on a broad stone foot, an iron crook at its top from which hangs a big square iron lantern with amber glass panes, a coil of old rope and a little shelf for candles on the pole.",
+ "pose": "standing upright, the whole of it in view",
+ "keeps_code_built": "its glass's glow (the panes made Lantern_Glow by their colour: the Mooring post lights it when you Rest)",
+ "next": "The respite's lantern (the MP marker), in place of the code-built mooring_post, in the Hub",
+ "history": [
+  "2026-11-30 the user: 'We should probably make the lamppost nicer looking using trellis. I might be out of credits though.'",
+  "2026-11-30 17:55 3 concepts (FLUX.2-dev, 0 references): 20261130-175316-1..3",
+  "2026-11-30 17:55 picked 20261130-175316-2-picked.png",
+  "2026-11-30 17:57 mesh: TRELLIS.2 at 1024, seed 872200073, from concept.png",
+  "2026-11-30 Claude picked concept 2 of 3 (the biggest lantern, a stone foot, rope coiled, a candle shelf); TRELLIS.2; hub_gen.py mooring_post, 2.7 m; its glass Lantern_Glow by colour within its height band (1.3-1.95 m: genmesh glow_where's `where`; its pole's wood is nearly the glass's orange); the respite's lantern (MooringPostAt's model)"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of the hamlet's lantern post: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, the whole of it in view. A sturdy old lantern post for a village green: a thick, weathered wooden pole on a broad stone foot, an iron crook at its top from which hangs a big square iron lantern with amber glass panes, a coil of old rope and a little shelf for candles on the pole. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "game_ready_script": "environment/hub_gen.py",
+ "done": {
+  "in_game": true
+ }
+}
