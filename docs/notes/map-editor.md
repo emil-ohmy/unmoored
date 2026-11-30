@@ -90,6 +90,21 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
     save writes built + turned since. A composite's tagged objects (the hut, the cage...) are moved, not turned.
   - Checked by driving the window from scripts: an untouched save changes nothing; a bench moved and turned, a rock
     deleted, a boulder and a Laden placed: the file had exactly those; rebuilt, the scene had them (the Laden alive).
-  - Not yet: an automated test of the window (the editor code is in Assembly-CSharp-Editor, the tests' asmdef can't
-    reach it: a test assembly for it, phase 4).
+  - The window's check: see phase 4.
+- 2026-11-30, **phase 4 done**: **Save & Play** checked (rebuilt, played, the Apprentice set on the ground under the Scene
+  view's pivot). **`LevelEditorChecks.RoundTrip()`** (menu Assets > MyGame > Level Editor Self-Check, or
+  `unity command script eval 'return LevelEditorChecks.RoundTrip();'`): the window driven as a person would on the real
+  level (an untouched save changes nothing; a bench moved and turned, a rock deleted, a boulder and a Laden placed: the
+  file has exactly those; rebuilt, the scene has them, the Laden alive), everything put back after. The test assemblies
+  can't reach the editor's code (Assembly-CSharp-Editor), hence a self-check: **run it after changing the editor**.
+  **Claude's blueprint workflow** (below).
+
+## Claude's blueprint workflow
+
+1. Claude drafts or changes a level in its file (`Levels/<level>.json`): floors, markers (with notes saying why), props
+   (`{id, model, e, n, yaw, scale}`); `LevelFile.EnsureIds` (or the editor's Open/Save) gives new entries ids.
+2. If floors changed: regrow the islands (`tools/build-models.sh hub_drawn`, or the editor's Regrow), then rebuild the
+   scene (`MainSceneBuilder.BuildHubLayoutLabFromCommandLine()`); markers and props alone: just rebuild.
+3. The user opens it in the Level Editor, moves, adds, deletes, saves (their saves keep every note).
+4. Claude reads what changed (`git diff` on the level file), fine-tunes (lights, dressing, tests), says what moved.
 
