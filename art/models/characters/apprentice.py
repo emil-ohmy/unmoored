@@ -860,14 +860,20 @@ def make_actions():
     # Row (loop, two strokes: right then left; the game sets the pace): sat facing the bow, a paddle stroke. The blade
     # dipped in ahead (the catch), the body leaning in after it; pulled back along the side, the body pulling back
     # (the hands' grips swap as it goes over); lifted out and swung over to the other side.
+    ROW_DIP = 110   # (the oar's pitch in the water: 90 level; it was 128)
+    ROW_BACK = 108  # (how far back the pull sweeps it: it was 128, over the generated boat's raised stern deck)
+
     def row(pitch, yaw, centre):
         return oar(pitch, yaw, 90, centre, s=0.42)  # (the hands' middle: 0.42 up the shaft)
 
     A["Row"] = clip(49, {
         "Root": [(1, ((0, 0, 0), SIT)), (9, ((0, 0, 0), (0, 0, -0.17))), (25, ((0, 0, 0), SIT)), (33, ((0, 0, 0), (0, 0, -0.17)))],
-        "OAR": [(1, row(128, 46, (0.12, -0.16, 0.42))), (9, row(124, 128, (0.14, 0.1, 0.38))), (14, row(100, 118, (0.12, 0.08, 0.5))),
+        # (flatter since 2026-11-26, the user: "the oar clips a bit into the boat when its rowing, Can he row having the oar
+        # more horizontal": the blade dipped 38 degrees below level through the generated boat's wider gunwale; now 20,
+        # the hands a little further out over the side)
+        "OAR": [(1, row(ROW_DIP, 46, (0.14, -0.16, 0.44))), (9, row(ROW_DIP - 2, ROW_BACK, (0.15, 0.1, 0.4))), (14, row(96, ROW_BACK - 10, (0.13, 0.08, 0.5))),
                 (19, row(72, 0, (0.0, -0.24, 0.4))),
-                (25, row(128, -46, (-0.12, -0.16, 0.42))), (33, row(124, -128, (-0.14, 0.1, 0.38))), (38, row(100, -118, (-0.12, 0.08, 0.5))),
+                (25, row(ROW_DIP, -46, (-0.14, -0.16, 0.44))), (33, row(ROW_DIP - 2, -ROW_BACK, (-0.15, 0.1, 0.4))), (38, row(96, -ROW_BACK + 10, (-0.13, 0.08, 0.5))),
                 (43, row(72, 0, (0.0, -0.24, 0.4)))],
         "HandL": [(1, hand(0.12, 1, *FREE_L)), (14, hand(0.12, 1, *FREE_L)), (19, hand(0.3, 1, *FREE_L)), (23, hand(0.72, 1, *FREE_L)),
                   (38, hand(0.72, 1, *FREE_L)), (43, hand(0.56, 1, *FREE_L)), (47, hand(0.12, 1, *FREE_L))],

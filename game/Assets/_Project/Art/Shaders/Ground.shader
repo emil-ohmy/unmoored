@@ -125,13 +125,15 @@ Shader "MyGame/Ground"
             // Turf, dark and moody (the user: "darken the green... mix it up... dirt patches, or whole areas of dirt"):
             // three greens in patches, a few dry ones; bare earth breaking through it, in patches and in whole stretches,
             // its edge ragged, the turf darker round it.
-            half3 Turf(float2 p)
+            // `green` (the vertex's B, 0..1): bare earth breaks through less (the respite, 2026-11-30, the user: "keep stuff
+            // green with some brown").
+            half3 Turf(float2 p, half green)
             {
                 float patch = fbm(p * 0.22);
                 half3 c = patch < 0.42 ? _TurfDark.rgb : (patch < 0.62 ? _TurfMid.rgb : _TurfLight.rgb);
                 c = lerp(c, _TurfDry.rgb, cut(fbm(p * 0.13 + 11.0), 0.7) * 0.8);
                 float ragged = (vnoise(p * 2.3 + 4.0) - 0.5) * 0.06;
-                float bare = max(fbm(p * 0.06 + 31.0) - 0.06 + ragged, fbm(p * 0.3 + 17.0) - 0.09 + ragged * 1.5); // (bare stretches now and then, patches here and there: a mix, not a field of dirt)
+                float bare = max(fbm(p * 0.06 + 31.0) - 0.06 + ragged, fbm(p * 0.3 + 17.0) - 0.09 + ragged * 1.5) - green * 0.45; // (bare stretches now and then, patches here and there: a mix, not a field of dirt)
                 c = lerp(c, _TurfDark.rgb * 0.85, cut(bare, 0.57) * 0.7);  // (the turf thinning, darker, at its edge)
                 half3 dirt = lerp(_Dirt.rgb, _DirtDark.rgb, cut(fbm(p * 0.5 + 8.0), 0.55));
                 return lerp(c, dirt, cut(bare, 0.61));
@@ -150,8 +152,11 @@ Shader "MyGame/Ground"
 
             half3 Rock(float2 p)
             {
+                // (four greys since 2026-11-26, a darker one under the three, and lighter blotches: Small Rock all rock, the
+                // user: "a real rock, with different shades of grey")
                 float patch = fbm(p * 0.28 + 2.0);
-                half3 c = patch < 0.42 ? _Rock.rgb : (patch < 0.6 ? lerp(_Rock.rgb, _RockLight.rgb, 0.5) : _RockLight.rgb);
+                half3 c = patch < 0.33 ? _Rock.rgb * 0.78 : (patch < 0.47 ? _Rock.rgb : (patch < 0.62 ? lerp(_Rock.rgb, _RockLight.rgb, 0.5) : _RockLight.rgb));
+                c = lerp(c, c * 1.13, cut(fbm(p * 0.95 + 11.0), 0.68) * 0.7);
                 return lerp(c, _Lichen.rgb, cut(fbm(p * 0.6 + 5.0), 0.63) * 0.7);
             }
 
@@ -164,7 +169,7 @@ Shader "MyGame/Ground"
 
                 // What it's made of: turf, or stone (the steps), or bare rock; then worn ways, then shingle, over it.
                 half base = input.kind.a;
-                half3 c = base > 0.75 ? Rock(p) : (base > 0.25 ? _Stone.rgb : Turf(p));
+                half3 c = base > 0.75 ? Rock(p) : (base > 0.25 ? _Stone.rgb : Turf(p, input.kind.b));
                 c = lerp(c, Earth(p), cut(input.kind.r + wander, 0.5) * (base > 0.75 ? 0 : 1));
                 c = lerp(c, Shingle(p), cut(input.kind.g + wander * 0.8, 0.5));
                 // Steep: rock showing.

@@ -23,7 +23,8 @@ import math
 
 M, part = kit.M, kit.part  # `kit` is injected by build_model.py
 
-VARIANTS = ["willow", "cypress", "dead", "stump", "bush", "asphodel", "poppies", "grass", "fern", "reeds", "lilies", "pebbles", "stones"]
+VARIANTS = ["willow", "cypress", "dead", "stump", "bush", "asphodel", "poppies", "grass", "fern", "reeds", "lilies", "pebbles", "stones",
+            "ivy"]
 
 BARK = ("HubBark", "#3a322d")
 BARK_DARK = ("HubBarkDark", "#2b2522")
@@ -341,7 +342,44 @@ def stones():
     return [kit.join(parts, "HubStones")]
 
 
+def ivy():
+    """A patch of ivy to set against a wall (2026-11-30, the respite's houses dressed as the Ferryman's hut is: the user,
+    "Grass tufts around, vines, etc."): three vines climbing from the ground up a wall in the plane y = 0, wandering, side
+    shoots, flat pointed leaves lying on the wall, just off it (-y: its face, out from the wall). The builder sets it
+    at a wall's foot facing out. The hut's ivy tones (ferryman_hut.py)."""
+    rng = kit.rng
+    leaves = [kit.mat("HubIvy1", "#4c5b3a"), kit.mat("HubIvy2", "#5b6c44"), kit.mat("HubIvy3", "#6c7c4f")]
+    stem_mat = kit.mat("HubIvyStem", "#4a3d30")
+    parts = []
+
+    def leaf(x, z, size):
+        a = rng.uniform(-50, 50)
+        parts.append(part("Leaf", kit.ico(1, 1.0), rng.choice(leaves), M((x, -0.03 - rng.uniform(0, 0.02), z), rot=(0, a, 0),
+                                                                        scale=(size * 0.55, 0.012, size)), jitter=0.0))
+
+    def vine(x, height, width):
+        pts = [(x, -0.02, 0.0)]
+        while pts[-1][2] < height:
+            px, _, pz = pts[-1]
+            pts.append((px + rng.uniform(-0.12, 0.12), -0.02, pz + rng.uniform(0.16, 0.26)))
+        parts.append(part("Stem", kit.tube(pts, [width] + [width * 0.8] * (len(pts) - 2) + [0.004], seg=4), stem_mat))
+        for i, (px, _, pz) in enumerate(pts[1:]):
+            for _ in range(rng.randint(2, 4)):
+                leaf(px + rng.uniform(-0.09, 0.09), pz + rng.uniform(-0.06, 0.06), rng.uniform(0.07, 0.11))
+            if i % 3 == 1:   # (a side shoot)
+                d = rng.choice((-1, 1))
+                shoot = [(px, -0.02, pz), (px + d * 0.18, -0.02, pz + 0.08), (px + d * 0.34, -0.02, pz + 0.05)]
+                parts.append(part("Shoot", kit.tube(shoot, [width * 0.6, width * 0.45, 0.003], seg=3), stem_mat))
+                for sx, _, sz in shoot[1:]:
+                    leaf(sx, sz, rng.uniform(0.06, 0.09))
+
+    vine(0.0, rng.uniform(1.7, 2.2), 0.016)
+    vine(-0.32, rng.uniform(0.9, 1.4), 0.012)
+    vine(0.3, rng.uniform(1.1, 1.6), 0.012)
+    return [kit.join(parts, "HubIvy")]
+
+
 def build(variant):
     return {"willow": willow, "cypress": cypress, "dead": dead, "stump": stump, "bush": bush, "asphodel": asphodel,
             "poppies": poppies, "grass": grass, "fern": fern, "reeds": reeds, "lilies": lilies, "pebbles": pebbles,
-            "stones": stones}[variant]()
+            "stones": stones, "ivy": ivy}[variant]()
