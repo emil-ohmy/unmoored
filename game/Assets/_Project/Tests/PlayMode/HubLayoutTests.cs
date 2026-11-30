@@ -18,7 +18,10 @@ namespace MyGame.Tests
         Apprentice apprentice;
         ScriptedInput input;
 
-        [Serializable] sealed class Mark { public string code, label; public float e, n, u; public bool water; }
+        [Serializable] sealed class Mark { public string code, label, id; public float e, n, u; public bool water; }
+        [Serializable] sealed class Prop { public string id, model; public float e, n; }
+        [Serializable] sealed class Level { public Prop[] props; }
+        static string LevelFile => Path.Combine(Application.dataPath, "_Project/Levels/the_hub.json");
         [Serializable] sealed class Landing { public float e, n; public float[] ashore; }
         [Serializable] sealed class Spots { public Mark[] markers; public Landing[] docks; }
 
@@ -216,6 +219,34 @@ namespace MyGame.Tests
             yield return new WaitForSeconds(1.5f);
             Assert.IsTrue(stone.Taken, "the Warm Stone taken");
             Assert.Greater(apprentice.maxHealth, before, "more health, for good");
+        }
+
+        // The map editor (2026-11-30, docs/notes/map-editor.md): every set piece on the built islands is one entry in the
+        // scene (a LevelEntry with its marker's id, all its pieces under it or it alone), once; every prop in the level
+        // file is built where the file says, as its model. (The landings and the boat come from the jetties' floors; the
+        // waiting souls have nothing built yet; a pier is hub_drawn's own.)
+        [Test]
+        public void TheLevelsEntries_EachBuiltOnce_WithItsId()
+        {
+            var entries = UnityEngine.Object.FindObjectsByType<LevelEntry>(FindObjectsInactive.Include, FindObjectsSortMode.None); // (her shop at the respite: hidden till she's home)
+            Assert.IsTrue(entries.All(e => !string.IsNullOrEmpty(e.id)), "every entry has its id");
+            Assert.AreEqual(entries.Length, entries.Select(e => e.id).Distinct().Count(), "no id twice");
+            var untagged = new[] { "DK", "BOAT", "LG", "PIER", "START", "SEAL" };
+            foreach (var m in TheSpots.markers.Where(m => !untagged.Contains(m.code)))
+            {
+                var mine = entries.Where(e => e.id == m.id).ToArray();
+                Assert.AreEqual(1, mine.Length, $"{m.code} '{m.label}' ({m.id}): one entry");
+                Assert.AreEqual(m.code, mine[0].code, $"{m.id}: its code");
+            }
+            var level = JsonUtility.FromJson<Level>(File.ReadAllText(LevelFile));
+            foreach (var p in level.props ?? new Prop[0])
+            {
+                var entry = entries.SingleOrDefault(e => e.id == p.id);
+                Assert.IsNotNull(entry, $"prop {p.id} ({p.model}) built");
+                Assert.AreEqual("prop", entry.kind);
+                Assert.Less(Vector2.Distance(Flat(entry.transform.position), new Vector2(p.e, p.n)), 0.05f, $"prop {p.id} where the file says");
+                Assert.IsTrue(entry.GetComponentsInChildren<Renderer>().Length > 0, $"prop {p.id}: its model");
+            }
         }
 
         // Rowing wearies him (2026-11-26): 8 s at the oars, then every 25 s, he thinks something, a line of his, over his head

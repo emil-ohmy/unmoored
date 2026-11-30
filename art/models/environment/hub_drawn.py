@@ -78,7 +78,8 @@ def level():
         else:
             g["e"], g["n"], g["w"], g["h"] = f["e"] * s, f["n"] * s, f["w"] * s, f["h"] * s
         floors.append(g)
-    marks = [dict(code=mk["code"], e=mk["e"] * s, n=mk["n"] * s, label=mk.get("label", "") or "", note=mk.get("note", "") or "")
+    marks = [dict(code=mk["code"], e=mk["e"] * s, n=mk["n"] * s, label=mk.get("label", "") or "", note=mk.get("note", "") or "",
+                  **{k: mk[k] for k in ("id", "yaw", "scale") if k in mk})   # (the map editor's, 2026-11-30)
              for mk in d["markers"]]
     return floors, marks
 
@@ -848,6 +849,12 @@ def build():
         for mk in isle.marks:
             d, u, sq, st = isle.fields(np.array([mk["e"]]), np.array([mk["n"]]))
             spot = dict(code=mk["code"], label=mk["label"], e=mk["e"], n=mk["n"], u=round(float(max(u[0], 0.0)), 3), water=bool(d[0] > -0.2))
+            # (the map editor's, 2026-11-30: the entry's id, and a yaw or scale of its own when the user gave one)
+            spot["id"] = mk.get("id", "")
+            if "yaw" in mk:
+                spot["hasYaw"], spot["yaw"] = True, mk["yaw"]
+            if "scale" in mk:
+                spot["scale"] = mk["scale"]
             if mk["code"] == "DR" and d[0] > 0:
                 # A Drowned waits in its stretch of water just off the shore (it feels you only within ~9 m): brought in
                 # along its line to the island till it's this far off the shore as grown.

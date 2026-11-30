@@ -5,6 +5,7 @@
  "notes_for_the_builder": "The hub (the user's answers, 2026-11-18): about 300 x 300 m (drawn in to half, 2026-11-18: 'everything is too big now') of still black water, rowed freely between islands. You arrive up through the trapdoor in the Ferryman's hut, on a small isle south of the middle, and take his boat. The respite, a ruined, empty hamlet north-east of it (his jetty faces it; the west, the merchant's rock, is off the beaten path), is the hub's heart (Firelink-like): its lantern on the old square is the Mooring post. The merchant is stranded far out south-west, Soured circling his wrecked boat: clear them and row him to the respite, where he sells Pitch Pots and a healing upgrade. Islands with secrets (a bell tower's illusory wall, a hidden cove, a sunken chapel, stilt houses, a sandbar), islands gated by the Hook (high rocks, the reef east) and the Stroke (a whirlpool, the current north). The Areas' landings at the edges: the Drowned City west, the Orchard east, the Hall north; the Far shore's light south-east. A colossal oar in the water is the landmark. The hut and the respite are safe; Soured elsewhere.",
  "floors": [
   {
+   "id": "circle-1",
    "type": "circle",
    "top": 0.5,
    "e": 0,
@@ -13,6 +14,7 @@
    "note": "The Ferryman's isle: small and quiet, his hut at its north; you come up into it from the Hold; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller (radius 28 to 15; the hut keeps its size)"
   },
   {
+   "id": "path-1",
    "type": "path",
    "top": 0.5,
    "width": 3,
@@ -29,6 +31,7 @@
    "note": "His jetty, west (towards the respite) (the camera's side: nothing tall on it); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): his jetty on the east of his isle, facing the respite"
   },
   {
+   "id": "rect-1",
    "type": "rect",
    "top": 0.5,
    "e": 40,
@@ -39,6 +42,7 @@
    "note": "The respite: a hamlet in ruins, empty; the hub's heart (Firelink-like). Safe: nothing Soured sets foot here; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): 30 x 24 m (was 46 x 40): a green in the middle round the lantern, the chapel west, the merchant's shack east, a smithy north"
   },
   {
+   "id": "path-2",
    "type": "path",
    "top": 0.5,
    "width": 6,
@@ -59,6 +63,7 @@
    "note": "The beach you land on, south; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the respite north-east of his isle; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): shorter, with the island"
   },
   {
+   "id": "circle-2",
    "type": "circle",
    "top": 0.5,
    "e": -52.0,
@@ -67,6 +72,7 @@
    "note": "Small Rock (the user's name for it, 2026-11-26; was \"the merchant's rock\"). The merchant's islet: bare rock, far out in the mist; Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): now ~14 m of water off his jetty's end (was ~22); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "path-3",
    "type": "path",
    "top": 0.5,
    "width": 3,
@@ -83,6 +89,7 @@
    "note": "His rock's jetty, east, towards the Ferryman's; Added by Claude (2026-11-18, the user: the landing on his rock was buggy, the boat had to come in at a strange angle and snapped into the ground: 'the bridge needs to be longer, like on the initial island'): a jetty out from his rock's east shore to deep water, like the Ferryman's (~17 m of water from his); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "rect-2",
    "type": "rect",
    "top": 0.5,
    "e": -144.0,
@@ -93,6 +100,7 @@
    "note": "The Drowned City's quay: open from the start; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-3",
    "type": "rect",
    "top": 0.5,
    "e": 144.0,
@@ -103,6 +111,7 @@
    "note": "The Orchard's quay; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-4",
    "type": "rect",
    "top": 0.5,
    "e": 0.0,
@@ -113,6 +122,7 @@
    "note": "The Hall's quay; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-5",
    "type": "rect",
    "top": 0.5,
    "e": 111.0,
@@ -123,6 +133,7 @@
    "note": "The Far shore's jetty: no further for the living; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "circle-3",
    "type": "circle",
    "top": 0.5,
    "e": 65.0,
@@ -131,6 +142,7 @@
    "note": "A secret: the drowned bell tower's islet; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-6",
    "type": "rect",
    "top": 0.5,
    "e": 60.0,
@@ -141,6 +153,7 @@
    "note": "The sunken chapel's island: half under water; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "path-4",
    "type": "path",
    "top": 0.5,
    "width": 3,
@@ -161,6 +174,7 @@
    "note": "Stilt houses on a plank walk, west of the respite; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "circle-4",
    "type": "circle",
    "top": 0.5,
    "e": -110.0,
@@ -169,6 +183,7 @@
    "note": "A secret: a cove hidden behind a ring of rocks, one gap in it, from the north; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "path-5",
    "type": "path",
    "top": -0.2,
    "width": 3,
@@ -185,6 +200,7 @@
    "note": "A sandbar, wading-deep; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "circle-5",
    "type": "circle",
    "top": 4.8,
    "e": 90.0,
@@ -193,6 +209,7 @@
    "note": "High rocks: only the Hook reaches the top; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "circle-6",
    "type": "circle",
    "top": 0.5,
    "e": -50.0,
@@ -201,6 +218,7 @@
    "note": "An island in a whirlpool: only the Stroke rows through it; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-7",
    "type": "rect",
    "top": 4.8,
    "e": -17.0,
@@ -211,6 +229,7 @@
    "note": "Cliffs walling the channel north (sheer from the water); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-8",
    "type": "rect",
    "top": 4.8,
    "e": 17.0,
@@ -221,6 +240,7 @@
    "note": "Cliffs walling the channel north; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-9",
    "type": "rect",
    "top": 4.8,
    "e": 125.0,
@@ -231,6 +251,7 @@
    "note": "Cliffs: the strait east runs between these; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-10",
    "type": "rect",
    "top": 4.8,
    "e": 125.0,
@@ -241,6 +262,7 @@
    "note": "Cliffs: the strait east; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rect-11",
    "type": "rect",
    "top": 0.5,
    "e": 35.0,
@@ -251,6 +273,7 @@
    "note": "The isle of graves: leaning stones, an empty grave for every soul not yet crossed; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "circle-7",
    "type": "circle",
    "top": 2.4,
    "e": 100.0,
@@ -259,6 +282,7 @@
    "note": "The lighthouse rock: a dark lighthouse, its lamp long out; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "path-6",
    "type": "path",
    "top": -0.2,
    "width": 20.0,
@@ -279,6 +303,7 @@
    "note": "Reed shallows on the way west: wading-deep, the boat runs aground in them; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "circle-8",
    "type": "circle",
    "top": 0.5,
    "e": -68.5,
@@ -289,6 +314,7 @@
  ],
  "markers": [
   {
+   "id": "hut-1",
    "code": "HUT",
    "label": "The Ferryman's hut",
    "e": 0,
@@ -296,6 +322,7 @@
    "note": "You climb up into it through the trapdoor in its floor (the tunnel out of the Hold); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Rebuilt bigger by Claude (2026-11-23, the user: 'it might be too small really. it should feel like a strange home'): ferryman_hut.py, 7.6 x 6 m and a lean-to on its east (out to 6.2 m east of this point), its door south (its steps to 4.3 m south); the ground levelled 6.7 x 3.7 m either side of it (hub_drawn's LEVELLED)"
   },
   {
+   "id": "fire-1",
    "code": "FIRE",
    "label": "A bonfire",
    "e": -1.2,
@@ -303,6 +330,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'darken the environment overall, and add some more light sources instead... a big bonfire a bit south of the house and some lanterns'): south of the hut's door and the way to the jetty, a ring of stones, a tipi of logs, two logs to sit on (fire.py's bonfire); its warm light the isle's heart at night"
   },
   {
+   "id": "lt-1",
    "code": "LT",
    "label": "A lantern by the way, lit",
    "e": 4.4,
@@ -310,6 +338,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'some lanterns'): on the north side of the way from the hut's door to the jetty (nothing tall south of a way: the camera looks north); Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): in beside the way's north side, ~1.6 m off it"
   },
   {
+   "id": "lt-2",
    "code": "LT",
    "label": "A lantern by the way, lit",
    "e": 7.9,
@@ -317,6 +346,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'some lanterns'): further along the way's north side, halfway to the jetty's head lantern; Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): in beside the way's north side, ~1.2 m off its middle (the way moved south with the jetty's run)"
   },
   {
+   "id": "start-1",
    "code": "START",
    "label": "You begin here (up through the trapdoor)",
    "e": 0,
@@ -324,6 +354,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "seal-1",
    "code": "SEAL",
    "label": "The trapdoor down (the Hold beneath)",
    "e": -3,
@@ -331,6 +362,7 @@
    "note": "Shut behind you; it's the way down at the end, when the water drains; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lt-3",
    "code": "LT",
    "label": "A lantern at the jetty's head, lit",
    "e": 12.3,
@@ -338,6 +370,7 @@
    "note": "Warm: the first warm light after the Hold; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with his jetty, east; Moved by Claude (2026-11-26, the user: 'move the lamp post to other side of the little road to the dock, opposite of where the current lamp post is. So it looks like it is there to light the way'; the way now comes in straight along the jetty): across the way, on its north side at the jetty's foot, ~1.2 m off its middle (it stood south of the jetty)"
   },
   {
+   "id": "dk-1",
    "code": "DK",
    "label": "His jetty's landing",
    "e": 26,
@@ -345,6 +378,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with his jetty, east"
   },
   {
+   "id": "boat-1",
    "code": "BOAT",
    "label": "His boat: yours now",
    "e": 25,
@@ -352,6 +386,7 @@
    "note": "Free rowing from here; the respite's ruins are the first thing you see across the water (north-east); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with his jetty, east"
   },
   {
+   "id": "dk-2",
    "code": "DK",
    "label": "The respite's landing",
    "e": 44,
@@ -359,6 +394,7 @@
    "note": "Moor here; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; out in the water off the beach (it had ended up on the beach itself, the boat running aground): its landing stage reaches it, Claude 2026-11-18; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east"
   },
   {
+   "id": "mk-1",
    "code": "MK",
    "label": "A colossal oar standing out of the water",
    "e": -28,
@@ -366,6 +402,7 @@
    "note": "The hub's landmark: seen from everywhere, you steer by it (the Ferryman's mark on its blade); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): the landmark now stands west, in open water where the respite was: it draws you that way"
   },
   {
+   "id": "rk-1",
    "code": "RK",
    "label": "Rocks round its foot",
    "e": -25,
@@ -373,6 +410,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): round the oar's foot"
   },
   {
+   "id": "wrk-1",
    "code": "WRK",
    "label": "His boat, wrecked on the rocks",
    "e": -49.9,
@@ -380,6 +418,7 @@
    "note": "Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): with his rock, nearer his jetty; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "me-1",
    "code": "ME",
    "label": "The merchant, caged",
    "e": -54,
@@ -387,6 +426,7 @@
    "note": "Shut in a cage by the Laden; clear his guards, open the cage, he climbs into your boat, you row him to the respite. Moved into his cage by Claude (2026-11-18, the user: 'put the merchant in a cage, with some other enemy guarding it. Maybe an archer and a regular one'; the Drowned were hard to kill without a ranged attack); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "cg-1",
    "code": "CG",
    "label": "The merchant's cage",
    "e": -54,
@@ -394,6 +434,7 @@
    "note": "Iron, locked; its door faces his landing (east). Added by Claude (2026-11-18, the user: 'put the merchant in a cage, with some other enemy guarding it. Maybe an archer and a regular one'; the Drowned were hard to kill without a ranged attack); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "ar-1",
    "code": "AR",
    "label": "A Laden archer, by the cage",
    "e": -48.5,
@@ -401,6 +442,7 @@
    "note": "Between his landing and the cage, a little south: it backs off and shoots. Two archers, not a Laden and one (the user, 2026-11-18: 'Lets make it two archers instead'); changed by Claude; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "ar-2",
    "code": "AR",
    "label": "A Laden archer, on the rocks behind",
    "e": -58.5,
@@ -408,6 +450,7 @@
    "note": "Behind the cage (west): it shoots over him at you; rush it. Added by Claude (2026-11-18, the user: 'put the merchant in a cage, with some other enemy guarding it. Maybe an archer and a regular one'; the Drowned were hard to kill without a ranged attack); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "dk-3",
    "code": "DK",
    "label": "A landing on his rock",
    "e": -33,
@@ -415,6 +458,7 @@
    "note": "At its jetty's end; Added by Claude (2026-11-18, the user: the landing on his rock was buggy, the boat had to come in at a strange angle and snapped into the ground: 'the bridge needs to be longer, like on the initial island'): a jetty out from his rock's east shore to deep water, like the Ferryman's (~17 m of water from his); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "lt-4",
    "code": "LT",
    "label": "His lamp, guttering",
    "e": -52.6,
@@ -422,6 +466,7 @@
    "note": "What draws you out to him: a small light far off in the mist; Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): with his rock, nearer his jetty; moved beside his cage by Claude (2026-11-18, the user: 'put the merchant in a cage, with some other enemy guarding it. Maybe an archer and a regular one'; the Drowned were hard to kill without a ranged attack); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "rk-2",
    "code": "RK",
    "label": "Rocks",
    "e": -57.2,
@@ -429,6 +474,7 @@
    "note": "Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): with his rock, nearer his jetty"
   },
   {
+   "id": "rk-3",
    "code": "RK",
    "label": "Rocks",
    "e": -40.8,
@@ -436,6 +482,7 @@
    "note": "Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): with his rock, nearer his jetty; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
+   "id": "ae-1",
    "code": "AE",
    "label": "The Drowned City",
    "e": -146.0,
@@ -443,6 +490,7 @@
    "note": "West, its teal lanterns (the brief). Its way in; a placeholder for now; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dk-4",
    "code": "DK",
    "label": "Its landing",
    "e": -140.5,
@@ -450,6 +498,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lt-5",
    "code": "LT",
    "label": "A teal lantern",
    "e": -140.5,
@@ -457,6 +506,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lt-6",
    "code": "LT",
    "label": "A teal lantern",
    "e": -140.5,
@@ -464,6 +514,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ae-2",
    "code": "AE",
    "label": "The Orchard of Last Autumn",
    "e": 146.0,
@@ -471,6 +522,7 @@
    "note": "East, its amber lanterns. Beyond a reef: needs the Hook; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dk-5",
    "code": "DK",
    "label": "Its landing",
    "e": 140.5,
@@ -478,6 +530,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "hk-1",
    "code": "HK",
    "label": "Gate: a reef of wreckage across the way east",
    "e": 124.0,
@@ -485,6 +538,7 @@
    "note": "Row up to it and hook over to the post beyond (the Hook: the Anchoress's); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "hp-1",
    "code": "HP",
    "label": "Hook post beyond the reef",
    "e": 129.0,
@@ -492,6 +546,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ae-3",
    "code": "AE",
    "label": "The Hall of the Last Hour",
    "e": 0.0,
@@ -499,6 +554,7 @@
    "note": "North, its pale gold lanterns. Up a current: needs the Stroke; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dk-6",
    "code": "DK",
    "label": "Its landing",
    "e": 0.0,
@@ -506,6 +562,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "st-1",
    "code": "ST",
    "label": "Gate: a current pouring out of the north",
    "e": 0.0,
@@ -513,6 +570,7 @@
    "note": "Too strong to row against till the Stroke; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cu-1",
    "code": "CU",
    "label": "The current, south",
    "e": 0.0,
@@ -520,6 +578,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cu-2",
    "code": "CU",
    "label": "The current, south",
    "e": 0.0,
@@ -527,6 +586,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cu-3",
    "code": "CU",
    "label": "The current, south",
    "e": 0.0,
@@ -534,6 +594,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "far-1",
    "code": "FAR",
    "label": "The Far shore's light",
    "e": 116.0,
@@ -541,6 +602,7 @@
    "note": "South-east, out in the dark: Crossings row there (a Lingerer goes on into its light); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dk-7",
    "code": "DK",
    "label": "Its jetty",
    "e": 110.0,
@@ -548,6 +610,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ru-1",
    "code": "RU",
    "label": "A drowned bell tower, leaning",
    "e": 66.0,
@@ -555,6 +618,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "iw-1",
    "code": "IW",
    "label": "Illusory wall in the tower's base",
    "e": 65.0,
@@ -562,6 +626,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "em-1",
    "code": "EM",
    "label": "An Ember",
    "e": 66.0,
@@ -569,6 +634,7 @@
    "note": "Behind the illusory wall: one more Healing charge, for good; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ru-2",
    "code": "RU",
    "label": "A chapel, half sunk",
    "e": 62.0,
@@ -576,6 +642,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "la-1",
    "code": "LA",
    "label": "Laden at its door",
    "e": 56.0,
@@ -583,6 +650,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "la-2",
    "code": "LA",
    "label": "Laden",
    "e": 64.0,
@@ -590,6 +658,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ws-1",
    "code": "WS",
    "label": "A Warm Stone",
    "e": 63.0,
@@ -597,6 +666,7 @@
    "note": "Inside the chapel, in the dry end; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ob-1",
    "code": "OB",
    "label": "An Obol cache",
    "e": 59.0,
@@ -604,6 +674,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ru-3",
    "code": "RU",
    "label": "A stilt house",
    "e": -113.0,
@@ -611,6 +682,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "ru-4",
    "code": "RU",
    "label": "A stilt house",
    "e": -92.0,
@@ -618,6 +690,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "ar-3",
    "code": "AR",
    "label": "A Laden archer on the walk",
    "e": -103.0,
@@ -625,6 +698,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "fn-1",
    "code": "FN",
    "label": "A Ferry Nail",
    "e": -114.0,
@@ -632,6 +706,7 @@
    "note": "In the far stilt house; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "ks-1",
    "code": "KS",
    "label": "A Keepsake",
    "e": -91.0,
@@ -639,6 +714,7 @@
    "note": "A Lingerer's: someone at the respite is missing it; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
   },
   {
+   "id": "rk-4",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -121.0,
@@ -646,6 +722,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-5",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -110.0,
@@ -653,6 +730,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-6",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -99.0,
@@ -660,6 +738,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-7",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -118.0,
@@ -667,6 +746,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-8",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -102.0,
@@ -674,6 +754,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-9",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -119.0,
@@ -681,6 +762,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "rk-10",
    "code": "RK",
    "label": "The ring of rocks",
    "e": -101.0,
@@ -688,6 +770,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ch-1",
    "code": "CH",
    "label": "A Charm",
    "e": -110.0,
@@ -695,6 +778,7 @@
    "note": "In the hidden cove; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lg-1",
    "code": "LG",
    "label": "A Lingerer, alone on the sandbar",
    "e": 31.0,
@@ -702,6 +786,7 @@
    "note": "Rowed to the Far shore, a Crossing; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "hk-2",
    "code": "HK",
    "label": "Gate: sheer rock from the water",
    "e": 86.0,
@@ -709,6 +794,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "hp-2",
    "code": "HP",
    "label": "Hook post on the top",
    "e": 90.0,
@@ -716,6 +802,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "hb-1",
    "code": "HB",
    "label": "A Held Breath",
    "e": 91.0,
@@ -723,6 +810,7 @@
    "note": "On the top: come back with the Hook; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "st-2",
    "code": "ST",
    "label": "Gate: the whirlpool's current",
    "e": -50.0,
@@ -730,6 +818,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cu-4",
    "code": "CU",
    "label": "The whirlpool",
    "e": -39.0,
@@ -737,6 +826,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cu-5",
    "code": "CU",
    "label": "The whirlpool",
    "e": -61.0,
@@ -744,6 +834,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ob-2",
    "code": "OB",
    "label": "A great Obol cache",
    "e": -50.0,
@@ -751,6 +842,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "pv-1",
    "code": "PV",
    "label": "Provisions: Pitch Pots",
    "e": -48.0,
@@ -758,6 +850,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ru-5",
    "code": "RU",
    "label": "A mortuary chapel, empty",
    "e": 35.0,
@@ -765,6 +858,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "kp-1",
    "code": "KP",
    "label": "The Kept, among the graves",
    "e": 27.5,
@@ -772,6 +866,7 @@
    "note": "Risen out of the graves as you pass (the Hold's kind, strayed up); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "kp-2",
    "code": "KP",
    "label": "The Kept",
    "e": 43.0,
@@ -779,6 +874,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lg-2",
    "code": "LG",
    "label": "A Lingerer at a grave",
    "e": 37.0,
@@ -786,6 +882,7 @@
    "note": "A Crossing: they won't leave till you've found whose grave it is; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ob-3",
    "code": "OB",
    "label": "An Obol cache in an open grave",
    "e": 48.0,
@@ -793,6 +890,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "ru-6",
    "code": "RU",
    "label": "The lighthouse, dark",
    "e": 100.0,
@@ -800,6 +898,7 @@
    "note": "Climbed, its lamp lit: a lantern for the water south-east (a light toward the Far shore); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "lt-7",
    "code": "LT",
    "label": "Its lamp (to light)",
    "e": 100.0,
@@ -807,6 +906,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "cv-1",
    "code": "CV",
    "label": "Crates washed up",
    "e": 98.0,
@@ -814,6 +914,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dr-1",
    "code": "DR",
    "label": "Drowned in the reeds",
    "e": -102.5,
@@ -821,6 +922,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dr-2",
    "code": "DR",
    "label": "Drowned in the reeds",
    "e": -116.0,
@@ -828,6 +930,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "pv-2",
    "code": "PV",
    "label": "A Bitter Root in the reeds",
    "e": -107.0,
@@ -835,6 +938,7 @@
    "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
   },
   {
+   "id": "dr-3",
    "code": "DR",
    "label": "Drowned under the open water",
    "e": -20,
@@ -842,6 +946,7 @@
    "note": "Rising at a boat that passes near the oar; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): by the oar, west"
   },
   {
+   "id": "dr-4",
    "code": "DR",
    "label": "Drowned under the open water",
    "e": -34,
@@ -849,6 +954,7 @@
    "note": "Rising at a boat that passes near the oar; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): by the oar, west"
   },
   {
+   "id": "hp-3",
    "code": "HP",
    "label": "Hook post on Small Rock's west shore",
    "e": -60.4,
@@ -856,6 +962,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): the Hook pulls you from here to the islet's post; its landing beside it, back from the water"
   },
   {
+   "id": "hp-4",
    "code": "HP",
    "label": "Hook post on the islet",
    "e": -67.0,
@@ -863,6 +970,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): the way back to Small Rock"
   },
   {
+   "id": "ws-2",
    "code": "WS",
    "label": "A Warm Stone, on the Hook's islet off Small Rock",
    "e": -69.0,
@@ -870,6 +978,7 @@
    "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): more health for good; seen glowing from Small Rock, out of reach without the Hook"
   },
   {
+   "id": "fire-2",
    "code": "FIRE",
    "label": "His campfire, cold",
    "e": -56.8,
@@ -877,6 +986,7 @@
    "note": "Placed by Claude (2026-11-26, the user: Small Rock 'very grey and basic... Take your time and add stuff'): the merchant's campfire, long out (the pit alone: 'cold' in the label), north-west of his cage, out of the guards' fight"
   },
   {
+   "id": "mp-1",
    "code": "MP",
    "label": "The lantern on the green, unlit",
    "e": 40,
@@ -884,6 +994,7 @@
    "note": "Light it: the Mooring post, the first Rest after the Hold. Lit, the hamlet's other lamps take light from it; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): on the ground in the middle of a small green (no square, no dais)"
   },
   {
+   "id": "bn-1",
    "code": "BN",
    "label": "A bench by the lantern",
    "e": 42.8,
@@ -891,6 +1002,7 @@
    "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the lantern, facing the beach"
   },
   {
+   "id": "lg-3",
    "code": "LG",
    "label": "Lingerers wait here",
    "e": 37.0,
@@ -898,6 +1010,7 @@
    "note": "The dead you meet in the Areas come here to wait for a Crossing; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): by the lantern, the bench across from them"
   },
   {
+   "id": "ru-7",
    "code": "RU",
    "label": "A roofless chapel, empty",
    "e": 28.5,
@@ -905,6 +1018,7 @@
    "note": "Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): kept (the user: 'We can keep the ruined church'), in on the green's west side"
   },
   {
+   "id": "ru-8",
    "code": "RU",
    "label": "A storehouse, empty",
    "e": 51.5,
@@ -912,6 +1026,7 @@
    "note": "Where the merchant sets up shop once you've brought him; Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): kept (the user: 'and the merchant shack'), on the green's east side"
   },
   {
+   "id": "me-2",
    "code": "ME",
    "label": "The merchant, once rescued",
    "e": 51.5,
@@ -919,6 +1034,7 @@
    "note": "Sells Pitch Pots and a healing upgrade (one more Healing charge, an Ember's worth); Redrawn smaller by Claude (2026-11-18, the user: 'the respite island feels too big still. When you land, it's a lot of walking to see anything'): the hamlet packed round its square, the square up a few steps from the beach; out in front of the storehouse's door, 2.4 m south of it (in the doorway, his stall shut you in: the user got stuck inside), Claude 2026-11-18; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands; Moved by Claude (2026-11-19, the user: 'move the initial boat post to the right, and north-east will be the respite instead. That way, the western stuff is \"off the beaten path\" and requires exploration, to find the merchant'): with the respite, north-east; Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): before his shack, facing the green"
   },
   {
+   "id": "sm-1",
    "code": "SM",
    "label": "A smithy, cold (its smith not come yet)",
    "e": 40,
@@ -926,6 +1042,7 @@
    "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): new (the user: 'We need a blacksmithy, even if the blackssmith is missing still. But we can prepare'): on the green's north side, its open front to the lantern"
   },
   {
+   "id": "lt-8",
    "code": "LT",
    "label": "A street lamp, dark (lit with the lantern)",
    "e": 44.2,
@@ -933,6 +1050,7 @@
    "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the way up from the beach, east"
   },
   {
+   "id": "lt-9",
    "code": "LT",
    "label": "A street lamp, dark (lit with the lantern)",
    "e": 33.6,
@@ -940,6 +1058,7 @@
    "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): beside the way up from the beach, west; moved by Claude (2026-11-30): out of the way of the bonfire's benches"
   },
   {
+   "id": "lt-10",
    "code": "LT",
    "label": "A street lamp, dark (lit with the lantern)",
    "e": 33.4,
@@ -947,6 +1066,7 @@
    "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): at the chapel's corner"
   },
   {
+   "id": "lt-11",
    "code": "LT",
    "label": "A street lamp, dark (lit with the lantern)",
    "e": 46.4,
@@ -954,6 +1074,7 @@
    "note": "Redrawn by Claude (2026-11-30, the user: 'Lets just make the respite a bit smaller. We need a blacksmithy... Make it smaller and more cosy, like a small community-vibe'; 'The lamppost shouldnt be on a strange castle-wall'): between the smithy and the merchant's shack"
   },
   {
+   "id": "fire-3",
    "code": "FIRE",
    "label": "A bonfire on the green",
    "e": 36.0,
@@ -961,6 +1082,7 @@
    "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): south-west of the lantern, west of the way up from the beach; benches round it (BN)"
   },
   {
+   "id": "bn-2",
    "code": "BN",
    "label": "A bench by the bonfire",
    "e": 33.2,
@@ -968,6 +1090,7 @@
    "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): west of the fire, facing it"
   },
   {
+   "id": "bn-3",
    "code": "BN",
    "label": "A bench by the bonfire",
    "e": 35.4,
@@ -975,6 +1098,7 @@
    "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): south of the fire, facing it"
   },
   {
+   "id": "bn-4",
    "code": "BN",
    "label": "A bench by the bonfire",
    "e": 38.8,
@@ -1003,5 +1127,17 @@
    "e": 80.0,
    "n": -20.0
   }
- ]
+ ],
+ "props": [
+  {
+   "id": "prop-1",
+   "model": "Environment/hub_gen_cargo",
+   "e": 54.6,
+   "n": 17.2,
+   "yaw": 20,
+   "scale": 0.85,
+   "note": "Placed by Claude (2026-11-30, the map editor, its first prop): crates and a barrel by the merchant's shack, the respite's trade"
+  }
+ ],
+ "terrain": []
 }

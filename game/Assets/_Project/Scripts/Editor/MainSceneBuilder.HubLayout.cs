@@ -34,7 +34,8 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class HubChart { public float[] rect; public float px, ring, far; public HubChartIsland[] islands; }
     [System.Serializable] sealed class HubChartIsland { public int id; public string name, place; public float e, n, r; }
     [System.Serializable] sealed class HubIsland { public string name; public float[] box; public bool rocky; }
-    [System.Serializable] sealed class HubMark { public string code, label; public float e, n, u; public bool water; }
+    // (id, hasYaw/yaw, scale: the map editor's, 2026-11-30: its entry in the level file, and a yaw or scale the user gave it)
+    [System.Serializable] sealed class HubMark { public string code, label, id; public float e, n, u, yaw, scale; public bool water, hasYaw; }
     [System.Serializable] sealed class HubJetty { public float[] start, end; public float width; public int pieces, side; public string place; }
     [System.Serializable] sealed class HubLanding { public float e, n; public float[] ashore; }
     [System.Serializable] sealed class HubGrowth { public string m; public float e, n, u, yaw, s; }
@@ -80,11 +81,32 @@ public static partial class MainSceneBuilder
         IEnumerable<HubMark> Marks(string code) => spots.markers.Where(m => m.code == code);
         bool Says(HubMark m, string word) => (m.label ?? "").IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0;
         HubMark Nearest(string code, Vector3 to) => Marks(code).OrderBy(m => (new Vector2(m.e, m.n) - new Vector2(to.x, to.z)).sqrMagnitude).FirstOrDefault();
+        // The map editor's (2026-11-30, docs/notes/map-editor.md): each marker's pieces under one object, its entry (a
+        // LevelEntry: its id in the level's file), so the Unity level editor moves it as one; a yaw of its own when the
+        // file gives one, else the builder's (`derived`); its scale applied once everything's built.
+        var scaled = new List<(Transform t, float s)>();
+        float Yaw(HubMark m, float derived) => m.hasYaw ? m.yaw : derived;
+        Transform Entry(HubMark m)
+        {
+            var go = new GameObject($"{m.code} · {(string.IsNullOrEmpty(m.label) ? m.code : m.label)}");
+            go.transform.position = At(m);
+            go.transform.SetParent(root, true);
+            var entry = go.AddComponent<LevelEntry>();
+            entry.level = HubLevelName;
+            entry.id = m.id;
+            entry.kind = "marker";
+            entry.code = m.code;
+            entry.derivedYaw = !m.hasYaw;
+            if (m.scale > 0f && !Mathf.Approximately(m.scale, 1f))
+                scaled.Add((go.transform, m.scale));
+            return go.transform;
+        }
 
         // ---- The Ferryman's isle: his hut (you come up through its trapdoor), his jetty, his boat.
         var hutMark = Marks("HUT").First();
         Vector3 hut = At(hutMark);
         HubHutWithin(root, hut);
+        Tag(root.Cast<Transform>().FirstOrDefault(c => c.name == "The Ferryman's Hut")?.gameObject, hutMark);
         var start = new GameObject("Start Point").transform;
         start.position = hut + new Vector3(1.2f, HubHutFloor, -0.55f); // (beside the trapdoor you've just come up through)
         var isle = new GameObject("Area Entrance (the Ferryman's isle)").AddComponent<AreaEntrance>();
@@ -162,8 +184,8 @@ public static partial class MainSceneBuilder
             // (generated since 2026-11-30, the user: "make the lamppost nicer looking using trellis": hub_gen.py's
             // mooring_post, once made; the code-built one till then)
             bool made = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Environment/hub_gen_mooring_post.fbx") != null;
-            post = MooringPostAt(At(m), 180f, made ? "hub_gen_mooring_post" : "mooring_post");
-            post.transform.SetParent(root, true);
+            post = MooringPostAt(At(m), Yaw(m, 180f), made ? "hub_gen_mooring_post" : "mooring_post");
+            post.transform.SetParent(Entry(m), true);
             post.respawnPoint.position = At(m) + new Vector3(0.6f, 0.02f, -1.8f); // (just south of it)
             post.name = "Mooring Post (the respite's lantern)";
             var motes = new GameObject("Motes").AddComponent<Motes>();
@@ -176,10 +198,10 @@ public static partial class MainSceneBuilder
         {
             if (Says(m, "guttering"))
                 continue; // (the merchant's lamp: with him)
-            var go = Place("Environment/" + LampModel, At(m), 180f + Mathf.Repeat(m.e * 13f + m.n * 7f, 30f) - 15f);
+            var go = Place("Environment/" + LampModel, At(m), Yaw(m, 180f + Mathf.Repeat(m.e * 13f + m.n * 7f, 30f) - 15f));
             if (LampModel != "street_lantern")
                 PaintGenerated(go, LampModel);
-            go.transform.SetParent(root, true);
+            go.transform.SetParent(Entry(m), true);
             var light = PointLight(go.transform, GlowCentre(go, "Lantern_Glow"), 6.5f, 2.6f, LanternLight);
             Flicker(light, 0.1f, 5f, 0.01f);
             if (Says(m, "dark") && post != null)
@@ -195,7 +217,7 @@ public static partial class MainSceneBuilder
             // (a bench by a bonfire faces it: the respite's, 2026-11-30, the user: "a bonfire and some benches around it")
             var fire = Marks("FIRE").Where(f => Vector2.Distance(new Vector2(f.e, f.n), new Vector2(m.e, m.n)) < 5f).FirstOrDefault();
             float benchYaw = fire != null ? Mathf.Atan2(fire.e - m.e, fire.n - m.n) * Mathf.Rad2Deg + BenchTurn : 180f + 15f;
-            Place("Environment/hub_bench", At(m), benchYaw).transform.SetParent(root, true);
+            Place("Environment/hub_bench", At(m), Yaw(m, benchYaw)).transform.SetParent(Entry(m), true);
         }
         // The smithy (SM, 2026-11-30, the user: "We need a blacksmithy, even if the blackssmith is missing still. But we
         // can prepare"): generated (hub_gen.py's smithy), cold, its open front to the lantern; its smith comes later.
@@ -207,10 +229,10 @@ public static partial class MainSceneBuilder
                 continue;
             }
             Vector3 toPost = post != null ? post.transform.position - At(m) : Vector3.back;
-            var smithy = Place("Environment/hub_gen_smithy", At(m, -0.05f), Mathf.Atan2(toPost.x, toPost.z) * Mathf.Rad2Deg + SmithyTurn);
+            var smithy = Place("Environment/hub_gen_smithy", At(m, -0.05f), Yaw(m, Mathf.Atan2(toPost.x, toPost.z) * Mathf.Rad2Deg + SmithyTurn));
             PaintGenerated(smithy, "hub_gen_smithy");
             smithy.name = $"Smithy ({m.label})";
-            smithy.transform.SetParent(root, true);
+            smithy.transform.SetParent(Entry(m), true);
             Static(smithy);
         }
         int houses = 0;
@@ -218,9 +240,9 @@ public static partial class MainSceneBuilder
         {
             string kind = Says(m, "chapel") ? "chapel" : Says(m, "boathouse") ? "boathouse" : Says(m, "storehouse") ? "storehouse"
                 : (houses++ % 2 == 0 ? "house_a" : "house_b");
-            var ruin = Place("Environment/hub_ruins_" + kind, At(m), Mathf.Repeat(m.e * 3f + m.n * 5f, 10f) - 5f);
+            var ruin = Place("Environment/hub_ruins_" + kind, At(m), Yaw(m, Mathf.Repeat(m.e * 3f + m.n * 5f, 10f) - 5f));
             ruin.name = $"Ruin ({m.label})";
-            ruin.transform.SetParent(root, true);
+            ruin.transform.SetParent(Entry(m), true);
             // What lies about in it (fallen beams, roof planks, rubble) is walked through: only its walls stop you
             // (a caved-in roof made wedges you could get into and not out of).
             foreach (var loose in ruin.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith("Loose")).ToArray())
@@ -233,8 +255,8 @@ public static partial class MainSceneBuilder
         }
         foreach (var m in Marks("RW"))
         {
-            var wall = Place("Environment/ruined_wall_" + (Mathf.Repeat(m.e, 2f) < 1f ? "long" : "short"), At(m), Mathf.Repeat(m.e * 17f + m.n * 11f, 180f));
-            wall.transform.SetParent(root, true);
+            var wall = Place("Environment/ruined_wall_" + (Mathf.Repeat(m.e, 2f) < 1f ? "long" : "short"), At(m), Yaw(m, Mathf.Repeat(m.e * 17f + m.n * 11f, 180f)));
+            wall.transform.SetParent(Entry(m), true);
             Static(wall);
         }
 
@@ -266,11 +288,13 @@ public static partial class MainSceneBuilder
                     cargo.transform.SetParent(rescue.transform, true);
                 }
                 wreck.transform.SetParent(rescue.transform, true);
+                Tag(wreck, w);
             }
             foreach (var m in Marks("LT").Where(l => Says(l, "guttering")))
             {
                 var lamp = Place("Environment/boat_lantern", At(m), 140f);
                 lamp.name = "His Lamp (guttering)";
+                Tag(lamp, m);
                 lamp.transform.SetParent(rescue.transform, true);
                 foreach (var c in lamp.GetComponentsInChildren<Collider>())
                     Object.DestroyImmediate(c);
@@ -282,7 +306,8 @@ public static partial class MainSceneBuilder
         // ---- The bonfire south of his hut (FIRE, 2026-11-26): fire.py's, its light the isle's heart at night.
         foreach (var m in Marks("FIRE"))
         {
-            float yaw = Mathf.Repeat(m.e * 31f + m.n * 17f, 360f);
+            float yaw = Yaw(m, Mathf.Repeat(m.e * 31f + m.n * 17f, 360f));
+            var fireEntry = Entry(m);
             if (Says(m, "cold"))
             {
                 // (a fire long out: the merchant's on Small Rock, 2026-11-26: the pit alone, no flames, no light)
@@ -291,7 +316,7 @@ public static partial class MainSceneBuilder
                 var cold = Place("Environment/hub_gen_fire_pit", At(m), yaw);
                 PaintGenerated(cold, "hub_gen_fire_pit");
                 cold.name = $"Fire Pit ({m.label})";
-                cold.transform.SetParent(root, true);
+                cold.transform.SetParent(fireEntry, true);
                 continue;
             }
             if (GeneratedGrowth)
@@ -299,9 +324,9 @@ public static partial class MainSceneBuilder
                 // (the test: a generated pit, stones and logs; fire.py's flames, embers and seats in it)
                 var pit = Place("Environment/hub_gen_fire_pit", At(m), yaw);
                 PaintGenerated(pit, "hub_gen_fire_pit");
-                pit.transform.SetParent(root, true);
+                pit.transform.SetParent(fireEntry, true);
             }
-            FireAt(GeneratedGrowth ? "fire_bonfire_flames" : "fire_bonfire", At(m), yaw, 0.18f, 1.25f, 11f, 3.2f, Hex("#ff8a45"), 0.35f, 2.5f, true, root);
+            FireAt(GeneratedGrowth ? "fire_bonfire_flames" : "fire_bonfire", At(m), yaw, 0.18f, 1.25f, 11f, 3.2f, Hex("#ff8a45"), 0.35f, 2.5f, true, fireEntry);
         }
 
         // ---- The Hook's ways (HP: hook posts, in pairs, each with the nearest other within 10 m) and the Warm Stones (WS)
@@ -325,26 +350,58 @@ public static partial class MainSceneBuilder
                 landing = landGround.point;
             var hookPost = HookPostAt(at, landing, across, HookPostModel, HookPostRing);
             hookPost.name = $"Hook Post ({m.label})";
-            hookPost.transform.SetParent(root, true);
+            hookPost.transform.SetParent(Entry(m), true);
         }
         foreach (var m in Marks("WS"))
         {
-            var stone = UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Mathf.Repeat(m.e * 23f, 360f));
-            stone.transform.SetParent(root, true);
+            var stone = UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Yaw(m, Mathf.Repeat(m.e * 23f, 360f)));
+            stone.transform.SetParent(Entry(m), true);
         }
 
         foreach (var m in Marks("RK"))
         {
-            var rock = Place("Environment/rock_" + "abc"[Mathf.Abs((int)(m.e * 7 + m.n * 3)) % 3], new Vector3(m.e, m.water ? -0.25f : m.u - 0.15f, m.n), Mathf.Repeat(m.e * 29f + m.n * 13f, 360f));
+            var rock = Place("Environment/rock_" + "abc"[Mathf.Abs((int)(m.e * 7 + m.n * 3)) % 3], new Vector3(m.e, m.water ? -0.25f : m.u - 0.15f, m.n), Yaw(m, Mathf.Repeat(m.e * 29f + m.n * 13f, 360f)));
             rock.transform.localScale *= m.water ? 2.4f : 1.5f;
-            rock.transform.SetParent(root, true);
+            rock.transform.SetParent(Entry(m), true);
         }
+
+        // ---- Props (the map editor's, 2026-11-30): anything placed freely, a model where the level file says, its yaw and
+        // scale its own; set on the ground where no height's given. Painted if it's a generated model (its texture made).
+        Physics.SyncTransforms();
+        foreach (var prop in HubProps())
+        {
+            float u = prop.hasU ? prop.u : (Physics.Raycast(new Vector3(prop.e, 40f, prop.n), Vector3.down, out var propGround, 80f) ? propGround.point.y : 0f);
+            var go = new GameObject($"Prop · {prop.model.Split('/').Last()}");
+            go.transform.position = new Vector3(prop.e, u, prop.n);
+            go.transform.SetParent(root, true);
+            var entry = go.AddComponent<LevelEntry>();
+            entry.level = HubLevelName;
+            entry.id = prop.id;
+            entry.kind = "prop";
+            entry.code = prop.model;
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/{prop.model}.fbx") == null)
+            {
+                Debug.LogWarning($"[MainSceneBuilder] prop {prop.id}: no model Art/Models/{prop.model}.fbx");
+                continue;
+            }
+            var model = Place(prop.model, go.transform.position, prop.yaw);
+            string texture = prop.model.Split('/').Last();
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/{texture}.png") != null)
+                PaintGenerated(model, texture);
+            model.transform.SetParent(go.transform, true);
+            if (prop.scale > 0f && !Mathf.Approximately(prop.scale, 1f))
+                scaled.Add((go.transform, prop.scale));
+            Static(go);
+        }
+        foreach (var (t, s) in scaled)
+            t.localScale = Vector3.one * s;
 
         // ---- The landmark: the colossal oar standing out of the water (it isn't on an island: from the level itself).
         foreach (var m in levelMarks.Where(m => m.code == "MK"))
         {
             var oar = Place("Environment/hub_ruins_great_oar", new Vector3(m.e, 0f, m.n), 15f);
             oar.name = "The Colossal Oar";
+            Tag(oar, m);
             oar.transform.SetParent(root, true);
             foreach (var r in levelMarks.Where(r => r.code == "RK" && Vector2.Distance(new Vector2(r.e, r.n), new Vector2(m.e, m.n)) < 12f))
             {
@@ -413,7 +470,7 @@ public static partial class MainSceneBuilder
         // etc."): grass hugging their walls' feet, ivy (hub_foliage's) climbing some walls; the walls found by casting in
         // from all round at knee height.
         Physics.SyncTransforms();
-        foreach (var building in root.Cast<Transform>().Where(t => t.name.StartsWith("Ruin (") || t.name.StartsWith("Smithy (")).ToArray())
+        foreach (var building in root.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Ruin (") || t.name.StartsWith("Smithy (")).ToArray())
         {
             var cols = building.GetComponentsInChildren<Collider>();
             if (cols.Length == 0)
@@ -584,6 +641,34 @@ public static partial class MainSceneBuilder
     // ... in trellis as well"): generated (boat_gen.py, hub_gen.py's lamp); "boat" and "street_lantern" for boat.py's
     // and the code-built lamp. The other scenes keep boat.py's.
     const string BoatModel = "boat_gen";
+    const string HubLevelName = "the_hub"; // (LevelEntry.level: Levels/the_hub.json)
+
+    // A set piece made of several markers' things (the hut, the merchant's rescue: her cage, her guards, her wreck...):
+    // each marker's own object tagged as its entry, in place (the map editor's, 2026-11-30).
+    static void Tag(GameObject go, HubMark m)
+    {
+        if (go == null || m == null || go.GetComponent<LevelEntry>() != null)
+            return;
+        var entry = go.AddComponent<LevelEntry>();
+        entry.level = HubLevelName;
+        entry.id = m.id;
+        entry.kind = "marker";
+        entry.code = m.code;
+        entry.derivedYaw = !m.hasYaw;
+    }
+
+    // The level file's props (the map editor's, 2026-11-30): read with Newtonsoft, so a prop's fields are only what it has.
+    sealed class HubProp { public string id, model; public float e, n, u, yaw, scale = 1f; public bool hasU; }
+    static List<HubProp> HubProps()
+    {
+        var file = LevelFile.Load(HubLevelName);
+        return file.Props.OfType<Newtonsoft.Json.Linq.JObject>().Select(p => new HubProp
+        {
+            id = (string)p["id"], model = (string)p["model"], e = (float?)p["e"] ?? 0f, n = (float?)p["n"] ?? 0f,
+            hasU = p["u"] != null, u = (float?)p["u"] ?? 0f, yaw = (float?)p["yaw"] ?? 0f, scale = (float?)p["scale"] ?? 1f,
+        }).Where(p => !string.IsNullOrEmpty(p.model)).ToList();
+    }
+
     const float WreckTurn = 70f; // (the wreck's yaw from facing the cage)
     const float BenchTurn = 0f; // (a bench's yaw from facing its bonfire)
     const float IvyTurn = 0f; // (an ivy patch's yaw from facing out of its wall)
@@ -624,6 +709,7 @@ public static partial class MainSceneBuilder
         root.transform.SetParent(parent, true);
         root.transform.position = new Vector3(on.e, on.u, on.n);
         var rescue = root.AddComponent<MerchantRescue>();
+        Tag(root, on);
         // Him, caged: facing the way you'll come (his landing), the cage's door that way too.
         Vector3 toLanding = rock != null ? rock.ashore.position - root.transform.position : Vector3.forward;
         float facing = Mathf.Atan2(toLanding.x, toLanding.z) * Mathf.Rad2Deg;
@@ -633,6 +719,7 @@ public static partial class MainSceneBuilder
         if (cageMark != null)
         {
             var cage = Place("Environment/hub_ruins_cage", new Vector3(cageMark.e, cageMark.u, cageMark.n), facing); // (its door, north in the model, towards the landing)
+            Tag(cage, cageMark);
             cage.name = "The Merchant's Cage";
             cage.transform.SetParent(root.transform, true);
             rescue.cageDoor = cage.transform.Find("CageDoor");
@@ -648,6 +735,7 @@ public static partial class MainSceneBuilder
         if (at != null)
         {
             var shop = MerchantFigure("The Merchant Soul (at the respite)", new Vector3(at.e, at.u, at.n), 180f, 1.6f); // (facing south, where you come up from the beach)
+            Tag(shop, at);
             shop.transform.SetParent(parent, true);
             var body = shop.AddComponent<CapsuleCollider>(); // (not walked through)
             body.center = new Vector3(0f, 0.68f, 0f); // (the creature: 1.35 m, round)
@@ -681,6 +769,7 @@ public static partial class MainSceneBuilder
             var at3 = new Vector3(g.e, g.u, g.n);
             float yaw = Mathf.Atan2(toLanding.x, toLanding.z) * Mathf.Rad2Deg;
             Soured guard = g.code == "AR" ? (Soured)LadenArcher($"Laden Archer (guarding the merchant) {++k}", at3, yaw) : Laden($"Laden (guarding the merchant) {++k}", at3, yaw);
+            Tag(guard.gameObject, g);
             guard.transform.SetParent(root.transform, true);
             guards.Add(guard);
         }
