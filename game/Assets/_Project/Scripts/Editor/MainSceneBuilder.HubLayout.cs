@@ -33,10 +33,10 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class HubSpots { public HubIsland[] islands; public HubMark[] markers; public HubJetty[] jetties; public HubLanding[] docks; public HubGrowth[] growth; public HubChart chart; }
     [System.Serializable] sealed class HubChart { public float[] rect; public float px, ring, far; public HubChartIsland[] islands; }
     [System.Serializable] sealed class HubChartIsland { public int id; public string name, place; public float e, n, r; }
-    [System.Serializable] sealed class HubIsland { public string name; public float[] box; public bool rocky; }
+    [System.Serializable] sealed class HubIsland { public string name, title, place, look; public float[] box; public bool rocky; }
     // (id, hasYaw/yaw, scale: the map editor's, 2026-11-30: its entry in the level file, and a yaw or scale the user gave it)
     [System.Serializable] sealed class HubMark { public string code, label, id; public float e, n, u, yaw, scale; public bool water, hasYaw; }
-    [System.Serializable] sealed class HubJetty { public float[] start, end; public float width; public int pieces, side; public string place; }
+    [System.Serializable] sealed class HubJetty { public float[] start, end; public float width; public int pieces, side; public string place, title; }
     [System.Serializable] sealed class HubLanding { public float e, n; public float[] ashore; }
     [System.Serializable] sealed class HubGrowth { public string m; public float e, n, u, yaw, s; }
     [System.Serializable] sealed class HubLevel { public HubMark[] markers; }
@@ -206,11 +206,19 @@ public static partial class MainSceneBuilder
             }
             else
             {
-                dock = DockAt(j.place == "rock" ? "Small Rock" : "the respite", mooring, bow, ashore, false);
+                dock = DockAt(j.place == "rock" ? "Small Rock" : j.place == "respite" ? "the respite" : (j.title ?? "a landing"), mooring, bow, ashore, false);
                 if (j.place == "rock")
                     rockDock = dock;
-                else
+                else if (j.place == "respite")
                     respiteDock = dock;
+                else if (!string.IsNullOrEmpty(j.title))
+                {
+                    // (2026-12-03, the islands of the blueprint: each says its name as you step ashore)
+                    var named = new GameObject($"Area Entrance ({j.title})").AddComponent<AreaEntrance>();
+                    named.transform.position = ashore + Vector3.up;
+                    named.areaName = j.title;
+                    named.size = new Vector3(8f, 4f, 8f);
+                }
             }
             docks.Add(dock);
             DockBellAt(dock, boat, middle + turn * new Vector3(-1.25f * j.side, 0f, -1.0f), yaw - 90f * j.side);
@@ -253,7 +261,7 @@ public static partial class MainSceneBuilder
             if (LampModel != "street_lantern")
                 PaintGenerated(go, LampModel);
             go.transform.SetParent(Entry(m), true);
-            var light = PointLight(go.transform, GlowCentre(go, "Lantern_Glow"), 6.5f, 2.6f, LanternLight);
+            var light = PointLight(go.transform, GlowCentre(go, "Lantern_Glow"), 6.5f, 2.6f, LampColour(m.label));
             Flicker(light, 0.1f, 5f, 0.01f);
             if (Says(m, "dark") && post != null)
             {
@@ -289,6 +297,19 @@ public static partial class MainSceneBuilder
         int houses = 0;
         foreach (var m in Marks("RU"))
         {
+            // (a tower: the bell tower, the lighthouse: the three storeys of the old tower stacked, 2026-12-03)
+            if (Says(m, "tower") || Says(m, "lighthouse"))
+            {
+                float towerYaw = Yaw(m, 0f); // (square to the camera unless the file turns it: turned, its corners stood out into the way round it)
+                var tower = Entry(m);
+                foreach (string storey in new[] { "tower_ground", "tower_middle", "tower_top" })
+                {
+                    var part = Place("Environment/" + storey, At(m), towerYaw);
+                    part.transform.SetParent(tower, true);
+                    Static(part);
+                }
+                continue;
+            }
             string kind = Says(m, "chapel") ? "chapel" : Says(m, "boathouse") ? "boathouse" : Says(m, "storehouse") ? "storehouse"
                 : (houses++ % 2 == 0 ? "house_a" : "house_b");
             var ruin = Place("Environment/hub_ruins_" + kind, At(m), Yaw(m, Mathf.Repeat(m.e * 3f + m.n * 5f, 10f) - 5f));
@@ -428,6 +449,20 @@ public static partial class MainSceneBuilder
             var piece = GenericPieces[m.code]($"{m.code} ({(string.IsNullOrEmpty(m.label) ? m.id : m.label)})", At(m), pieceYaw, m.label);
             piece.transform.SetParent(entry, true);
         }
+
+        // ---- The Areas' ways in (2026-12-03, the user: "add the entrances to the various biomes (those will not be part of
+        // the overworld, but we need the entrances)"): each Area's gate on its landing's island, in its lanterns' colour;
+        // walked through, you cross into its scene (SceneExit). Its label names the Area.
+        foreach (var m in Marks("AE"))
+            AreaGateAt(Entry(m), m.label, At(m), Yaw(m, AreaGateYaw(m, marks)));
+        // ---- Fast water (CU): a stretch of current running the way it faces (its yaw: 180 runs south), faster than the
+        // boat rows: only the Stroke's surge climbs it (the Hall's channel, the whirlpool).
+        foreach (var m in Marks("CU"))
+            CurrentAt(Entry(m), new Vector3(m.e, 0f, m.n), Yaw(m, 180f), m.label);
+        // ---- Anything else in the file this builder doesn't make yet (a Lingerer, a Keepsake, a Charm, a gate's marker,
+        // the Far shore...): a handle where it is, labelled in the Scene view, so the level editor shows and moves it.
+        foreach (var m in marks.Where(m => !string.IsNullOrEmpty(m.id) && !HubOwnCodes.Contains(m.code) && !GenericPieces.ContainsKey(m.code)))
+            LevelHandleAt(root, HubLevelName, m.id, m.code, m.label, At(m));
 
         // ---- Props (the map editor's, 2026-11-30): anything placed freely, a model where the level file says, its yaw and
         // scale its own; set on the ground where no height's given. Painted if it's a generated model (its texture made).

@@ -2,7 +2,7 @@
  "format": "level/2",
  "name": "The hub: the Ferryman's waters (Claude's draft)",
  "scale": 1,
- "notes_for_the_builder": "The hub (the user's answers, 2026-11-18): about 300 x 300 m (drawn in to half, 2026-11-18: 'everything is too big now') of still black water, rowed freely between islands. You arrive up through the trapdoor in the Ferryman's hut, on a small isle south of the middle, and take his boat. The respite, a ruined, empty hamlet north-east of it (his jetty faces it; the west, the merchant's rock, is off the beaten path), is the hub's heart (Firelink-like): its lantern on the old square is the Mooring post. The merchant is stranded far out south-west, Soured circling his wrecked boat: clear them and row him to the respite, where he sells Pitch Pots and a healing upgrade. Islands with secrets (a bell tower's illusory wall, a hidden cove, a sunken chapel, stilt houses, a sandbar), islands gated by the Hook (high rocks, the reef east) and the Stroke (a whirlpool, the current north). The Areas' landings at the edges: the Drowned City west, the Orchard east, the Hall north; the Far shore's light south-east. A colossal oar in the water is the landmark. The hut and the respite are safe; Soured elsewhere.",
+ "notes_for_the_builder": "The hub (the user's answers, 2026-11-18): about 300 x 300 m (drawn in to half, 2026-11-18: 'everything is too big now') of still black water, rowed freely between islands. You arrive up through the trapdoor in the Ferryman's hut, on a small isle south of the middle, and take his boat. The respite, a ruined, empty hamlet north-east of it (his jetty faces it; the west, the merchant's rock, is off the beaten path), is the hub's heart (Firelink-like): its lantern on the old square is the Mooring post. The merchant is stranded far out south-west, Soured circling his wrecked boat: clear them and row him to the respite, where he sells Pitch Pots and a healing upgrade. Islands with secrets (a bell tower's illusory wall, a hidden cove, a sunken chapel, stilt houses, a sandbar), islands gated by the Hook (high rocks, the reef east) and the Stroke (a whirlpool, the current north). The Areas' landings at the edges: the Drowned City west, the Orchard east, the Hall north; the Far shore's light south-east. A colossal oar in the water is the landmark. The hut and the respite are safe; Soured elsewhere. The blueprint (2026-12-03): the map drawn in to about 240 x 240 m, every island grown (hub_drawn: each floor's `name` on the chart, its `look`), the Areas' ways in on their own islands (AE: walked through into the Area's scene), the Hall's channel and the whirlpool real currents (CU, faster than the boat).",
  "floors": [
   {
    "id": "circle-1",
@@ -89,220 +89,6 @@
    "note": "His rock's jetty, east, towards the Ferryman's; Added by Claude (2026-11-18, the user: the landing on his rock was buggy, the boat had to come in at a strange angle and snapped into the ground: 'the bridge needs to be longer, like on the initial island'): a jetty out from his rock's east shore to deep water, like the Ferryman's (~17 m of water from his); spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
-   "id": "rect-2",
-   "type": "rect",
-   "top": 0.5,
-   "e": -144.0,
-   "n": -5.0,
-   "w": 6,
-   "h": 15.0,
-   "rot": 0,
-   "note": "The Drowned City's quay: open from the start; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-3",
-   "type": "rect",
-   "top": 0.5,
-   "e": 144.0,
-   "n": 15.0,
-   "w": 6,
-   "h": 15.0,
-   "rot": 0,
-   "note": "The Orchard's quay; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-4",
-   "type": "rect",
-   "top": 0.5,
-   "e": 0.0,
-   "n": 144.0,
-   "w": 15.0,
-   "h": 6,
-   "rot": 0,
-   "note": "The Hall's quay; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-5",
-   "type": "rect",
-   "top": 0.5,
-   "e": 111.0,
-   "n": -116.0,
-   "w": 6,
-   "h": 7.0,
-   "rot": 45,
-   "note": "The Far shore's jetty: no further for the living; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "circle-3",
-   "type": "circle",
-   "top": 0.5,
-   "e": 65.0,
-   "n": 60.0,
-   "r": 11.0,
-   "note": "A secret: the drowned bell tower's islet; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-6",
-   "type": "rect",
-   "top": 0.5,
-   "e": 60.0,
-   "n": -45.0,
-   "w": 23.0,
-   "h": 15.0,
-   "rot": 15,
-   "note": "The sunken chapel's island: half under water; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "path-4",
-   "type": "path",
-   "top": 0.5,
-   "width": 3,
-   "points": [
-    [
-     -113.0,
-     25.0
-    ],
-    [
-     -103.0,
-     32.0
-    ],
-    [
-     -92.0,
-     28.0
-    ]
-   ],
-   "note": "Stilt houses on a plank walk, west of the respite; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "circle-4",
-   "type": "circle",
-   "top": 0.5,
-   "e": -110.0,
-   "n": 85.0,
-   "r": 8.0,
-   "note": "A secret: a cove hidden behind a ring of rocks, one gap in it, from the north; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "path-5",
-   "type": "path",
-   "top": -0.2,
-   "width": 3,
-   "points": [
-    [
-     20.0,
-     -75.0
-    ],
-    [
-     41.0,
-     -72.0
-    ]
-   ],
-   "note": "A sandbar, wading-deep; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "circle-5",
-   "type": "circle",
-   "top": 4.8,
-   "e": 90.0,
-   "n": 100.0,
-   "r": 7.0,
-   "note": "High rocks: only the Hook reaches the top; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "circle-6",
-   "type": "circle",
-   "top": 0.5,
-   "e": -50.0,
-   "n": 95.0,
-   "r": 9.0,
-   "note": "An island in a whirlpool: only the Stroke rows through it; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-7",
-   "type": "rect",
-   "top": 4.8,
-   "e": -17.0,
-   "n": 125.0,
-   "w": 20.0,
-   "h": 50.0,
-   "rot": 0,
-   "note": "Cliffs walling the channel north (sheer from the water); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-8",
-   "type": "rect",
-   "top": 4.8,
-   "e": 17.0,
-   "n": 125.0,
-   "w": 20.0,
-   "h": 50.0,
-   "rot": 0,
-   "note": "Cliffs walling the channel north; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-9",
-   "type": "rect",
-   "top": 4.8,
-   "e": 125.0,
-   "n": 41.0,
-   "w": 18.0,
-   "h": 35.0,
-   "rot": 0,
-   "note": "Cliffs: the strait east runs between these; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-10",
-   "type": "rect",
-   "top": 4.8,
-   "e": 125.0,
-   "n": -11.0,
-   "w": 18.0,
-   "h": 35.0,
-   "rot": 0,
-   "note": "Cliffs: the strait east; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rect-11",
-   "type": "rect",
-   "top": 0.5,
-   "e": 35.0,
-   "n": 87.5,
-   "w": 35.0,
-   "h": 20.0,
-   "rot": 6,
-   "note": "The isle of graves: leaning stones, an empty grave for every soul not yet crossed; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "circle-7",
-   "type": "circle",
-   "top": 2.4,
-   "e": 100.0,
-   "n": -60.0,
-   "r": 6.0,
-   "note": "The lighthouse rock: a dark lighthouse, its lamp long out; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "path-6",
-   "type": "path",
-   "top": -0.2,
-   "width": 20.0,
-   "points": [
-    [
-     -90.0,
-     -20.0
-    ],
-    [
-     -110.0,
-     -10.0
-    ],
-    [
-     -125.0,
-     -20.0
-    ]
-   ],
-   "note": "Reed shallows on the way west: wading-deep, the boat runs aground in them; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
    "id": "circle-8",
    "type": "circle",
    "top": 0.5,
@@ -310,6 +96,255 @@
    "n": -48.5,
    "r": 2.6,
    "note": "Placed by Claude (2026-11-26, the user: 'I also want to add a health upgrade that is only accessible if you have the hookshot-upgrade'): a little rock off Small Rock's west shore, ~3.5 m of water between: no landing, so the Hook (from Small Rock's hook post) is the only way on; a Warm Stone on it"
+  },
+  {
+   "id": "rect-2",
+   "type": "rect",
+   "top": 0.3,
+   "e": -72,
+   "n": 8,
+   "w": 24,
+   "h": 14,
+   "rot": 12,
+   "name": "The Reed Shallows",
+   "look": "marsh",
+   "note": "The reed shallows: low, wet ground, reeds out of the water onto it, willows; the Drowned wait in the water round it, on the way west. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-3",
+   "type": "rect",
+   "top": 0.5,
+   "e": -108,
+   "n": 4,
+   "w": 20,
+   "h": 22,
+   "rot": 0,
+   "name": "The Sunken Stair",
+   "note": "The Sunken Stair: a corner of the Drowned City above the water, its quay, a paved square up a flight of steps; the city's way in at its west edge, down into the dark water. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-3",
+   "type": "circle",
+   "top": 2.4,
+   "e": -110,
+   "n": 10,
+   "r": 6.5,
+   "note": "The square at the top of the stair: old paving, walled round. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "path-4",
+   "type": "path",
+   "top": 2.4,
+   "width": 3,
+   "points": [
+    [
+     -100.5,
+     2.0
+    ],
+    [
+     -105.5,
+     6.5
+    ]
+   ],
+   "note": "The steps up from the quay to the square. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-4",
+   "type": "rect",
+   "top": 0.3,
+   "e": -82,
+   "n": 42,
+   "w": 22,
+   "h": 12,
+   "rot": -8,
+   "name": "The Stilt Houses",
+   "look": "marsh",
+   "note": "The stilt houses: two houses on the marsh's edge, a Laden archer keeping them; a Ferry Nail in the far one, a Lingerer's Keepsake in the other. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-4",
+   "type": "circle",
+   "top": 0.5,
+   "e": -75,
+   "n": 70,
+   "r": 8,
+   "name": "The Hidden Cove",
+   "note": "A secret: a cove hidden in a ring of rocks, one gap in it, from the north; a Charm inside. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-5",
+   "type": "circle",
+   "top": 0.5,
+   "e": -42,
+   "n": 88,
+   "r": 7,
+   "name": "The Eye of the Whirlpool",
+   "look": "rock",
+   "note": "An island in a whirlpool: the water pours out from it all round, faster than you row; only the Stroke's surge climbs it. A great Obol cache and Pitch Pots on it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-5",
+   "type": "rect",
+   "top": 4.8,
+   "e": -14,
+   "n": 92,
+   "w": 14,
+   "h": 40,
+   "rot": 0,
+   "name": "The West Wall",
+   "look": "rock",
+   "note": "Cliffs walling the channel north, sheer from the water. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-6",
+   "type": "rect",
+   "top": 4.8,
+   "e": 15,
+   "n": 92,
+   "w": 14,
+   "h": 40,
+   "rot": 0,
+   "name": "The East Wall",
+   "look": "rock",
+   "note": "Cliffs walling the channel north, sheer from the water. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-7",
+   "type": "rect",
+   "top": 0.5,
+   "e": 0.5,
+   "n": 123,
+   "w": 26,
+   "h": 14,
+   "rot": 0,
+   "name": "The Clock Quay",
+   "note": "The Clock Quay: pale stone at the head of the channel; the Hall of the Last Hour's gatehouse on it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-8",
+   "type": "rect",
+   "top": 0.5,
+   "e": 42,
+   "n": 60,
+   "w": 30,
+   "h": 15,
+   "rot": 5,
+   "name": "The Isle of Graves",
+   "look": "graves",
+   "note": "The isle of graves: wooden markers, a low wall, an empty grave for every soul not yet crossed; the Kept rising out of them; a mortuary chapel. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-6",
+   "type": "circle",
+   "top": 0.5,
+   "e": 74,
+   "n": 52,
+   "r": 9.5,
+   "name": "The Drowned Bell Tower",
+   "look": "rock",
+   "note": "A secret: a drowned bell tower, leaning; an illusory wall in its base, an Ember behind it; its bell fallen beside it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes') Made bigger (Claude, 2026-12-03): at r 7.5 the tower filled it, the rocks round it hemmed you in"
+  },
+  {
+   "id": "rect-9",
+   "type": "rect",
+   "top": 4.8,
+   "e": 107,
+   "n": 47,
+   "w": 22,
+   "h": 22,
+   "rot": 0,
+   "name": "The North Cliff",
+   "look": "rock",
+   "note": "Cliffs: the strait east runs between these. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-10",
+   "type": "rect",
+   "top": 4.8,
+   "e": 107,
+   "n": -9,
+   "w": 22,
+   "h": 22,
+   "rot": 0,
+   "name": "The South Cliff",
+   "look": "rock",
+   "note": "Cliffs: the strait east. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-7",
+   "type": "circle",
+   "top": 0.5,
+   "e": 93,
+   "n": 19,
+   "r": 3.5,
+   "name": "The Reef",
+   "look": "rock",
+   "note": "The reef: a rock in a reef of wreckage across the strait; the boat goes no further. Land, and hook over to the post beyond. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-9",
+   "type": "circle",
+   "top": 0.5,
+   "e": 113,
+   "n": 19,
+   "r": 9,
+   "name": "The Orchard's Gate",
+   "look": "lush",
+   "note": "The Orchard's gate: an island of old apple trees, a wall and its gate, amber lanterns; no landing (the reef keeps the boat off): you come by the Hook. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rect-11",
+   "type": "rect",
+   "top": 0.3,
+   "e": 64,
+   "n": -38,
+   "w": 22,
+   "h": 14,
+   "rot": 15,
+   "name": "The Sunken Chapel",
+   "look": "marsh",
+   "note": "The sunken chapel's island: low, half under water, the chapel's dry end still standing; two Laden at its door, a Warm Stone inside. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "path-5",
+   "type": "path",
+   "top": 0.25,
+   "width": 5,
+   "points": [
+    [
+     14,
+     -73
+    ],
+    [
+     37,
+     -69
+    ]
+   ],
+   "name": "The Sandbar",
+   "look": "sand",
+   "note": "A sandbar of shingle, low, a dead tree on it; a Lingerer alone on it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-10",
+   "type": "circle",
+   "top": 0.5,
+   "e": 84,
+   "n": -74,
+   "r": 8.5,
+   "name": "The Lighthouse",
+   "look": "rock",
+   "note": "The lighthouse rock: a dark lighthouse, its lamp long out; crates washed up below it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "circle-11",
+   "type": "circle",
+   "top": 0.5,
+   "e": 108,
+   "n": -100,
+   "r": 7,
+   "name": "The Far Shore",
+   "look": "sand",
+   "note": "The Far shore's edge: a strip of shingle in the dark, its light; no further for the living. Crossings row here. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
   }
  ],
  "markers": [
@@ -482,462 +517,6 @@
    "note": "Drawn closer by Claude (2026-11-18, the user: 'decrease the distances between islands as well, it's a lot of rowing through nothing'): with his rock, nearer his jetty; spread out by Claude (2026-11-18, the user: 'we can probably spread out the islands a bit more now. Medium range!'): ~20-25 m of water between the islands"
   },
   {
-   "id": "ae-1",
-   "code": "AE",
-   "label": "The Drowned City",
-   "e": -146.0,
-   "n": -5.0,
-   "note": "West, its teal lanterns (the brief). Its way in; a placeholder for now; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dk-4",
-   "code": "DK",
-   "label": "Its landing",
-   "e": -140.5,
-   "n": -5.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "lt-5",
-   "code": "LT",
-   "label": "A teal lantern",
-   "e": -140.5,
-   "n": -1.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "lt-6",
-   "code": "LT",
-   "label": "A teal lantern",
-   "e": -140.5,
-   "n": -9.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ae-2",
-   "code": "AE",
-   "label": "The Orchard of Last Autumn",
-   "e": 146.0,
-   "n": 15.0,
-   "note": "East, its amber lanterns. Beyond a reef: needs the Hook; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dk-5",
-   "code": "DK",
-   "label": "Its landing",
-   "e": 140.5,
-   "n": 15.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "hk-1",
-   "code": "HK",
-   "label": "Gate: a reef of wreckage across the way east",
-   "e": 124.0,
-   "n": 15.0,
-   "note": "Row up to it and hook over to the post beyond (the Hook: the Anchoress's); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "hp-1",
-   "code": "HP",
-   "label": "Hook post beyond the reef",
-   "e": 129.0,
-   "n": 15.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ae-3",
-   "code": "AE",
-   "label": "The Hall of the Last Hour",
-   "e": 0.0,
-   "n": 146.0,
-   "note": "North, its pale gold lanterns. Up a current: needs the Stroke; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dk-6",
-   "code": "DK",
-   "label": "Its landing",
-   "e": 0.0,
-   "n": 140.5,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "st-1",
-   "code": "ST",
-   "label": "Gate: a current pouring out of the north",
-   "e": 0.0,
-   "n": 119.0,
-   "note": "Too strong to row against till the Stroke; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cu-1",
-   "code": "CU",
-   "label": "The current, south",
-   "e": 0.0,
-   "n": 112.5,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cu-2",
-   "code": "CU",
-   "label": "The current, south",
-   "e": 0.0,
-   "n": 125.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cu-3",
-   "code": "CU",
-   "label": "The current, south",
-   "e": 0.0,
-   "n": 133.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "far-1",
-   "code": "FAR",
-   "label": "The Far shore's light",
-   "e": 116.0,
-   "n": -120.0,
-   "note": "South-east, out in the dark: Crossings row there (a Lingerer goes on into its light); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dk-7",
-   "code": "DK",
-   "label": "Its jetty",
-   "e": 110.0,
-   "n": -115.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ru-1",
-   "code": "RU",
-   "label": "A drowned bell tower, leaning",
-   "e": 66.0,
-   "n": 63.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "iw-1",
-   "code": "IW",
-   "label": "Illusory wall in the tower's base",
-   "e": 65.0,
-   "n": 59.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "em-1",
-   "code": "EM",
-   "label": "An Ember",
-   "e": 66.0,
-   "n": 60.5,
-   "note": "Behind the illusory wall: one more Healing charge, for good; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ru-2",
-   "code": "RU",
-   "label": "A chapel, half sunk",
-   "e": 62.0,
-   "n": -42.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "la-1",
-   "code": "LA",
-   "label": "Laden at its door",
-   "e": 56.0,
-   "n": -47.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "la-2",
-   "code": "LA",
-   "label": "Laden",
-   "e": 64.0,
-   "n": -48.5,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ws-1",
-   "code": "WS",
-   "label": "A Warm Stone",
-   "e": 63.0,
-   "n": -41.0,
-   "note": "Inside the chapel, in the dry end; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ob-1",
-   "code": "OB",
-   "label": "An Obol cache",
-   "e": 59.0,
-   "n": -41.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ru-3",
-   "code": "RU",
-   "label": "A stilt house",
-   "e": -113.0,
-   "n": 28.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "ru-4",
-   "code": "RU",
-   "label": "A stilt house",
-   "e": -92.0,
-   "n": 31.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "ar-3",
-   "code": "AR",
-   "label": "A Laden archer on the walk",
-   "e": -103.0,
-   "n": 33.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "fn-1",
-   "code": "FN",
-   "label": "A Ferry Nail",
-   "e": -114.0,
-   "n": 29.0,
-   "note": "In the far stilt house; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "ks-1",
-   "code": "KS",
-   "label": "A Keepsake",
-   "e": -91.0,
-   "n": 31.0,
-   "note": "A Lingerer's: someone at the respite is missing it; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller; Moved 12 m west by Claude (2026-11-18): with the respite drawn closer, it stood within reach of the respite's island, which took it in (a ruin built in the water)"
-  },
-  {
-   "id": "rk-4",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -121.0,
-   "n": 85.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-5",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -110.0,
-   "n": 73.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-6",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -99.0,
-   "n": 85.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-7",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -118.0,
-   "n": 76.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-8",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -102.0,
-   "n": 76.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-9",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -119.0,
-   "n": 94.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "rk-10",
-   "code": "RK",
-   "label": "The ring of rocks",
-   "e": -101.0,
-   "n": 94.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ch-1",
-   "code": "CH",
-   "label": "A Charm",
-   "e": -110.0,
-   "n": 86.0,
-   "note": "In the hidden cove; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "lg-1",
-   "code": "LG",
-   "label": "A Lingerer, alone on the sandbar",
-   "e": 31.0,
-   "n": -73.5,
-   "note": "Rowed to the Far shore, a Crossing; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "hk-2",
-   "code": "HK",
-   "label": "Gate: sheer rock from the water",
-   "e": 86.0,
-   "n": 96.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "hp-2",
-   "code": "HP",
-   "label": "Hook post on the top",
-   "e": 90.0,
-   "n": 102.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "hb-1",
-   "code": "HB",
-   "label": "A Held Breath",
-   "e": 91.0,
-   "n": 100.0,
-   "note": "On the top: come back with the Hook; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "st-2",
-   "code": "ST",
-   "label": "Gate: the whirlpool's current",
-   "e": -50.0,
-   "n": 82.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cu-4",
-   "code": "CU",
-   "label": "The whirlpool",
-   "e": -39.0,
-   "n": 93.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cu-5",
-   "code": "CU",
-   "label": "The whirlpool",
-   "e": -61.0,
-   "n": 97.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ob-2",
-   "code": "OB",
-   "label": "A great Obol cache",
-   "e": -50.0,
-   "n": 96.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "pv-1",
-   "code": "PV",
-   "label": "Provisions: Pitch Pots",
-   "e": -48.0,
-   "n": 94.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ru-5",
-   "code": "RU",
-   "label": "A mortuary chapel, empty",
-   "e": 35.0,
-   "n": 95.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "kp-1",
-   "code": "KP",
-   "label": "The Kept, among the graves",
-   "e": 27.5,
-   "n": 86.0,
-   "note": "Risen out of the graves as you pass (the Hold's kind, strayed up); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "kp-2",
-   "code": "KP",
-   "label": "The Kept",
-   "e": 43.0,
-   "n": 84.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "lg-2",
-   "code": "LG",
-   "label": "A Lingerer at a grave",
-   "e": 37.0,
-   "n": 91.0,
-   "note": "A Crossing: they won't leave till you've found whose grave it is; Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ob-3",
-   "code": "OB",
-   "label": "An Obol cache in an open grave",
-   "e": 48.0,
-   "n": 93.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "ru-6",
-   "code": "RU",
-   "label": "The lighthouse, dark",
-   "e": 100.0,
-   "n": -57.0,
-   "note": "Climbed, its lamp lit: a lantern for the water south-east (a light toward the Far shore); Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "lt-7",
-   "code": "LT",
-   "label": "Its lamp (to light)",
-   "e": 100.0,
-   "n": -59.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "cv-1",
-   "code": "CV",
-   "label": "Crates washed up",
-   "e": 98.0,
-   "n": -63.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dr-1",
-   "code": "DR",
-   "label": "Drowned in the reeds",
-   "e": -102.5,
-   "n": -15.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "dr-2",
-   "code": "DR",
-   "label": "Drowned in the reeds",
-   "e": -116.0,
-   "n": -18.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
-   "id": "pv-2",
-   "code": "PV",
-   "label": "A Bitter Root in the reeds",
-   "e": -107.0,
-   "n": -12.0,
-   "note": "Drawn in tighter by Claude (2026-11-18, the user: 'everything is too big now. Things need to be tighter'): the whole map at half its distances, the islands smaller"
-  },
-  {
    "id": "dr-3",
    "code": "DR",
    "label": "Drowned under the open water",
@@ -1104,6 +683,676 @@
    "e": 38.8,
    "n": 11.6,
    "note": "Placed by Claude (2026-11-30, the user: 'Lets put a bonfire and some benches around it, near the lamppost'): east of the fire, facing it"
+  },
+  {
+   "id": "dk-4",
+   "code": "DK",
+   "e": -73,
+   "n": -4,
+   "label": "A landing in the reeds",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dr-1",
+   "code": "DR",
+   "e": -58,
+   "n": 2,
+   "label": "Drowned in the reeds",
+   "note": "Rising at a boat that comes close. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dr-2",
+   "code": "DR",
+   "e": -86,
+   "n": 17,
+   "label": "Drowned in the reeds",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rt-1",
+   "code": "RT",
+   "e": -75,
+   "n": 9,
+   "label": "A Bitter Root in the reeds",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-5",
+   "code": "DK",
+   "e": -101,
+   "n": -10.5,
+   "label": "The Sunken Stair's landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ae-1",
+   "code": "AE",
+   "e": -110,
+   "n": 16,
+   "label": "The Drowned City",
+   "yaw": 0,
+   "note": "West, its teal lanterns (the brief). Walked through, you cross into it (for now its lab, Lab_DrownedCity). Open from the start. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes') Turned to face north (Claude, 2026-12-03): facing west, the game's camera saw it edge-on; north, you see through it, the steps going down into the water"
+  },
+  {
+   "id": "lt-5",
+   "code": "LT",
+   "e": -113,
+   "n": 14.2,
+   "label": "A teal lantern",
+   "note": "Either side of the way in. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-6",
+   "code": "LT",
+   "e": -107,
+   "n": 14.2,
+   "label": "A teal lantern",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-7",
+   "code": "LT",
+   "e": -99,
+   "n": 4.5,
+   "label": "A teal lantern, at the stair's foot",
+   "note": "What you row towards: teal, not the lanterns' warm light. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rw-1",
+   "code": "RW",
+   "e": -103,
+   "n": 15.5,
+   "label": "A fallen wall of the drowned city",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rw-2",
+   "code": "RW",
+   "e": -116,
+   "n": -2,
+   "label": "A fallen wall of the drowned city",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dr-5",
+   "code": "DR",
+   "e": -95.52,
+   "n": 13.29,
+   "label": "Drowned under the city's water",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-6",
+   "code": "DK",
+   "e": -81,
+   "n": 32.5,
+   "label": "The stilt houses' landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-1",
+   "code": "RU",
+   "e": -89,
+   "n": 43,
+   "label": "A house on stilts, empty",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-2",
+   "code": "RU",
+   "e": -75.5,
+   "n": 41,
+   "label": "A house on stilts, empty",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ar-3",
+   "code": "AR",
+   "e": -82,
+   "n": 46,
+   "label": "A Laden archer between the houses",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "fn-1",
+   "code": "FN",
+   "e": -89.5,
+   "n": 44,
+   "label": "A Ferry Nail",
+   "note": "In the far house. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ks-1",
+   "code": "KS",
+   "e": -75.5,
+   "n": 41.5,
+   "label": "A Keepsake",
+   "note": "A Lingerer's: someone at the respite is missing it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-7",
+   "code": "DK",
+   "e": -75,
+   "n": 81.5,
+   "label": "A landing in the cove",
+   "note": "Through the gap in the rocks, from the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ch-1",
+   "code": "CH",
+   "e": -76,
+   "n": 69,
+   "label": "A Charm",
+   "note": "In the hidden cove. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-4",
+   "code": "RK",
+   "e": -62.5,
+   "n": 70.0,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-5",
+   "code": "RK",
+   "e": -64.17,
+   "n": 76.25,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-6",
+   "code": "RK",
+   "e": -85.83,
+   "n": 76.25,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-7",
+   "code": "RK",
+   "e": -87.5,
+   "n": 70.0,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-8",
+   "code": "RK",
+   "e": -85.83,
+   "n": 63.75,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-9",
+   "code": "RK",
+   "e": -81.25,
+   "n": 59.17,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-10",
+   "code": "RK",
+   "e": -75.0,
+   "n": 57.5,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-11",
+   "code": "RK",
+   "e": -68.75,
+   "n": 59.17,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-12",
+   "code": "RK",
+   "e": -64.17,
+   "n": 63.75,
+   "label": "The ring of rocks",
+   "note": "Round the cove, open only to the north. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-8",
+   "code": "DK",
+   "e": -42,
+   "n": 78.5,
+   "label": "A landing in the whirlpool's eye",
+   "note": "Inside the ring of fast water. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "st-1",
+   "code": "ST",
+   "e": -42,
+   "n": 64,
+   "label": "Gate: the whirlpool",
+   "note": "The Stroke's: its currents pour outward round the island. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ob-1",
+   "code": "OB",
+   "e": -42,
+   "n": 89,
+   "label": "A great Obol cache",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "pp-1",
+   "code": "PP",
+   "e": -40,
+   "n": 87,
+   "label": "Pitch Pots",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-1",
+   "code": "CU",
+   "e": -42.0,
+   "n": 104.0,
+   "label": "The whirlpool, pouring out",
+   "yaw": 0,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-2",
+   "code": "CU",
+   "e": -30.69,
+   "n": 99.31,
+   "label": "The whirlpool, pouring out",
+   "yaw": 45,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-3",
+   "code": "CU",
+   "e": -26.0,
+   "n": 88.0,
+   "label": "The whirlpool, pouring out",
+   "yaw": 90,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-4",
+   "code": "CU",
+   "e": -30.69,
+   "n": 76.69,
+   "label": "The whirlpool, pouring out",
+   "yaw": 135,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-5",
+   "code": "CU",
+   "e": -42.0,
+   "n": 72.0,
+   "label": "The whirlpool, pouring out",
+   "yaw": 180,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-6",
+   "code": "CU",
+   "e": -53.31,
+   "n": 76.69,
+   "label": "The whirlpool, pouring out",
+   "yaw": 225,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-7",
+   "code": "CU",
+   "e": -58.0,
+   "n": 88.0,
+   "label": "The whirlpool, pouring out",
+   "yaw": 270,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-8",
+   "code": "CU",
+   "e": -53.31,
+   "n": 99.31,
+   "label": "The whirlpool, pouring out",
+   "yaw": 315,
+   "note": "Fast water (5.6 m/s; the boat rows 5): the Stroke climbs it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "st-2",
+   "code": "ST",
+   "e": 0.5,
+   "n": 72,
+   "label": "Gate: a current pouring out of the north",
+   "note": "Too strong to row against till the Stroke. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-9",
+   "code": "CU",
+   "e": 0.5,
+   "n": 80,
+   "label": "The current, south",
+   "yaw": 180,
+   "note": "Fast water between the cliffs (5.6 m/s; the boat rows 5). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-10",
+   "code": "CU",
+   "e": 0.5,
+   "n": 92,
+   "label": "The current, south",
+   "yaw": 180,
+   "note": "Fast water between the cliffs (5.6 m/s; the boat rows 5). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "cu-11",
+   "code": "CU",
+   "e": 0.5,
+   "n": 104,
+   "label": "The current, south",
+   "yaw": 180,
+   "note": "Fast water between the cliffs (5.6 m/s; the boat rows 5). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-9",
+   "code": "DK",
+   "e": 0.5,
+   "n": 112.5,
+   "label": "The Clock Quay's landing",
+   "note": "At the head of the channel, past the current. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ae-2",
+   "code": "AE",
+   "e": 0.5,
+   "n": 124.5,
+   "label": "The Hall of the Last Hour",
+   "yaw": 0,
+   "note": "North, its pale gold lanterns. Up the current: needs the Stroke. Walked through, you cross into it (for now its lab, Lab_LastHour). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-12",
+   "code": "LT",
+   "e": -5.5,
+   "n": 119,
+   "label": "A pale gold lantern",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-13",
+   "code": "LT",
+   "e": 6.5,
+   "n": 119,
+   "label": "A pale gold lantern",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-10",
+   "code": "DK",
+   "e": 40,
+   "n": 49,
+   "label": "The isle of graves' landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-3",
+   "code": "RU",
+   "e": 49,
+   "n": 63,
+   "label": "A mortuary chapel, empty",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "kp-1",
+   "code": "KP",
+   "e": 34,
+   "n": 58,
+   "label": "The Kept, risen out of a grave",
+   "note": "Risen as you pass (the Hold's kind, strayed up). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "kp-2",
+   "code": "KP",
+   "e": 45.5,
+   "n": 56.5,
+   "label": "The Kept, risen out of a grave",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lg-1",
+   "code": "LG",
+   "e": 39,
+   "n": 63.5,
+   "label": "A Lingerer at a grave",
+   "note": "A Crossing: they won't leave till you've found whose grave it is. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ob-2",
+   "code": "OB",
+   "e": 30.5,
+   "n": 63,
+   "label": "An Obol cache in an open grave",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-11",
+   "code": "DK",
+   "e": 66.5,
+   "n": 41.5,
+   "label": "A landing under the bell tower",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-4",
+   "code": "RU",
+   "e": 75,
+   "n": 54,
+   "label": "A drowned bell tower, leaning",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "iw-1",
+   "code": "IW",
+   "e": 75,
+   "n": 50,
+   "label": "An illusory wall in the tower's base",
+   "note": "Struck, it fades: the Ember behind it. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "em-1",
+   "code": "EM",
+   "e": 75,
+   "n": 54.5,
+   "label": "An Ember",
+   "note": "Behind the illusory wall: one more Healing charge, for good. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-12",
+   "code": "DK",
+   "e": 87,
+   "n": 19,
+   "label": "A landing on the reef",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "hk-1",
+   "code": "HK",
+   "e": 90,
+   "n": 26,
+   "label": "Gate: a reef of wreckage across the way east",
+   "note": "Hook over from the reef's post to the Orchard's (the Hook: the Anchoress's). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "hp-1",
+   "code": "HP",
+   "e": 96.2,
+   "n": 19.3,
+   "label": "Hook post on the reef",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-13",
+   "code": "RK",
+   "e": 93.5,
+   "n": 8,
+   "label": "The reef's rocks",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-14",
+   "code": "RK",
+   "e": 94,
+   "n": 12.5,
+   "label": "The reef's rocks",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-15",
+   "code": "RK",
+   "e": 93,
+   "n": 26,
+   "label": "The reef's rocks",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "rk-16",
+   "code": "RK",
+   "e": 93.5,
+   "n": 31,
+   "label": "The reef's rocks",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "hp-2",
+   "code": "HP",
+   "e": 104.8,
+   "n": 19.3,
+   "label": "Hook post on the Orchard's island",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ae-3",
+   "code": "AE",
+   "e": 120,
+   "n": 19,
+   "label": "The Orchard of Last Autumn",
+   "yaw": 90,
+   "note": "East, its amber lanterns. Beyond the reef: needs the Hook. Walked through, you cross into it (for now its lab, Lab_Orchard). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-14",
+   "code": "LT",
+   "e": 117.5,
+   "n": 22.5,
+   "label": "An amber lantern",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lt-15",
+   "code": "LT",
+   "e": 117.5,
+   "n": 15.5,
+   "label": "An amber lantern",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-13",
+   "code": "DK",
+   "e": 50,
+   "n": -43.5,
+   "label": "The sunken chapel's landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-5",
+   "code": "RU",
+   "e": 66,
+   "n": -36.5,
+   "label": "A chapel, half sunk",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "la-1",
+   "code": "LA",
+   "e": 57.5,
+   "n": -41,
+   "label": "Laden at its door",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "la-2",
+   "code": "LA",
+   "e": 70.5,
+   "n": -43,
+   "label": "Laden",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ws-1",
+   "code": "WS",
+   "e": 66.5,
+   "n": -34.5,
+   "label": "A Warm Stone",
+   "note": "Inside the chapel, in the dry end. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ob-3",
+   "code": "OB",
+   "e": 61,
+   "n": -34,
+   "label": "An Obol cache",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-14",
+   "code": "DK",
+   "e": 26,
+   "n": -64.5,
+   "label": "A landing on the sandbar",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "lg-2",
+   "code": "LG",
+   "e": 25.5,
+   "n": -71,
+   "label": "A Lingerer, alone on the sandbar",
+   "note": "Rowed to the Far shore, a Crossing. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-15",
+   "code": "DK",
+   "e": 75.5,
+   "n": -65.5,
+   "label": "The lighthouse's landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "ru-6",
+   "code": "RU",
+   "e": 85,
+   "n": -72.5,
+   "label": "The lighthouse, dark",
+   "note": "Climbed, its lamp lit one day: a light toward the Far shore. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "dk-16",
+   "code": "DK",
+   "e": 100,
+   "n": -95.5,
+   "label": "The Far shore's landing",
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "far-1",
+   "code": "FAR",
+   "e": 110,
+   "n": -101,
+   "label": "The Far shore's light",
+   "note": "South-east, out in the dark: Crossings row here (a Lingerer goes on into its light). Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
   }
  ],
  "notes": [
@@ -1118,14 +1367,14 @@
    "n": -73.0
   },
   {
-   "text": "Deep water everywhere that isn't floor: rowed freely.\nMist thickens towards the edges (~300 x 300 m)",
-   "e": 0.0,
-   "n": -75.0
-  },
-  {
    "text": "The camera looks north: nothing tall south of\na landing or a path",
    "e": 80.0,
    "n": -20.0
+  },
+  {
+   "text": "The blueprint (2026-12-03): every island grown.\nWest: the reeds, the Sunken Stair (the Drowned City).\nNorth: the whirlpool, the channel up the current (the Hall).\nEast: the reef (the Hook) and the Orchard's gate.\nSouth-east: the chapel, the sandbar, the lighthouse, the Far shore",
+   "e": 0,
+   "n": -95
   }
  ],
  "props": [
@@ -1137,6 +1386,196 @@
    "yaw": 20,
    "scale": 0.85,
    "note": "Placed by Claude (2026-11-30, the map editor, its first prop): crates and a barrel by the merchant's shack, the respite's trade"
+  },
+  {
+   "id": "prop-2",
+   "model": "Environment/signpost",
+   "e": 31.5,
+   "n": 57.5,
+   "yaw": 8,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-3",
+   "model": "Environment/signpost",
+   "e": 33.5,
+   "n": 61,
+   "yaw": 354,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-4",
+   "model": "Environment/signpost",
+   "e": 36.5,
+   "n": 56.5,
+   "yaw": 14,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-5",
+   "model": "Environment/signpost",
+   "e": 37.5,
+   "n": 60.5,
+   "yaw": 357,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-6",
+   "model": "Environment/signpost",
+   "e": 41.5,
+   "n": 57.5,
+   "yaw": 10,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-7",
+   "model": "Environment/signpost",
+   "e": 43,
+   "n": 61.5,
+   "yaw": 348,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-8",
+   "model": "Environment/signpost",
+   "e": 35,
+   "n": 64.5,
+   "yaw": 5,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-9",
+   "model": "Environment/signpost",
+   "e": 29.5,
+   "n": 60,
+   "yaw": 351,
+   "scale": 0.9,
+   "note": "A grave's wooden marker. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-10",
+   "model": "Environment/ruined_wall_short",
+   "e": 27.5,
+   "n": 55,
+   "yaw": 4,
+   "note": "The graveyard's low wall. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-11",
+   "model": "Environment/ruined_wall_short",
+   "e": 52.5,
+   "n": 57.5,
+   "yaw": 96,
+   "note": "The graveyard's low wall. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-12",
+   "model": "Environment/last_hour_props_great_bell",
+   "e": 81.5,
+   "n": 47.5,
+   "yaw": 40,
+   "scale": 0.8,
+   "note": "Its bell, fallen. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-13",
+   "model": "Environment/hub_gen_wreck",
+   "e": 95,
+   "n": 5.5,
+   "yaw": 30,
+   "scale": 0.7,
+   "u": -0.2,
+   "note": "Wreckage on the reef. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-14",
+   "model": "Environment/hub_gen_wreck",
+   "e": 95.5,
+   "n": 33,
+   "yaw": 150,
+   "scale": 0.6,
+   "u": -0.2,
+   "note": "Wreckage on the reef. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-15",
+   "model": "Environment/orchard_wall_long",
+   "e": 120,
+   "n": 25,
+   "yaw": 90,
+   "note": "The orchard's wall, either side of its gate. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-16",
+   "model": "Environment/orchard_wall_long",
+   "e": 120,
+   "n": 17,
+   "yaw": 90,
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-17",
+   "model": "Environment/orchard_tree_apple_old",
+   "e": 108,
+   "n": 23.5,
+   "yaw": 20,
+   "note": "An old apple tree. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-18",
+   "model": "Environment/orchard_tree_apple_old",
+   "e": 110.5,
+   "n": 13.5,
+   "yaw": 140,
+   "note": "An old apple tree. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-19",
+   "model": "Environment/orchard_tree_apple_old",
+   "e": 114.5,
+   "n": 25,
+   "yaw": 260,
+   "note": "An old apple tree. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-20",
+   "model": "Environment/orchard_props_basket",
+   "e": 112,
+   "n": 21.5,
+   "yaw": 30,
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-21",
+   "model": "Environment/orchard_props_apples",
+   "e": 109.5,
+   "n": 16.5,
+   "yaw": 0,
+   "note": "Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-22",
+   "model": "Environment/hub_gen_cargo",
+   "e": 79.5,
+   "n": -77.5,
+   "yaw": 200,
+   "scale": 0.8,
+   "note": "Crates washed up. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
+  },
+  {
+   "id": "prop-23",
+   "model": "Environment/far_light",
+   "e": 110.5,
+   "n": -101.5,
+   "yaw": 0,
+   "note": "Its light. Blueprint by Claude (2026-12-03, the user: 'create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the entrances to the various biomes')"
   }
  ],
  "terrain": []

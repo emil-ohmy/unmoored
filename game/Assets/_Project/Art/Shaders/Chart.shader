@@ -42,9 +42,9 @@ Shader "MyGame/Chart"
             float4 _Boat;        // heading x, z (unit); fade of the glyph; 1: on foot (a dot, not a hull)
             float4 _YouAt;       // where you are (e, n); the glyph's size (disc units)
             float _Far;          // the ids' distance channel's full scale (m)
-            float _Reveal[8];    // per island: 0 hidden .. 1 fully inked
-            float4 _RevealFrom[8]; // where it was found (e, n), how far its ink has to spread (m)
-            float _Glow[8];      // per island: the gold on its coast once found (fades)
+            float _Reveal[32];    // per island: 0 hidden .. 1 fully inked
+            float4 _RevealFrom[32]; // where it was found (e, n), how far its ink has to spread (m)
+            float _Glow[32];      // per island: the gold on its coast once found (fades)
             float4 _Wake[12];    // e, n, age 0..1 (1: gone)
 
             Varyings vert(Attributes v)
@@ -101,7 +101,7 @@ Shader "MyGame/Chart"
                     float4 ids = SAMPLE_TEXTURE2D(_Ids, chart_point_clamp_sampler, cuv);
                     int id = (int)round(ids.r * 255);
                     float shore = ids.g * _Far;
-                    if (id > 0 && id <= 8)
+                    if (id > 0 && id <= 32)
                     {
                         int k = id - 1;
                         float4 art = SAMPLE_TEXTURE2D(_Art, sampler_Art, cuv);

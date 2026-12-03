@@ -97,10 +97,11 @@ game/Assets/_Project/
                                   The tutorial is the voice (VoiceLine: VOICE markers, "line / hint", *marked* words in
                                   pale gold: UiKit.Info). The Mourner (mourner.py, Mourner) guards the hidden way (MRN)
   Scenes/Lab_HubLayout.unity      the Hub, the level (Build Lab (The Hub, the level)): from Levels/the_hub.json, ~300 x 300 m
-                                  of still water and islands, rowed freely, built in increments (so far: the Ferryman's isle,
-                                  the respite, the merchant's rock). hub_drawn.py grows the islands round the level's floors
+                                  of still water and islands, rowed freely (since 2026-12-03 every island in the file grown: the
+                                  blueprint, see docs/notes/map-editor.md; the Areas' ways in, AE: walked through into their
+                                  scenes). hub_drawn.py grows the islands round the level's floors
                                   (shingle shores, turf, worn ways: the ground: MyGame/Ground ("_Ground" materials: what it is per vertex, crisp edges and its detail per pixel); a raised square walled round and flagged, its steps;
-                                  BUILT says which islands so far) and scatters what grows (hub_foliage: asphodel, poppies,
+                                  a floor's name and look say what its island is called and is like) and scatters what grows (hub_foliage: asphodel, poppies,
                                   grass, ferns, willows, cypresses, dead trees, reeds, lilies) into the_hub.spots.json;
                                   MainSceneBuilder.HubLayout places it all (his hut: ferryman_hut.py, its things hut_gen.py, where ferryman_hut.places.json says; the ruins: hub_ruins; the merchant's rescue:
                                   MerchantRescue; the lamps lit with the square's lantern: LitWithPost; the low growth bends from you and the boat and rustles: FoliageSway; trees and stumps are solid; while rowing, the chart: ChartMap, its ink baked by tools/blender/chart.py into Art/Textures/hub_chart*.png). The water goes with the camera (WaterFollow); rowing, the camera leads the

@@ -137,6 +137,49 @@ adjusts it by hand with the real assets, Claude fine-tunes what they placed.**
     the post moved and a Laden placed are in the file and rebuilt (the post where it was moved, the Laden alive).
     HoldLayoutTests and HubLayoutTests pass.
 
+## The Hub's blueprint (2026-12-03)
+
+The user: "create some islands here, as a blueprint, which I can edit later. Make them interesting. Also add the
+entrances to the various biomes (those will not be part of the overworld, but we need the entrances)". The old far-out
+draft of 2026-11-18 was drawn in (to about 240 x 240 m) and redrawn; **every island in the file is grown now**
+(hub_drawn's BUILT is gone). 21 islands on the chart (ChartMap and MyGame/Chart take up to 32; chart.py bakes each
+island over its own box). Round the oar's open water:
+- **West** (open from the start): the Reed Shallows (marsh, Drowned in the water), **the Sunken Stair** (a corner of the
+  Drowned City: a paved square up a flight of steps, the city's way in at its north edge: hub_ruins' new
+  `drowned_arch`, teal lamps), the Stilt Houses (marsh, two houses, an archer, a Ferry Nail, a Keepsake), the Hidden Cove
+  (a ring of rocks open to the north, a Charm).
+- **North** (the Stroke): the Eye of the Whirlpool (eight currents pouring out round it, a great Obol cache), the channel
+  between the West and East Walls (cliffs, top 4.8) with **a current pouring south** (CU, 5.6 m/s: the boat rows 5), **the
+  Clock Quay** at its head with **the Hall's gatehouse** (last_hour_gatehouse, turned so its passage runs north).
+- **North-east**: the Isle of Graves (asphodel, cypresses, grave markers, a mortuary chapel, the Kept, a Lingerer), the
+  Drowned Bell Tower (the old tower's three storeys; an illusory wall, an Ember).
+- **East** (the Hook): the North and South Cliffs either side of the strait, **the Reef** (a landing, a hook post; RK and
+  wreckage across the strait), **the Orchard's Gate** (no landing: hooked to from the reef; the orchard wall's gate,
+  apple trees, amber lamps).
+- **South and south-east**: the Sunken Chapel (marsh, two Laden, a Warm Stone), the Sandbar (a Lingerer), the Lighthouse
+  (the tower, crates), the Far Shore (its light).
+
+How it's built:
+- A floor's **`name`** names its island (the chart, the landing's name as you step ashore: an AreaEntrance by each
+  landing); its **`look`**: turf (default), rock, marsh (low and wet: mud through the turf, reeds onto it, willows),
+  sand (all shingle), graves (asphodel, cypresses and dead trees, no willows or poppies), lush (greener turf). A floor
+  3 m or more high is a cliff (rock). **Each floor's `top` is its own height** (the nearest floor's). The Level Editor's
+  Terrain tab edits name and look in a floor's panel.
+- **AE** (an Area's way in): its label names the Area (Drowned, Orchard, Hall: `MainSceneBuilder.Areas`, with each gate's
+  model, its turn and where its passage is in the model); its yaw is the way on; the gate, a light and motes in the
+  Area's colour, and a **SceneExit** into the Area's scene (their labs for now: Lab_DrownedCity, Lab_Orchard,
+  Lab_LastHour; no way back yet). **LT** labels with teal / amber / gold light in the Areas' colours.
+- **CU** (fast water): a Current 14 x 12 m running the way its yaw faces.
+- **RU** labelled "tower" or "lighthouse": the old tower's three storeys (tower_ground, _middle, _top), square unless
+  turned; a wider clearing round it (hub_drawn).
+- **Any marker the Hub doesn't build yet** (Lingerers, Keepsakes, Charms, Obol caches, Kept, gates' markers, the Far
+  shore's light...): a labelled handle (◇) where it is, so the editor shows and moves it.
+- Tests: HubLayoutTests `TheAreasWaysIn_EachLeadsIntoItsArea_ThroughItsGate` (one way into each Area's scene, walked
+  into from before its gate; no landing on the Orchard's island, the reef's and its hook posts),
+  `TheHallsChannel_ItsCurrent_IsTooStrongToRow`; the chart tests count the "?" within reach.
+- Not yet: the islands' own set pieces where the Hub has none (graves, the Far shore's light, a lighthouse lamp to
+  light, the whirlpool's look), a way back from the Areas, the Kept and Lingerers built in the Hub.
+
 ## Claude's blueprint workflow
 
 1. Claude drafts or changes a level in its file (`Levels/<level>.json`): floors, markers (with notes saying why), props

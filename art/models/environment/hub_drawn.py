@@ -3,9 +3,11 @@
 that isn't floor is deep water, rowed freely), not taken literally: each shore wanders, shingle slopes into the water,
 turf on top in patches, worn ways between the places on it (its landing, its buildings, its lantern).
 
-Built in increments (the user's, 2026-11-18): only the islands holding one of BUILT's markers so far: the Ferryman's
-isle (HUT: you come up into his hut), the respite (MP: its lantern on the old square) and the merchant's islet (WRK: his
-wreck). The rest of the level's floors wait.
+Built in increments (the user's, 2026-11-18): at first only the Ferryman's isle, the respite and Small Rock. Since
+2026-12-03 (the user: "create some islands here, as a blueprint, which I can edit later") every island in the file is
+grown. A floor can say what its island is called on the chart (`name`) and what it's like (`look`: turf, the default;
+rock; marsh, low and wet, reeds and willows; sand, a bar of shingle; graves, asphodel and cypresses; lush, greener
+turf); its `top` is its own height (a cliff's 4.8 stands sheer from the water).
 
 How floors read:
 - top 0.5: ground (the quay's level); a narrow path (3.5 m or less) at 0.5 is a jetty of planks over the water (the
@@ -13,7 +15,8 @@ How floors read:
   it (a beach is no place to moor: the boat runs aground);
 - top 2.4: raised ground: a round or rect is an old paved square, walled round (a retaining wall of the hamlet's
   stone, its foot on the ground below); a path at 2.4 is the steps up to it, cheeked either side;
-- an island holding the merchant's wreck (WRK) is bare rock: no turf, its top rough.
+- an island holding the merchant's wreck (WRK), or with a floor of look "rock" or 3 m or more high, is bare rock: no
+  turf, its top rough.
 Everything else is generated round the markers (kept clear of what stands on them; the ground levelled under each
 building): the ways (worn earth between the places: a spanning tree of them), and the growing things (hub_foliage:
 grass, asphodel, poppies, ferns, bushes, willows by the shore, cypresses, dead trees; reeds and lilies in the
@@ -38,7 +41,7 @@ SPOTS = LEVEL.replace(".json", ".spots.json")
 TEXTURES = os.path.normpath(os.path.join(HERE, "..", "..", "..", "game", "Assets", "_Project", "Art", "Textures"))
 CHART_NAMES = {"ferryman": "The Ferryman's Isle", "respite": "The Waiting Hamlet", "rock": "Small Rock"}   # (the merchant's: "Small Rock" since 2026-11-26, the user's name; was "The Merchant's Rock")
 
-BUILT = ("HUT", "MP", "WRK")  # this increment's islands: those holding one of these
+LOOKS = ("turf", "rock", "marsh", "sand", "graves", "lush")   # (a floor's `look`: what its island is like)
 # Small Rock's generated rock formations (hub_gen.py's rock_<kind>): only those made 3D so far (TRELLIS.2's quota ran
 # out after the stack, 2026-11-26: the cluster, shelf and spire come in as they're meshed)
 FORMATION_KINDS = [kind for kind in ("stack", "cluster", "shelf", "spire")
@@ -51,13 +54,16 @@ SHORE = 2.2                   # the shingle: from this far inland of the shore l
 TILE = 16.0                   # the ground in tiles this size (each lit by the lights near it)
 CLEAR = {"HUT": 7.0, "RU": 5.0, "MP": 3.0, "BN": 1.6, "ME": 3.0, "LT": 1.2, "DK": 3.5, "BOAT": 3.0, "WRK": 4.5,
          "LG": 3.0, "START": 2.0, "SEAL": 1.0, "RW": 3.5, "CG": 2.2, "LA": 1.5, "AR": 1.5,
-         "FIRE": 2.6, "HP": 2.4, "WS": 1.2, "SM": 4.2}  # (kept clear of growing things; the bonfire and the logs round it, 2026-11-26; a hook post's pull and landing, a Warm Stone)
+         "FIRE": 2.6, "HP": 2.4, "WS": 1.2, "SM": 4.2,
+         "AE": 4.5, "FAR": 3.0, "KP": 1.5, "CH": 1.0, "EM": 1.0, "OB": 1.2, "FN": 1.0, "HB": 1.0, "KS": 1.0, "CV": 2.0,
+         "IW": 2.0, "PP": 1.0, "RT": 1.0}   # (2026-12-03: the Areas' gates, the Far shore, the finds)  # (kept clear of growing things; the bonfire and the logs round it, 2026-11-26; a hook post's pull and landing, a Warm Stone)
 SEGMENT, LANDING = 4.76, 3.2  # (a jetty's walk piece, with its gap; its landing's length: the builder's jetty.py pieces)
 LEVELLED = {"PIER": (2.2, 2.2), "HUT": (6.7, 3.7), "RU": (6.0, 6.0), "MP": (2.6, 2.6), "BN": (1.2, 1.2), "ME": (1.8, 1.8), "LT": (0.8, 0.8),
-            "LG": (2.0, 2.0), "RW": (3.0, 3.0), "CG": (1.6, 1.6), "LA": (1.2, 1.2), "AR": (1.2, 1.2), "SM": (3.0, 2.6)}   # (the ground made flat under them: half-sizes, e and n)
+            "LG": (2.0, 2.0), "RW": (3.0, 3.0), "CG": (1.6, 1.6), "LA": (1.2, 1.2), "AR": (1.2, 1.2), "SM": (3.0, 2.6),
+            "AE": (3.2, 3.2)}   # (the ground made flat under them: half-sizes, e and n)
 HUT_AT = (0.0, 0.0)  # (where the Ferryman's hut stands: set as the level is read)
 RESPITE_AT = (0.0, 0.0)  # (the respite's lantern: his jetty's boat moors facing it)
-PLACES = ("HUT", "RU", "MP", "ME", "LG", "BN")     # (the ways join these, the landings and the steps)
+PLACES = ("HUT", "RU", "MP", "ME", "LG", "BN", "AE")     # (the ways join these, the landings and the steps)
 
 
 # ---------------------------------------------------------------- the level
@@ -99,6 +105,12 @@ def level():
     return floors, marks
 
 
+def slug(text):
+    """A name as a place's key ("The Bell Tower" -> "bell_tower"): what a save remembers it charted by."""
+    words = [w for w in "".join(c.lower() if c.isalnum() else " " for c in text).split() if w not in ("the", "a", "an", "of")]
+    return "_".join(words)
+
+
 def jetty(f):
     return f["type"] == "path" and f["width"] <= 3.5 and abs(f["top"] - GROUND) < 0.05
 
@@ -112,7 +124,11 @@ def raised(f):
 
 
 def land(f):
-    return 0.0 < f["top"] < 3.0 and not jetty(f)
+    return 0.0 < f["top"] and not jetty(f)
+
+
+def cliff(f):
+    return f["type"] != "path" and f["top"] >= 3.0
 
 
 def sd(f, E, N, rounded=False):
@@ -161,7 +177,7 @@ def extent(f):
 
 
 def islands(floors, marks):
-    """The floors in islands (those that touch), each with its markers; only BUILT's."""
+    """The floors in islands (those that touch), each with its markers: every island with land in it."""
     n = len(floors)
     parent = list(range(n))
 
@@ -195,13 +211,17 @@ def islands(floors, marks):
         if best:
             nearest[idx] = best[1]
     out = []
-    built = {key for key in groups if any(marks[idx]["code"] in BUILT for idx in nearest if nearest[idx] == key)}
-    # (an islet off a built island, with something on it, is built with it, as rocky as it: 2026-11-26, the Hook's islet
-    # off Small Rock and its Warm Stone)
+    built = {key for key, fl in groups.items() if any(land(f) for f in fl)}
+
+    # (an islet off an island, small, with no landing of its own, is part of it, as rocky as it: 2026-11-26, the Hook's
+    # islet off Small Rock and its Warm Stone)
+    def small(fl):
+        ext = [extent(f) for f in fl]
+        return max(max(x[1] for x in ext) - min(x[0] for x in ext), max(x[3] for x in ext) - min(x[2] for x in ext)) <= 8.0
     for key, fl in groups.items():
-        if key in built or not any(nearest.get(idx) == key for idx in nearest):
+        if key not in built or not small(fl) or any(marks[idx]["code"] == "DK" for idx in nearest if nearest[idx] == key):
             continue
-        for other in list(built):
+        for other in [o for o in built if o != key and o not in satellite_of and not small(groups[o])]:
             gap = min(float(np.min(sd(f, *np.meshgrid(*[np.linspace(lo, hi, 24) for lo, hi in ((extent(g)[0], extent(g)[1]), (extent(g)[2], extent(g)[3]))]))))
                       for f in groups[other] for g in fl)
             if gap < SATELLITE:
@@ -214,7 +234,12 @@ def islands(floors, marks):
         mine = [mk for idx, mk in enumerate(marks) if nearest.get(idx) == key]
         if key in built:
             kin = [mk for idx, mk in enumerate(marks) if nearest.get(idx) in (key, satellite_of.get(key))]
-            out.append(dict(floors=fl, marks=mine, box=box, rocky=any(mk["code"] == "WRK" for mk in kin), satellite=key in satellite_of))
+            kin_floors = fl + (groups[satellite_of[key]] if key in satellite_of else [])
+            look = next((f["look"] for f in kin_floors if f.get("look") in LOOKS), "turf")
+            rocky = any(mk["code"] == "WRK" for mk in kin) or look == "rock" or any(cliff(f) for f in kin_floors)
+            name = next((f["name"] for f in fl if f.get("name")), "")
+            out.append(dict(floors=fl, marks=mine, box=box, rocky=rocky, satellite=key in satellite_of,
+                            look="rock" if rocky else look, name=name))
     return out
 
 
@@ -226,6 +251,8 @@ class Island:
         self.marks = data["marks"]
         self.box = data["box"]
         self.rocky = data["rocky"]
+        self.look = data.get("look", "turf")
+        self.title = data.get("name", "")   # (its name on the chart, from its floors)
         rng = np.random.default_rng(seed)
         size = min(min(x[1] - x[0], x[3] - x[2]) for x in (extent(f) for f in self.floors if land(f)))
         self.waves = [(rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi), wl, amp)
@@ -233,6 +260,8 @@ class Island:
         self.lumps = [(rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi), wl, amp)
                       for wl, amp in (((8.0, 0.36), (3.6, 0.16), (1.8, 0.04)) if self.rocky else ((9.0, 0.07), (4.0, 0.035)))]
         self.lands = [f for f in self.floors if land(f)]
+        # (the floors whose own height the ground takes: not the raised squares or their steps)
+        self.plain = [f for f in self.lands if not raised(f) and not steps(f)] or self.lands
         self.high = [f for f in self.floors if raised(f)]
         self.stairs = [f for f in self.floors if steps(f)]
         self.jetties = [f for f in self.floors if jetty(f)]
@@ -274,10 +303,16 @@ class Island:
             dist = np.hypot(E - mk["e"], N - mk["n"])
             damp = np.minimum(damp, np.clip((dist - 5.0) / 7.0, 0.15, 1.0))
         d = d0 + self.noise(self.waves, E, N) * damp
+        # Each floor's own height (2026-12-03: a cliff stands at its top, a marsh lies low): the nearest floor's.
+        if len(self.plain) == 1:
+            base = np.full(np.shape(E), float(self.plain[0]["top"]))
+        else:
+            nearest_floor = np.argmin(np.stack([sd(f, E, N, rounded=True) for f in self.plain]), axis=0)
+            base = np.array([float(f["top"]) for f in self.plain])[nearest_floor]
         sq = np.min([sd(f, E, N) for f in self.high], axis=0) if self.high else np.full(np.shape(E), 99.0)
         d = np.minimum(d, sq - 1.6)  # (the squares stand on land, a step of ground round their walls)
         lump = self.noise(self.lumps, E, N)
-        top = GROUND + ((lump * 1.1 + 0.45) if self.rocky else lump) * np.clip(-d / 3.0, 0, 1)  # (rock: rounded swells)
+        top = base + ((lump * 1.1 + 0.45) if self.rocky else lump) * np.clip(-d / 3.0, 0, 1)  # (rock: rounded swells)
         # Levelled under what stands (its own height: the ground's, or the raised square's).
         level = np.zeros(np.shape(E))
         for mk in self.marks:
@@ -285,7 +320,7 @@ class Island:
                 he, hn = LEVELLED[mk["code"]]
                 q = np.maximum(np.abs(E - mk["e"]) - he, np.abs(N - mk["n"]) - hn)
                 level = np.maximum(level, np.clip(1.0 - q / 1.5, 0, 1))
-        top = top * (1 - level) + GROUND * level
+        top = top * (1 - level) + base * level
         # The terrain stamps' heights (the map editor's), in the order they were brushed.
         for s in getattr(self, "stamps", []):
             k = s.get("kind")
@@ -297,9 +332,9 @@ class Island:
             elif k == "lower":
                 top = top - w * s.get("amount", 0.5)
             elif k == "flatten":
-                top = top + (s.get("u", GROUND) - top) * w
+                top = top + (s["u"] - top) * w if "u" in s else top + (base - top) * w
             else:
-                top = top + (GROUND - top) * w * min(1.0, s.get("amount", 1.0))
+                top = top + (base - top) * w * min(1.0, s.get("amount", 1.0))
         # The shore: shingle down to the waterline, on under the water to wading depth, then a drop.
         s = np.clip((d + SHORE) / SHORE, 0, 1)
         shingle = top + (0.02 - top) * (1 - (1 - s) ** 1.6)
@@ -348,6 +383,8 @@ def ways(isle):
             nodes.append((mk["e"], mk["n"] - 1.5))
         elif mk["code"] == "SM":
             nodes.append((mk["e"], mk["n"] - 3.2))  # (before its open front, south: the smithy, 2026-11-30)
+        elif mk["code"] == "AE":
+            nodes.append((mk["e"], mk["n"]))  # (an Area's way in: the way leads to its gate, 2026-12-03)
         elif mk["code"] == "DK":
             nodes.append(ashore(isle, mk["e"], mk["n"]))
     for fl in isle.flights:
@@ -527,13 +564,19 @@ def ground(isle, lines, name):
     way = smoothstep(1.15, 0.45, W + jag) * (0.75 if isle.rocky else 1.0)   # (a rocky island's too since 2026-11-26: fainter)
     if isle.rocky:
         shingle = smoothstep(-0.9, 0.3, D + jag)
+    elif isle.look == "sand":
+        shingle = np.ones(E.shape)   # (a bar of shingle, all of it)
     else:
         shingle = smoothstep(-SHORE - 0.5, -SHORE + 0.7, D + jag * 2)
+    if isle.look == "marsh":
+        # (low and wet: bare mud breaking through the turf in pools of it)
+        mud = smoothstep(0.25, 0.65, soft_noise(E2, N2, (7.0, 3.3), seed + 3) * 0.5 + 0.5) * 0.9
+        way = np.maximum(way, mud)
     base = (np.ones(E.shape) if isle.rocky   # (all rock: the turf in its hollows read as poison green, the user, 2026-11-26)
             else np.where((SQ < 0.25) | ST, 0.5, 0.0))
     gy, gx = np.gradient(U, STEP)
     # (B: how much greener its turf, less bare earth: the respite's, the island with the lantern, 2026-11-30)
-    green = np.full(E.shape, GREENER if any(mk["code"] == "MP" for mk in isle.marks) else 0.0)
+    green = np.full(E.shape, GREENER if any(mk["code"] == "MP" for mk in isle.marks) or isle.look == "lush" else 0.0)
     # The terrain stamps' paint (the map editor's): what the ground is, brushed on.
     way, shingle, base = np.array(way, float), np.array(shingle, float), np.array(base, float)
     for s in getattr(isle, "stamps", []):
@@ -715,7 +758,8 @@ def growth(isle, lines, rng):
     """The growing things and the rocks: (model, e, n, u, yaw, scale)."""
     out = []
     e0, e1, n0, n1 = isle.box
-    blocked = [(mk["e"], mk["n"], CLEAR[mk["code"]]) for mk in isle.marks if mk["code"] in CLEAR]
+    blocked = [(mk["e"], mk["n"], CLEAR[mk["code"]] + (3.0 if mk["code"] == "RU" and any(w in mk["label"].lower() for w in ("tower", "lighthouse")) else 0.0))
+               for mk in isle.marks if mk["code"] in CLEAR]   # (a tower's walls stand 3.5 m out: a wider clearing, 2026-12-03)
     tall_free = [(mk["e"], mk["n"]) for mk in isle.marks if mk["code"] in PLACES or mk["code"] in ("DK", "LT")]
     for line in lines:
         tall_free += line[::4]
@@ -763,9 +807,10 @@ def growth(isle, lines, rng):
                 # In the water: reeds in the shallows, lilies further out, rocks at the shore.
                 if not clear(e, n, 2.5):
                     continue
-                if d < 1.6 and k < (0.05 if isle.rocky else 0.16):
+                marsh = isle.look == "marsh"
+                if d < (3.2 if marsh else 1.6) and k < (0.05 if isle.rocky else 0.45 if marsh else 0.16):
                     out.append(("reeds", e, n, 0.0, yaw, rng.uniform(0.8, 1.2)))
-                elif 1.8 < d < 6 and k < (0.0 if isle.rocky else 0.025):
+                elif 1.8 < d < 6 and k < (0.0 if isle.rocky else 0.12 if marsh else 0.025):
                     out.append(("lilies", e, n, 0.0, yaw, rng.uniform(0.8, 1.3)))
                 elif d < 2.5 and k < (0.09 if isle.rocky else 0.012):
                     # (a rocky island's: sea stacks, spires and boulders standing in its shallows)
@@ -801,14 +846,35 @@ def growth(isle, lines, rng):
                 elif k < 0.38:
                     out.append(("grass", e, n, u, yaw, rng.uniform(0.5, 0.8)))
                 continue
+            if isle.look == "sand":
+                # (a bar of shingle: a dead tree now and then, a tuft of grass)
+                if k < 0.012 and far_from_trees(e, n, 10):
+                    trees.append((e, n))
+                    out.append(("dead", e, n, u, yaw, rng.uniform(0.7, 0.95)))
+                elif k < 0.08:
+                    out.append(("grass", e, n, u, yaw, rng.uniform(0.6, 0.9)))
+                continue
+            if isle.look == "marsh":
+                # (low and wet: reeds up out of the water onto it, willows, a dead tree, ferns and long grass; no flowers)
+                if k < 0.05 and not shades_a_way(e, n) and w > 3.0 and far_from_trees(e, n, 7):
+                    trees.append((e, n))
+                    out.append(("willow" if rng.random() < 0.7 else "dead", e, n, u, yaw, rng.uniform(0.85, 1.15)))
+                elif d > -3.5 and k < 0.30:
+                    out.append(("reeds", e, n, u - 0.05, yaw, rng.uniform(0.8, 1.2)))
+                elif k < 0.40:
+                    out.append(("fern", e, n, u, yaw, rng.uniform(0.8, 1.2)))
+                elif k < 0.75:
+                    out.append(("grass", e, n, u, yaw, rng.uniform(0.9, 1.4)))
+                continue
+            graves = isle.look == "graves"
             mead = meadow(e, n)
             # Trees: willows near the water, cypresses and dead trees inland; never just south of a way or a house.
             if k < 0.05 and not shades_a_way(e, n) and w > 3.0 and clear(e, n, 2.0):
-                if d > -9 and far_from_trees(e, n, 7):
+                if d > -9 and far_from_trees(e, n, 7) and not graves:
                     trees.append((e, n))
                     out.append(("willow", e, n, u, yaw, rng.uniform(0.9, 1.15)))
                     continue
-                if d < -9 and far_from_trees(e, n, 9):
+                if (d < -9 or graves) and far_from_trees(e, n, 6 if graves else 9):
                     trees.append((e, n))
                     out.append(("cypress" if rng.random() < 0.65 else "dead", e, n, u, yaw, rng.uniform(0.85, 1.1)))
                     continue
@@ -823,7 +889,8 @@ def growth(isle, lines, rng):
             elif k < 0.40 + 0.05 * (1 - mead):
                 s = rng.uniform(0.8, 1.1)
                 if flower_kept(e, n):
-                    out.append(("poppies", e, n, u, yaw, s))
+                    # (the isle of graves: asphodel, the flower of the dead, not poppies)
+                    out.append(("asphodel" if graves else "poppies", e, n, u, yaw, s))
             elif k < 0.70:
                 out.append(("grass", e, n, u, yaw, rng.uniform(0.8, 1.3)))
             elif k < 0.76:
@@ -880,7 +947,11 @@ def build():
         isle.stamps = [s for s in stamps if b[0] - s["r"] <= s["e"] <= b[1] + s["r"] and b[2] - s["r"] <= s["n"] <= b[3] + s["r"]]
         name = ("Rock" if isle.rocky else "Isle") + str(k)
         isle.name = name   # (growth reads the ground's rock and turf by it: rockness)
-        place = "rock" if isle.rocky else "ferryman" if any(mk["code"] == "HUT" for mk in isle.marks) else "respite"
+        codes = {mk["code"] for mk in isle.marks}
+        place = ("ferryman" if "HUT" in codes else "respite" if "MP" in codes else "rock" if "WRK" in codes
+                 else slug(isle.title) or f"isle{k}")
+        isle.place = place
+        title = CHART_NAMES.get(place) or isle.title or "An island"
         # The jetties drawn, and a landing stage out to every other landing (its root levelled).
         runs = [(jetty_root(isle, f), f["width"]) for f in isle.jetties]
         for mk in [mk for mk in isle.marks if mk["code"] == "DK"]:
@@ -894,7 +965,7 @@ def build():
         objects += flagstones(isle, name)
         objects += retaining_walls(isle)
         objects += flights(isle)
-        spots["islands"].append(dict(name=name, box=[round(x, 1) for x in isle.box], rocky=isle.rocky))
+        spots["islands"].append(dict(name=name, box=[round(x, 1) for x in isle.box], rocky=isle.rocky, title=title, place=place, look=isle.look))
         for mk in isle.marks:
             d, u, sq, st = isle.fields(np.array([mk["e"]]), np.array([mk["n"]]))
             spot = dict(code=mk["code"], label=mk["label"], e=mk["e"], n=mk["n"], u=round(float(max(u[0], 0.0)), 3), water=bool(d[0] > -0.2))
@@ -935,7 +1006,7 @@ def build():
             want = facing_respite if place == "ferryman" else facing_hut
             side = want if deep(want) > 1.0 else -want
             spots["jetties"].append(dict(start=[round(root[0], 2), round(root[1], 2)], end=[round(end[0], 2), round(end[1], 2)],
-                                         width=width, pieces=pieces, side=side, place=place))
+                                         width=width, pieces=pieces, side=side, place=place, title=title))
         rng = random.Random(500 + k)
         for (model, e, n, u, yaw, s) in growth(isle, lines, rng):
             spots["growth"].append(dict(m=model, e=round(e, 2), n=round(n, 2), u=round(u, 3), yaw=round(yaw, 1), s=round(s, 2)))
@@ -946,6 +1017,7 @@ def build():
             continue
         charted["isles"].append(isle)
         charted["places"].append(place)
+        charted.setdefault("titles", []).append(title)
         charted["marks"].append(isle.marks)
         charted["lines"].append(lines)
     # An islet off a built island is that island on the chart (the Hook's islet off Small Rock: no "?" of its own).
@@ -956,7 +1028,7 @@ def build():
         charted["marks"][k] = charted["marks"][k] + sat.marks
         charted["lines"][k] = charted["lines"][k] + sat_lines
     # The chart you see while rowing (ChartMap): the islands as built, drawn in ink.
-    spots["chart"] = chart.bake(charted["isles"], [CHART_NAMES[p] for p in charted["places"]], charted["places"],
+    spots["chart"] = chart.bake(charted["isles"], charted["titles"], charted["places"],
                                 charted["marks"], charted["lines"], charted["runs"], [(g["m"], g["e"], g["n"], g["s"]) for g in spots["growth"]],
                                 os.path.join(TEXTURES, "hub_chart.png"), os.path.join(TEXTURES, "hub_chart_ids.png"))
     with open(SPOTS, "w", encoding="utf-8", newline="\n") as f:

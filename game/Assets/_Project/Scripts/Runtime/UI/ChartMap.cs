@@ -78,8 +78,9 @@ namespace MyGame
         Vector2 heading = Vector2.up;
         AudioSource voice;
         readonly List<View> views = new List<View>();
-        readonly float[] revealArray = new float[8], glowArray = new float[8];
-        readonly Vector4[] fromArray = new Vector4[8];
+        const int MaxIslands = 32; // (the chart shader's arrays: 2026-12-03, the blueprint's twenty-odd islands; was 8)
+        readonly float[] revealArray = new float[MaxIslands], glowArray = new float[MaxIslands];
+        readonly Vector4[] fromArray = new Vector4[MaxIslands];
         static readonly Color Lettering = UiKit.Hex(0x2a1e14), Parchment = UiKit.Hex(0xd8ccae);
 
         void Awake()
@@ -309,7 +310,7 @@ namespace MyGame
             float now = UiKit.Now;
             if (view.material != null)
             {
-                for (int k = 0; k < 8; k++)
+                for (int k = 0; k < MaxIslands; k++)
                 {
                     int slot = k;
                     int i = System.Array.FindIndex(islands, x => x.id == slot + 1);

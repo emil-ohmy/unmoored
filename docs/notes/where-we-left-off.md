@@ -454,3 +454,11 @@ turned, scaled, deleted with Unity's tools, saved into the level file (the sourc
 Save & Play; a Terrain mode (floors with handles, stamps brushed on, Regrow in Blender ~10-15 s). Everything about it,
 its phases and Claude's blueprint workflow: [map-editor](map-editor.md). Phases 1-6 done and committed on the branch;
 **not yet tried by the user**. Run `LevelEditorChecks` (Assets > MyGame > Level Editor Self-Check) after changing it.
+Pushed 2026-12-01 for the user's laptop (a weekend at the cabin, adjusting the islands there).
+
+**2026-12-03: the Hub's blueprint** (the user: "create some islands here, as a blueprint, which I can edit later. Make
+them interesting. Also add the entrances to the various biomes"): every island in the_hub.json grown, about twenty, and
+the three Areas' ways in (the Sunken Stair's arch west, the Orchard's gate east beyond the reef, the Hall's gatehouse
+north up the current). See [map-editor](map-editor.md), "The Hub's blueprint". **Not yet seen by the user**: ask what
+to keep, move or cut. Once, the editor's "an untouched save changes nothing" failed right after the blueprint was
+written and then passed on every run since: watch for it.

@@ -31,9 +31,11 @@ public static class LevelCatalogue
     // (marker variants: the word in the label the builder reads)
     static readonly Dictionary<string, (string name, string label)[]> Variants = new Dictionary<string, (string, string)[]>
     {
-        { "LT", new[] { ("Lamp, lit", "A street lamp"), ("Lamp, dark (lit with the lantern)", "A street lamp, dark (lit with the lantern)"), ("Lamp, guttering (the merchant's)", "His lamp, guttering") } },
+        { "LT", new[] { ("Lamp, lit", "A street lamp"), ("Lamp, dark (lit with the lantern)", "A street lamp, dark (lit with the lantern)"), ("Lamp, guttering (the merchant's)", "His lamp, guttering"),
+                        ("Lamp, teal (the Drowned City's)", "A teal lantern"), ("Lamp, amber (the Orchard's)", "An amber lantern"), ("Lamp, pale gold (the Hall's)", "A pale gold lantern") } },
+        { "AE", new[] { ("Way into the Drowned City", "The Drowned City"), ("Way into the Orchard", "The Orchard of Last Autumn"), ("Way into the Hall", "The Hall of the Last Hour") } },
         { "FIRE", new[] { ("Bonfire, lit", "A bonfire"), ("Fire pit, cold", "A campfire, cold") } },
-        { "RU", new[] { ("Ruin: house", "A house, empty"), ("Ruin: chapel", "A roofless chapel, empty"), ("Ruin: storehouse", "A storehouse, empty"), ("Ruin: boathouse", "A boathouse, caved in") } },
+        { "RU", new[] { ("Ruin: house", "A house, empty"), ("Ruin: chapel", "A roofless chapel, empty"), ("Ruin: storehouse", "A storehouse, empty"), ("Ruin: boathouse", "A boathouse, caved in"), ("Ruin: a tower", "A tower, empty"), ("Ruin: a lighthouse, dark", "A lighthouse, dark") } },
         { "ME", new[] { ("Merchant, caged", "The merchant, caged"), ("Merchant, at home (her shop)", "The merchant, once rescued") } },
     };
 

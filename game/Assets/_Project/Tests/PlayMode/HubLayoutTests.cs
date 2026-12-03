@@ -189,8 +189,11 @@ namespace MyGame.Tests
         [UnityTest]
         public IEnumerator SmallRock_TheHooksIslet_HoldsAWarmStone_ReachedOnlyByTheHook()
         {
-            var stone = UnityEngine.Object.FindObjectsByType<UpgradePiece>(FindObjectsSortMode.None).Single(u => u.kind == UpgradePiece.Kind.WarmStone);
             float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+            // (the islet's: the Warm Stone nearest Small Rock's hook posts' marker, now the blueprint has others, 2026-12-03)
+            var islet = Marks("WS").First(m => m.label.IndexOf("Hook", System.StringComparison.OrdinalIgnoreCase) >= 0);
+            var stone = UnityEngine.Object.FindObjectsByType<UpgradePiece>(FindObjectsSortMode.None).Where(u => u.kind == UpgradePiece.Kind.WarmStone)
+                .OrderBy(u => Flat(u.transform.position, At(islet))).First();
             var posts = UnityEngine.Object.FindObjectsByType<HookPost>(FindObjectsSortMode.None).Where(p => Flat(p.transform.position, stone.transform.position) < 12f)
                 .OrderByDescending(p => Flat(p.transform.position, stone.transform.position)).ToArray();
             Assert.AreEqual(2, posts.Length, "a hook post on Small Rock and one on the islet");
@@ -397,7 +400,7 @@ namespace MyGame.Tests
         {
             var chart = ChartMap.Instance;
             Assert.IsNotNull(chart, "the chart");
-            Assert.AreEqual(3, chart.islands.Length, "the three islands built");
+            Assert.GreaterOrEqual(chart.islands.Length, 3, "every island built on the chart (the blueprint's, 2026-12-03)");
             Assert.IsTrue(chart.IsCharted("The Ferryman's Isle"), "his isle known from the start");
             Assert.IsFalse(chart.IsCharted("The Waiting Hamlet"), "the respite not yet found");
             Assert.IsFalse(chart.IsCharted("Small Rock"), "nor Small Rock, the merchant's");
@@ -412,7 +415,11 @@ namespace MyGame.Tests
             yield return Until(() => boat.Rowing, 3f);
             yield return Until(() => chart.Alpha >= 1f, 2f);
             Assert.AreEqual(1f, chart.Alpha, "out while rowing");
-            Assert.AreEqual(2, chart.QuestionMarksShown, "a \"?\" on each island not yet found");
+            // (a "?" on each island not yet found within the chart's reach, 3.2 of its radii: with the blueprint's twenty
+            // islands, 2026-12-03, not every one; a band either side for those on its edge)
+            int Unfound(float reach) => chart.islands.Count(i => !chart.IsCharted(i.name) && Vector2.Distance(i.centre, chart.You) < chart.viewRadius * reach);
+            Assert.That(chart.QuestionMarksShown, Is.InRange(Unfound(3.0f), Unfound(3.4f)), "a \"?\" on each island not yet found, within reach");
+            Assert.GreaterOrEqual(chart.QuestionMarksShown, 2, "the respite and Small Rock among them");
 
             for (float t = 0f; t < 30f && !chart.IsCharted("The Waiting Hamlet"); t += Time.deltaTime)
             {
@@ -425,7 +432,7 @@ namespace MyGame.Tests
             yield return Until(() => chart.IsInked("The Waiting Hamlet"), chart.revealSeconds + 1f);
             Assert.IsTrue(chart.IsInked("The Waiting Hamlet"), "its ink spread in");
             yield return new WaitForSeconds(0.5f);
-            Assert.AreEqual(1, chart.QuestionMarksShown, "its \"?\" gone; his rock's still there");
+            Assert.That(chart.QuestionMarksShown, Is.InRange(Unfound(3.0f), Unfound(3.4f)), "its \"?\" gone; the others' still there");
             CollectionAssert.Contains(SaveSystem.Instance.Capture().charted, "The Waiting Hamlet", "the save remembers it");
 
             for (float t = 0f; t < 20f && boat.DockInReach != respite; t += Time.deltaTime)
@@ -619,7 +626,7 @@ namespace MyGame.Tests
             Assert.AreEqual(CharacterScreen.Tab.Map, screen.Current, "on the map");
             Assert.IsNotNull(screen.MapView, "the chart drawn on it");
             Assert.IsTrue(Pause.IsPaused, "the world paused behind it");
-            Assert.AreEqual(2, ChartMap.Instance.QuestionMarksOn(screen.MapView), "the respite and his rock, each a \"?\"");
+            Assert.AreEqual(ChartMap.Instance.islands.Length - 1, ChartMap.Instance.QuestionMarksOn(screen.MapView), "every island but his, each a \"?\"");
             Assert.AreEqual(0f, ChartMap.Instance.Alpha, "not the corner chart as well");
             screen.Turn(1);
             Assert.AreEqual(CharacterScreen.Tab.Apprentice, screen.Current, "the pages go round from it");
@@ -802,6 +809,78 @@ namespace MyGame.Tests
             var saved = SaveSystem.Instance.Capture();
             CollectionAssert.Contains(saved.quests, "merchant=Rescued:1", "saved: rescued, the Ember sold");
             Assert.AreEqual(charges + 1, saved.healingCharges);
+        }
+
+        // The Areas' ways in (the blueprint, 2026-12-03, the user: "add the entrances to the various biomes"): each AE marker
+        // has its way through into its Area's scene (one a scene, every one in the build), and you can walk up to it and
+        // into it from before its gate. The Orchard's island has no landing: only the Hook from the reef reaches it.
+        [UnityTest]
+        public IEnumerator TheAreasWaysIn_EachLeadsIntoItsArea_ThroughItsGate()
+        {
+            var exits = UnityEngine.Object.FindObjectsByType<SceneExit>(FindObjectsSortMode.None);
+            var gates = Marks("AE");
+            Assert.AreEqual(3, gates.Length, "three Areas' ways in");
+            CollectionAssert.AreEquivalent(new[] { "Lab_DrownedCity", "Lab_Orchard", "Lab_LastHour" }, exits.Select(x => x.scene).ToArray(), "one into each Area");
+            foreach (var x in exits)
+                Assert.IsTrue(Application.CanStreamedLevelBeLoaded(x.scene), $"{x.scene} in the build");
+            foreach (var gate in gates)
+            {
+                var exit = exits.OrderBy(x => Vector2.Distance(Flat(x.transform.position), Flat(At(gate)))).First();
+                Assert.Less(Vector2.Distance(Flat(exit.transform.position), Flat(At(gate))), 3f, $"{gate.label}: its way through at its gate");
+                // Walked up from 5 m before it (its own crossing held back: the test stays in the Hub), into its box.
+                exit.enabled = false;
+                Vector3 on = new Vector3(exit.walkOn.x, 0f, exit.walkOn.z).normalized;
+                apprentice.Teleport(exit.transform.position - on * 5f + Vector3.up * 0.5f);
+                yield return new WaitForSeconds(0.3f);
+                bool reached = false;
+                for (float t = 0f; t < 4f && !reached; t += Time.deltaTime)
+                {
+                    input.Move = new Vector2(on.x, on.z);
+                    Vector3 local = exit.transform.InverseTransformPoint(apprentice.transform.position);
+                    reached = Mathf.Abs(local.x) <= exit.size.x * 0.5f && Mathf.Abs(local.z) <= exit.size.z * 0.5f;
+                    yield return null;
+                }
+                input.Move = Vector2.zero;
+                Assert.IsTrue(reached, $"{gate.label}: walked through its gate into the way on (stopped at {apprentice.transform.position})");
+            }
+            var orchard = gates.First(g => g.label.Contains("Orchard"));
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            Assert.IsFalse(boat.docks.Any(d => Vector2.Distance(Flat(d.ashore.position), Flat(At(orchard))) < 20f), "no landing on the Orchard's island");
+            var posts = UnityEngine.Object.FindObjectsByType<HookPost>(FindObjectsSortMode.None).Where(p => Vector2.Distance(Flat(p.transform.position), Flat(At(orchard))) < 25f).ToArray();
+            Assert.AreEqual(2, posts.Length, "a hook post on the reef and one on the Orchard's island");
+        }
+
+        // The Hall's channel (the blueprint, 2026-12-03): its current pours south between the cliffs faster than the boat
+        // rows; rowing north up it, you lose ground (only the Stroke climbs it). In open water the same rowing gets on.
+        [UnityTest]
+        public IEnumerator TheHallsChannel_ItsCurrent_IsTooStrongToRow()
+        {
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            apprentice.Teleport(boat.home.ashore.position);
+            yield return null;
+            apprentice.Board(boat);
+            yield return Until(() => boat.Rowing, 3f);
+            var lowest = Marks("CU").Where(m => m.label.Contains("south")).OrderBy(m => m.n).First();
+            // Open water first: west of the channel's walls, south of the whirlpool.
+            Vector3 open = new Vector3(lowest.e - 30f, 0f, lowest.n - 22f);
+            boat.PlaceAt(open, Vector3.forward);
+            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            {
+                input.Move = Vector2.up;
+                yield return null;
+            }
+            float openGain = boat.transform.position.z - open.z;
+            Assert.Greater(openGain, 4f, "rowing north in open water gets on (from still: ~6 m in 4 s)");
+            // Up the current, from its foot.
+            Vector3 foot = new Vector3(lowest.e, 0f, lowest.n - 4f);
+            boat.PlaceAt(foot, Vector3.forward);
+            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            {
+                input.Move = Vector2.up;
+                yield return null;
+            }
+            input.Move = Vector2.zero;
+            Assert.Less(boat.transform.position.z - foot.z, 0.5f, $"up the current the boat loses ground (gained {boat.transform.position.z - foot.z:0.0} m in 4 s; {openGain:0.0} m in open water)");
         }
 
         // (SHOTS=dir) The Hub from the game camera: in his hut; out of his door; the jetty and his boat; rowing out; the

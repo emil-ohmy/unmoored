@@ -122,11 +122,22 @@ def bake(isles, names, places, marks_per_isle, lines_per_isle, runs, growth, out
     rng = np.random.default_rng(31)
     grain = rng.random(E.shape)
 
-    # Each island's fields over the whole chart: its shore distance (d), its squares (sq), its stairs.
-    fields = [isle.fields(E, N) for isle in isles]
-    ds = np.stack([f[0] for f in fields])
-    D = ds.min(axis=0)
-    ID = ds.argmin(axis=0)
+    # Each island's fields over its own part of the chart (its box and a margin: with twenty islands, every one over the
+    # whole chart was too much, 2026-12-03): its shore distance (d), its squares (sq), its stairs. D, ID: the nearest.
+    D = np.full(E.shape, 99.0)
+    ID = np.zeros(E.shape, int)
+    fields = []
+    for k, isle in enumerate(isles):
+        b = isle.box
+        win = cv.window((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, max(b[1] - b[0], b[3] - b[2]) / 2 + 6)
+        if win is None:
+            continue
+        where, We, Wn = win
+        d, u, sq, stair = isle.fields(We, Wn)
+        closer = d < D[where]
+        D[where] = np.where(closer, d, D[where])
+        ID[where] = np.where(closer, k, ID[where])
+        fields.append((where, We, Wn, sq, stair))
 
     def wobble(scale, seed):
         r = np.random.default_rng(seed)
@@ -164,16 +175,18 @@ def bake(isles, names, places, marks_per_isle, lines_per_isle, runs, growth, out
     cv.over(INK, hatch * smooth(-3.4, -1.0, D) * land * 0.22)
 
     # ---- The raised squares: paved, a double ring round them, and their steps hatched across.
-    for k, (d, u, sq, stair) in enumerate(fields):
+    for (where, We, Wn, sq, stair) in fields:
+        if not (np.any(sq < 0.5) or np.any(stair)):
+            continue
         paved = smooth(0.1, -0.1, sq)
-        cv.over(PAVING * (0.95 + 0.05 * grain[..., None]), paved)
-        flags = smooth(0.30, 0.22, np.abs((E * 0.7) % 1.0 - 0.5)) + smooth(0.30, 0.22, np.abs((N * 0.7) % 1.0 - 0.5))
-        cv.over(INK, np.clip(flags, 0, 1) * paved * 0.12)
-        cv.over(INK, smooth(0.16, 0.06, np.abs(sq)) * 0.9)
-        cv.over(INK, smooth(0.10, 0.03, np.abs(sq + 0.55)) * 0.5)
-        treads = smooth(0.32, 0.18, np.abs(((E + N) * 2.2) % 1.0 - 0.5))
-        cv.over(PAVING, stair * 1.0)
-        cv.over(INK, stair * treads * 0.6)
+        cv.over(PAVING * (0.95 + 0.05 * grain[where][..., None]), paved, where)
+        flags = smooth(0.30, 0.22, np.abs((We * 0.7) % 1.0 - 0.5)) + smooth(0.30, 0.22, np.abs((Wn * 0.7) % 1.0 - 0.5))
+        cv.over(INK, np.clip(flags, 0, 1) * paved * 0.12, where)
+        cv.over(INK, smooth(0.16, 0.06, np.abs(sq)) * 0.9, where)
+        cv.over(INK, smooth(0.10, 0.03, np.abs(sq + 0.55)) * 0.5, where)
+        treads = smooth(0.32, 0.18, np.abs(((We + Wn) * 2.2) % 1.0 - 0.5))
+        cv.over(PAVING, stair * 1.0, where)
+        cv.over(INK, stair * treads * 0.6, where)
 
     # ---- The coast itself: a firm inked line, and a fainter one just off it.
     coast = D + hand * 0.08

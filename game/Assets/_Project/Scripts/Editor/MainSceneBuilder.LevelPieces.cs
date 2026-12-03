@@ -72,6 +72,7 @@ public static partial class MainSceneBuilder
         { "SM", "Environment/hub_gen_smithy" }, { "RU", "Environment/hub_ruins_house_a" }, { "RW", "Environment/ruined_wall_long" },
         { "FIRE", "Environment/hub_gen_fire_pit" }, { "HP", "Environment/hub_gen_hook_post" }, { "RK", "Environment/hub_gen_boulder" },
         { "CG", "Environment/hub_ruins_cage" }, { "WRK", "Environment/hub_gen_wreck" }, { "MK", "Environment/hub_ruins_great_oar" },
+        { "AE", "Environment/hub_ruins_drowned_arch" }, { "FAR", "Environment/far_light" },
         { "ME", "Characters/style_test_merchant4_gen" }, { "HUT", "Environment/ferryman_hut_ground" }, { "DK", "Environment/jetty_landing" },
         { "BOAT", "Environment/boat_gen" },
         { "LA", "Characters/laden_gen" }, { "AR", "Characters/laden_archer_gen" }, { "CL", "Characters/clinger_gen" },
@@ -202,5 +203,98 @@ public static partial class MainSceneBuilder
     // others as "not built here yet".
     public static bool HubBuilds(string code) => HubOwnCodes.Contains(code) || GenericPieces.ContainsKey(code);
     static readonly HashSet<string> HubOwnCodes = new HashSet<string>
-        { "HUT", "MP", "LT", "BN", "SM", "RU", "RW", "FIRE", "HP", "WS", "RK", "ME", "CG", "AR", "LA", "WRK", "MK", "DK", "BOAT" };
+        { "HUT", "MP", "LT", "BN", "SM", "RU", "RW", "FIRE", "HP", "WS", "RK", "ME", "CG", "AR", "LA", "WRK", "MK", "DK", "BOAT", "AE", "CU" };
+
+    // ---- The Areas' ways in (2026-12-03): which Area a gate's label names, its scene, its lanterns' colour, its gate:
+    // the gate's model, turned `turn` more than the way on so its passage runs that way, and where the middle of its
+    // passage is in the model (x, z at yaw 0: what's set on the marker). The orchard's gate hinges at its end (its
+    // opening 2 m along it); the Hall's gatehouse was modelled in its court's place (its passage runs east, 17 m off,
+    // its floor 0.5 m over its foot: sunk so it meets the ground, no step up).
+    static readonly (string word, string scene, string colour, string model, string title, float turn, float passX, float passZ, float floor)[] Areas =
+    {
+        ("Drowned", "Lab_DrownedCity", "#5fd0c4", "hub_ruins_drowned_arch", "The Drowned City", 0f, 0f, 0f, 0f),
+        ("Orchard", "Lab_Orchard", "#ffae4a", "orchard_wall_gate", "The Orchard of Last Autumn", 0f, 2f, 0f, 0f),
+        ("Hall", "Lab_LastHour", "#f2dc9a", "last_hour_gatehouse", "The Hall of the Last Hour", -90f, -16.5f, -17f, 0.45f),
+    };
+
+    // A lamp's light: the Areas' colours by a word in its label (teal, amber, gold), else the lanterns' warm light.
+    static Color LampColour(string label)
+    {
+        label = label ?? "";
+        bool Has(string w) => label.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0;
+        return Has("teal") ? Hex(Areas[0].colour) : Has("amber") ? Hex(Areas[1].colour) : Has("gold") ? Hex(Areas[2].colour) : LanternLight;
+    }
+
+    // A gate faces out of its island, away from its middle (the ground's average round it), unless the file turns it.
+    static float AreaGateYaw(HubMark gate, IEnumerable<HubMark> marks)
+    {
+        var near = marks.Where(m => m != gate && Vector2.Distance(new Vector2(m.e, m.n), new Vector2(gate.e, gate.n)) < 14f).ToList();
+        if (near.Count == 0)
+            return 0f;
+        Vector2 mid = new Vector2(near.Average(m => m.e), near.Average(m => m.n));
+        Vector2 out_ = new Vector2(gate.e, gate.n) - mid;
+        return Mathf.Atan2(out_.x, out_.y) * Mathf.Rad2Deg;
+    }
+
+    // An Area's gate: its model (facing `yaw`: the way on), two of its lanterns either side, its light, and the way through
+    // it into the Area's scene: walked into, you go on into the dark (SceneExit). The Areas' scenes are their labs for now.
+    static void AreaGateAt(Transform entry, string label, Vector3 at, float yaw)
+    {
+        var area = Areas.FirstOrDefault(a => (label ?? "").IndexOf(a.word, StringComparison.OrdinalIgnoreCase) >= 0);
+        if (area.scene == null)
+        {
+            Debug.LogWarning($"[MainSceneBuilder] an Area gate whose label names no Area: \"{label}\" (say Drowned, Orchard or Hall)");
+            return;
+        }
+        Color colour = Hex(area.colour);
+        var turn = Quaternion.Euler(0f, yaw, 0f);
+        if (AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Environment/{area.model}.fbx") != null)
+        {
+            // (a way marker's pillar: a pair, either side of the way; a gate or a gatehouse: the way runs through it)
+            bool pillars = area.model.StartsWith("hub_marker");
+            foreach (float side in pillars ? new[] { -2.6f, 2.6f } : new[] { 0f })
+            {
+                float modelYaw = yaw + area.turn;
+                Vector3 spot = at + turn * new Vector3(side, -area.floor, 0f) - Quaternion.Euler(0f, modelYaw, 0f) * new Vector3(area.passX, 0f, area.passZ);
+                var gate = Place("Environment/" + area.model, spot, modelYaw);
+                gate.name = $"The Way Into {area.title}";
+                if (pillars)
+                    gate.transform.localScale *= 1.8f; // (a way marker's post made a monument: 5.8 m)
+                gate.transform.SetParent(entry, true);
+                Static(gate);
+            }
+        }
+        var glow = PointLight(entry, at + turn * new Vector3(0f, 3.2f, 0.6f), 11f, 3.2f, colour);
+        Flicker(glow, 0.06f, 3f, 0.01f);
+        var motes = new GameObject("Motes").AddComponent<Motes>();
+        motes.transform.SetParent(entry, true);
+        motes.transform.position = at + turn * new Vector3(0f, 1.6f, 0.8f);
+        motes.perSecond = 0.6f;
+        motes.colour = new Color(colour.r, colour.g, colour.b, 0.7f);
+        var exit = new GameObject($"Into {area.title} ({area.scene})").AddComponent<SceneExit>();
+        exit.transform.SetParent(entry, true);
+        exit.transform.SetPositionAndRotation(at + turn * new Vector3(0f, 1.5f, 0.9f), turn);
+        exit.size = new Vector3(2.6f, 3f, 1.0f);
+        exit.walkOn = turn * Vector3.forward;
+        exit.scene = area.scene;
+    }
+
+    // A stretch of fast water: a Current (`yaw`: the way it runs) its size, faster than the boat rows (5 m/s), its rush.
+    static void CurrentAt(Transform entry, Vector3 at, float yaw, string label)
+    {
+        var current = new GameObject("Current").AddComponent<Current>();
+        current.transform.SetParent(entry, true);
+        current.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        current.size = new Vector2(14f, 12f);
+        current.speed = 5.6f; // (the Hub's boat: 5 m/s at its best; rowing alone, it loses ground)
+        var rush = current.gameObject.AddComponent<AudioSource>();
+        rush.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Audio + "current_rush.wav");
+        rush.loop = true;
+        rush.playOnAwake = false; // (Current starts it, from somewhere in the loop)
+        rush.spatialBlend = 1f;
+        rush.rolloffMode = AudioRolloffMode.Linear;
+        rush.minDistance = 4f;
+        rush.maxDistance = 24f;
+        rush.volume = 0.6f;
+    }
 }

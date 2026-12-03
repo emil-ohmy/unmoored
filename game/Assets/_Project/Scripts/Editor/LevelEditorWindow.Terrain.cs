@@ -30,6 +30,8 @@ public sealed partial class LevelEditorWindow
     static readonly string[] StampNames = { "Raise", "Lower", "Flatten", "Smooth", "Paint" };
     static readonly string[] PaintKinds = { "turf", "green", "way", "shingle", "rock" };
     static readonly string[] PaintNames = { "Turf", "Lush turf", "Worn way", "Shingle", "Rock" };
+    static readonly string[] Looks = { "", "turf", "rock", "marsh", "sand", "graves", "lush" };
+    static readonly string[] LookNames = { "(as the island's other floors)", "Turf", "Rock", "Marsh (low, reeds, willows)", "Sand (a bar of shingle)", "Graves (asphodel, cypresses)", "Lush (greener turf)" };
 
     bool brushing;
     int brushKind, brushPaint;
@@ -439,6 +441,23 @@ public sealed partial class LevelEditorWindow
         if (floor)
         {
             string type = (string)json["type"];
+            // (its island's name on the chart and what it's like: hub_drawn's `name` and `look`, 2026-12-03)
+            string name = (string)json["name"] ?? "";
+            string newName = EditorGUILayout.DelayedTextField(new GUIContent("Island's name", "On the chart, and said as you land (one floor of an island is enough)"), name);
+            if (newName != name)
+            {
+                BeginEdit();
+                if (string.IsNullOrWhiteSpace(newName)) json.Remove("name"); else json["name"] = newName;
+                FlushTerrain();
+            }
+            int look = System.Array.IndexOf(Looks, (string)json["look"] ?? "");
+            int newLook = EditorGUILayout.Popup(new GUIContent("Look", "What its island is like (hub_drawn's looks); a cliff (top 3 m or more) is rock"), Mathf.Max(0, look), LookNames);
+            if (newLook != Mathf.Max(0, look))
+            {
+                BeginEdit();
+                if (newLook == 0) json.Remove("look"); else json["look"] = Looks[newLook];
+                FlushTerrain();
+            }
             Field(json, "top", "Height (top, m)");
             if (type == "circle")
             {
