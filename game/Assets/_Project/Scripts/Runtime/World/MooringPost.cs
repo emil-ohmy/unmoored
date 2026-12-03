@@ -12,6 +12,7 @@ namespace MyGame
 
         public Transform respawnPoint;
         public Light lanternLight;
+        public GameObject flames; // (a fire basket's flames, embers and crackle: out until lit; the lantern post has none)
         public float interactRadius = 2.2f;
         public bool litAtStart;
 
@@ -120,6 +121,8 @@ namespace MyGame
                 lantern.SetColor("_EmissionColor", lit ? lanternEmission : lanternEmission * 0.04f);
             if (lanternLight != null)
                 lanternLight.enabled = lit;
+            if (flames != null)
+                flames.SetActive(lit);
         }
     }
 }

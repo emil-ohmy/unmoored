@@ -1590,6 +1590,10 @@ public static partial class MainSceneBuilder
 
     // `model`: another post's (the respite's generated lantern post, hub_gen.py's mooring_post, 2026-11-30; its glass
     // Lantern_Glow as the code-built one's).
+    // The Mooring post since 2026-12-03 (the user: "the mooring posts / lanterns looks too much like the street lamps"):
+    // three tarred piles lashed together, a fire basket on the tallest (art/ai/mooring_piles, hub_gen.py).
+    const string PilesModel = "hub_gen_mooring_piles";
+
     static MooringPost MooringPostAt(Vector3 position, float yaw, string model = "mooring_post")
     {
         var go = Place("Environment/" + model, position, yaw);
@@ -1601,6 +1605,18 @@ public static partial class MainSceneBuilder
         respawn.SetParent(go.transform, false);
         respawn.position = position + new Vector3(-0.9f, 0f, 0.9f); // on the jetty, beside the post
         post.respawnPoint = respawn;
+        if (model == PilesModel)
+        {
+            // (the piles' fire basket, 2026-12-03: code flames on its coals, their light the post's; all out until lit)
+            Vector3 coals = GlowCentre(go, "Lantern_Glow");
+            var fire = FireAt("fire_basket", coals + Vector3.up * 0.05f, yaw, 0f, 0.75f, 7f, 3.6f, LanternLight, 0.25f, 0.6f, true, go.transform);
+            fire.name = "Fire Basket";
+            post.flames = fire;
+            post.lanternLight = fire.GetComponentInChildren<Light>();
+            post.lanternLight.enabled = false;
+            fire.SetActive(false);
+            return post;
+        }
         post.lanternLight = PointLight(go.transform, GlowCentre(go, "Lantern_Glow"), 5.5f, 3.5f, LanternLight);
         Flicker(post.lanternLight, 0.1f, 5f, 0.01f);
         post.lanternLight.enabled = false; // dark until the Apprentice first Rests here

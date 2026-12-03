@@ -68,7 +68,7 @@ public static partial class MainSceneBuilder
     // itself where it's one model (a creature's generated body, a lamp), else the nearest thing to it.
     public static readonly Dictionary<string, string> PieceModels = new Dictionary<string, string>
     {
-        { "MP", "Environment/hub_gen_mooring_post" }, { "LT", "Environment/hub_gen_lamp" }, { "BN", "Environment/hub_bench" },
+        { "MP", "Environment/hub_gen_mooring_piles" }, { "LT", "Environment/hub_gen_lamp" }, { "BN", "Environment/hub_bench" },
         { "SM", "Environment/hub_gen_smithy" }, { "RU", "Environment/hub_ruins_house_a" }, { "RW", "Environment/ruined_wall_long" },
         { "FIRE", "Environment/hub_gen_fire_pit" }, { "HP", "Environment/hub_gen_hook_post" }, { "RK", "Environment/hub_gen_boulder" },
         { "CG", "Environment/hub_ruins_cage" }, { "WRK", "Environment/hub_gen_wreck" }, { "MK", "Environment/hub_ruins_great_oar" },

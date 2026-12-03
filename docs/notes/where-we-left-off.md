@@ -462,3 +462,11 @@ the three Areas' ways in (the Sunken Stair's arch west, the Orchard's gate east 
 north up the current). See [map-editor](map-editor.md), "The Hub's blueprint". **Not yet seen by the user**: ask what
 to keep, move or cut. Once, the editor's "an untouched save changes nothing" failed right after the blueprint was
 written and then passed on every run since: watch for it.
+
+**2026-12-03 (later): a new Mooring post** (the user: "the mooring posts / lanterns looks too much like the street
+lamps"): three tarred piles lashed together, an iron fire basket of coals on the tallest, a ring, a rope coil
+(art/ai/mooring_piles, concept A1 of twelve; hub_gen.py `mooring_piles`). Its coals are Lantern_Glow (dark till lit);
+its flames are code (fire.py's `basket`), `MooringPost.flames`, out till you Rest. **Only the Hub's post so far**
+(HubLayout's MP, `PilesModel`); every other scene still has the code-built lantern post (MooringPostAt's default).
+**Not yet seen by the user in play.** TRELLIS.2's Space changed its API: pipeline.py's mesh now uses /start_generation
+and /generate_glb (the old calls kept as a fallback).

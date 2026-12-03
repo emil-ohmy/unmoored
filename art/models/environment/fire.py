@@ -5,7 +5,8 @@ Origin at the fire's foot; the flames start at FLAME_BASE (metres up), as the bu
 
     hearth   a small fire of three logs on the hut's hearthstone (ferryman_hut.py's hearth, its embers now here)
     bonfire  a ring of stones, a tipi of logs, a big fire; two logs to sit on beside it
-    candle   two candles in a clay dish (the Ferryman's desk)"""
+    candle   two candles in a clay dish (the Ferryman's desk)
+    basket   flames alone, for the Mooring post's fire basket (hub_gen.py's mooring_piles: lit when you Rest)"""
 import math
 import random
 
@@ -13,9 +14,9 @@ import bpy
 
 M, part = kit.M, kit.part  # `kit` is injected by build_model.py
 
-VARIANTS = ["hearth", "bonfire", "candle", "bonfire_flames"]   # (bonfire_flames: the flames, embers and seats alone, for a generated pit: hub_gen.py)
-FLAME_BASE = {"hearth": 0.06, "bonfire": 0.18, "candle": 0.13, "bonfire_flames": 0.18}   # (the builder's FireAt: where the flames start...)
-FLAME_HEIGHT = {"hearth": 0.5, "bonfire": 1.25, "candle": 0.06, "bonfire_flames": 1.25}  # (...and how tall they stand)
+VARIANTS = ["hearth", "bonfire", "candle", "bonfire_flames", "basket"]   # (bonfire_flames: the flames, embers and seats alone, for a generated pit: hub_gen.py)
+FLAME_BASE = {"hearth": 0.06, "bonfire": 0.18, "candle": 0.13, "bonfire_flames": 0.18, "basket": 0.0}   # (the builder's FireAt: where the flames start...)
+FLAME_HEIGHT = {"hearth": 0.5, "bonfire": 1.25, "candle": 0.06, "bonfire_flames": 1.25, "basket": 0.75}  # (...and how tall they stand)
 
 
 def flames(base, height, width, count, rng, flame, core):
@@ -41,7 +42,7 @@ def log(name, head, tail, r, wood, end):
 
 
 def build(variant):
-    rng = random.Random({"hearth": 3, "bonfire": 5, "candle": 7, "bonfire_flames": 5}[variant])
+    rng = random.Random({"hearth": 3, "bonfire": 5, "candle": 7, "bonfire_flames": 5, "basket": 11}[variant])
     flame, core = kit.mat("TorchFire_Glow", "#ff4a10"), kit.mat("TorchFireCore_Glow", "#ffa236")
     embers = kit.mat("FireEmbers_Glow", "#c2380f")
     wood, charred = kit.mat("FireLog", "#5a4232"), kit.mat("FireCharred", "#2a211c")
@@ -80,6 +81,8 @@ def build(variant):
             c = (1.75 * math.cos(math.radians(a)), 1.75 * math.sin(math.radians(a)))
             d = (0.55 * math.cos(math.radians(a + 90 + yaw)), 0.55 * math.sin(math.radians(a + 90 + yaw)))
             parts += log("Seat", (c[0] - d[0], c[1] - d[1], 0.17), (c[0] + d[0], c[1] + d[1], 0.17), 0.17, wood, wood)
+    elif variant == "basket":
+        parts += flames(FLAME_BASE[variant], FLAME_HEIGHT[variant], 0.42, 6, rng, flame, core)
     else:
         clay, wax = kit.mat("FireClay", "#7a4e36"), kit.mat("FireWax", "#d8cdb2")
         parts.append(part("Dish", kit.cone(8, 0.07, 0.085, 0.025), clay, M((0, 0, 0.0125))))

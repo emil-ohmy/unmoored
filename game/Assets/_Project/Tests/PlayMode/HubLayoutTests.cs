@@ -638,7 +638,8 @@ namespace MyGame.Tests
         }
 
         // The respite's lantern, on its green (since 2026-11-30: no dais, no square): Rest there and it's lit, the Mooring post you wake at;
-        // the dark street lamps round it kindle one by one, spreading out from it.
+        // the dark street lamps round it kindle one by one, spreading out from it. (Since 2026-12-03 the post is three
+        // piles with a fire basket: its flames out and its coals dark till then.)
         [UnityTest]
         public IEnumerator TheRespitesLantern_Rested_LightsIt_AndTheLampsKindleFromIt()
         {
@@ -647,12 +648,15 @@ namespace MyGame.Tests
             Assert.GreaterOrEqual(lamps.Length, 3, "the hamlet's street lamps, dark");
             Assert.IsTrue(lamps.All(l => !l.Lit && !l.lamp.enabled), "dark till the lantern's lit");
             Assert.IsFalse(post.IsLit);
+            Assert.IsNotNull(post.flames, "the piles' fire basket");
+            Assert.IsFalse(post.flames.activeInHierarchy, "its fire out");
             apprentice.Teleport(post.RespawnPoint);
             yield return null;
             post.Rest(apprentice);
             yield return null;
             apprentice.OpenMenu?.Close();
             Assert.IsTrue(post.IsLit, "lit");
+            Assert.IsTrue(post.flames.activeInHierarchy && post.lanternLight.enabled, "its fire burning, its light on");
             Assert.AreEqual(post, WorldState.Instance.LastRested, "where you wake now");
             var nearest = lamps.OrderBy(l => Vector3.Distance(l.transform.position, post.transform.position)).First();
             var furthest = lamps.OrderBy(l => Vector3.Distance(l.transform.position, post.transform.position)).Last();

@@ -326,9 +326,18 @@ def mesh(name, resolution=None):
     client = Client("microsoft/TRELLIS.2", token=token, verbose=False)
     client.predict(api_name="/start_session")
     image = client.predict(handle_file(concept), api_name="/preprocess_image")
-    seed = client.predict(True, 0, api_name="/get_seed")
-    client.predict(handle_file(image) if isinstance(image, str) else image, seed, resolution, api_name="/image_to_3d")
-    glb, _ = client.predict(300000, 2048, api_name="/extract_glb")
+    image = handle_file(image) if isinstance(image, str) else image
+    try:
+        # The Space's page since 2026-12 (its API: start_generation for a seed, generate_glb for the whole run).
+        seed, _ = client.predict(True, 0, api_name="/start_generation")
+        glb = client.predict(image, seed, resolution, api_name="/generate_glb")
+    except ValueError as e:
+        if "api_name" not in str(e):
+            raise
+        # Its page before (2026-11): get_seed, image_to_3d, extract_glb.
+        seed = client.predict(True, 0, api_name="/get_seed")
+        client.predict(image, seed, resolution, api_name="/image_to_3d")
+        glb, _ = client.predict(300000, 2048, api_name="/extract_glb")
     out = os.path.join(AI, name, "trellis.glb")
     if os.path.exists(out):
         os.replace(out, os.path.join(AI, name, f"trellis-{datetime.datetime.now():%Y%m%d-%H%M%S}.glb"))

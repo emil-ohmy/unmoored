@@ -242,8 +242,9 @@ public static partial class MainSceneBuilder
         {
             // (generated since 2026-11-30, the user: "make the lamppost nicer looking using trellis": hub_gen.py's
             // mooring_post, once made; the code-built one till then)
-            bool made = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Environment/hub_gen_mooring_post.fbx") != null;
-            post = MooringPostAt(At(m), Yaw(m, 180f), made ? "hub_gen_mooring_post" : "mooring_post");
+            // (since 2026-12-03 the piles with their fire basket: the lantern post looked too like the street lamps)
+            bool made = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Environment/{PilesModel}.fbx") != null;
+            post = MooringPostAt(At(m), Yaw(m, 180f), made ? PilesModel : "mooring_post");
             post.transform.SetParent(Entry(m), true);
             post.respawnPoint.position = At(m) + new Vector3(0.6f, 0.02f, -1.8f); // (just south of it)
             post.name = "Mooring Post (the respite's lantern)";

@@ -33,6 +33,10 @@ THINGS = {
     # (2026-11-30, the respite's lantern post, the user: "make the lamppost nicer looking using trellis": a pole on a
     # stone foot, a big lantern on an iron crook; its panes Lantern_Glow as the road lamp's, so Resting lights it)
     "mooring_post": ("hub_mooring_post", dict(height=2.7, triangles=6000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    # (2026-12-03, the user: "the mooring posts / lanterns looks too much like the street lamps": the Mooring post anew,
+    # three tarred piles lashed together, an iron fire basket of coals on the tallest; its coals Lantern_Glow, dark
+    # until you Rest; the flames code (fire.py's basket), lit with it)
+    "mooring_piles": ("mooring_piles", dict(height=2.6, triangles=8000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     # (2026-11-30, the respite's smithy: "We need a blacksmithy, even if the blackssmith is missing still": open-fronted,
     # a stone forge and chimney, an anvil on a stump, a quench barrel; cold: TRELLIS kept no ember colour to make glow)
     "smithy": ("hub_smithy", dict(width=4.6, triangles=12000, voxel=0.012, lift=(1.0, 1.0, 1.05))),
@@ -42,13 +46,15 @@ THINGS = {
     "rock_shelf": ("hub_rock_shelf", dict(width=3.0, triangles=4000, voxel=0.015, lift=(1.0, 1.0, 1.05))),
     "rock_spire": ("hub_rock_spire", dict(height=2.6, triangles=3000, voxel=0.015, lift=(1.0, 1.0, 1.05))),
 }
-GLOW_WHERE = {"mooring_post": lambda c: 1.3 < c[2] < 1.95}   # (only faces whose middle is here: x y z, metres)
+GLOW_WHERE = {"mooring_post": lambda c: 1.3 < c[2] < 1.95, "mooring_piles": lambda c: c[2] > 2.15}   # (only faces whose middle is here: x y z, metres)
 GLOWS = {   # (variant: its glowing faces' test on their painted colour, the material, its colour)
     # (its panes: deep orange to yellow, no blue at all, r 0.5-1, b < 0.05; its iron and rust always some blue, b 0.15+)
     "lamp": (lambda c: c[0] > 0.45 and c[2] < 0.1, "Lantern_Glow", "#ff9a3c"),
     # (its glass: orange, r up to ~0.72; its pole's wood nearly the same (r ~0.5): the glass told by its height, the
     # lantern hanging 1.3-1.95 m up: `where` below)
     "mooring_post": (lambda c: c[0] > 0.53 and c[2] < 0.1, "Lantern_Glow", "#ff9a3c"),
+    # (its coals: red to orange, little blue; the basket's iron grey, blue as much as red; only in the basket, 2.15 m up)
+    "mooring_piles": (lambda c: c[0] > 0.4 and c[0] > c[2] * 2.0, "Lantern_Glow", "#ff6a28"),
 }
 VARIANTS = [v for v, (folder, _) in THINGS.items() if os.path.exists(os.path.join(REPO, "art", "ai", folder, "trellis.glb"))]
 if os.environ.get("HUB_GEN_ONLY"):   # (HUB_GEN_ONLY=willow,bush tools/build-models.sh hub_gen: just those)

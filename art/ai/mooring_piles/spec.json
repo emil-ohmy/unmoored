@@ -1,0 +1,22 @@
+{
+ "title": "the Mooring post",
+ "kind": "prop",
+ "description": "A cluster of three thick, dark tarred wooden mooring piles of different heights, leaning together and lashed with heavy rope bands, standing on a few big flat stones. On top of the tallest pile sits a wide iron fire basket of curved iron bars, filled with glowing orange embers. A heavy iron mooring ring hangs from the piles, and a coil of old rope lies at their foot.",
+ "pose": "standing upright, the whole of it in view",
+ "keeps_code_built": "its flames and embers' light (code-built flames burn in the basket when you Rest; TRELLIS freezes flames)",
+ "next": "the user judges it in the Hub; then, if wanted, every scene's Mooring post (MooringPostAt's default is still the code-built post)",
+ "history": [
+  "2026-12-03 the user: 'the mooring posts / lanterns looks too much like the street lamps'; chose Claude's suggestion: lashed mooring piles with a fire basket",
+  "2026-12-03 13:06 4 concepts (FLUX.2-dev, 0 references): 20261203-130421-1..4",
+  "2026-12-03 13:08 4 concepts (FLUX.2-dev, 0 references): 20261203-130640-1..4",
+  "2026-12-03 13:10 4 concepts (FLUX.2-dev, 0 references): 20261203-130820-1..4",
+  "2026-12-03 13:17 picked 20261203-130421-1-picked.png",
+  "2026-12-03 13:19 mesh: TRELLIS.2 at 1024, seed 104083487, from concept.png",
+  "2026-12-03 12 concepts in three rows (A, B: upright; C: leaning, water-stained); the user: 'Lets go with first row'; Claude took A1 (20261203-130421-1: the widest basket, the clearest ring)",
+  "2026-12-03 TRELLIS.2 at 1024 (the Space's API changed: pipeline.py's mesh now uses /start_generation and /generate_glb); hub_gen.py mooring_piles, 2.6 m, 8000 triangles, voxel 8 mm; its coals Lantern_Glow (red with little blue, above 2.15 m); fire.py's basket flames (0.75 m), MooringPost.flames, out till lit; the Hub's MP (HubLayout) and the editor's MP piece"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of the Mooring post: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, the whole of it in view. A tall, slender cluster of three old tarred wooden mooring piles of different heights, leaning into each other at angles and lashed with heavy rope bands, their feet stained green-grey by the water and standing among a few big flat stones. On top of the tallest, leaning pile sits a big iron fire basket of curved iron bars, filled with glowing orange embers. A heavy iron mooring ring hangs from the piles, and a coil of old rope lies at their foot. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image.",
+ "leaning_description": "A tall, slender cluster of three old tarred wooden mooring piles of different heights, leaning into each other at angles and lashed with heavy rope bands, their feet stained green-grey by the water and standing among a few big flat stones. On top of the tallest, leaning pile sits a big iron fire basket of curved iron bars, filled with glowing orange embers. A heavy iron mooring ring hangs from the piles, and a coil of old rope lies at their foot.",
+ "game_ready_script": "environment/hub_gen.py"
+}
