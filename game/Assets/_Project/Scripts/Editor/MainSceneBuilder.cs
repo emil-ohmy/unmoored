@@ -101,7 +101,7 @@ public static partial class MainSceneBuilder
         const float walkX = 2.4f;
         Boardwalk(new Vector3(walkX, QuayTop - 0.03f, -5.0f), Vector3.back, 4);
         Place("Environment/jetty_landing", new Vector3(walkX, QuayTop - 0.03f, -5.0f - Segment * 4), 0f);
-        MooringPostAt(new Vector3(walkX + 1.25f, QuayTop, -26.7f), 180f);
+        MooringPostAt(new Vector3(walkX + 1.25f, QuayTop, -26.7f), 180f, inWater: true);
         MerchantAt(new Vector3(walkX - 1.25f, QuayTop, -24.35f), 127f); // the landing's north-west corner, clear of the gate
         // The Ferryman's boat, moored along the landing's east side; out in the dark to the south-east, the Far shore.
         var boat = BoatAt(new Vector3(walkX + 2.55f, -0.12f, -25.6f), 6f, new Vector3(walkX + 1.15f, QuayTop, -25.2f));
@@ -614,7 +614,7 @@ public static partial class MainSceneBuilder
         Boardwalk(from, Vector3.back, 2);
         float landing = from.z - Segment * 2;
         Place("Environment/jetty_landing", new Vector3(from.x, QuayTop - 0.03f, landing), 0f);
-        MooringPostAt(new Vector3(from.x + 1.25f, QuayTop, landing - 2.66f), 180f);
+        MooringPostAt(new Vector3(from.x + 1.25f, QuayTop, landing - 2.66f), 180f, inWater: true);
         StreetLantern(new Vector3(from.x + 0.75f, QuayTop, from.z - 4.0f), -90f, 2.2f);
         float z = landing - 1.7f; // the landing's middle
         Boardwalk(new Vector3(from.x - 1.7f, QuayTop - 0.03f, z), Vector3.left, 1);
@@ -1588,14 +1588,23 @@ public static partial class MainSceneBuilder
         go.AddComponent<Merchant>().interactRadius = 1.2f; // short: the landing is small (post, gate and spawn nearby)
     }
 
-    // `model`: another post's (the respite's generated lantern post, hub_gen.py's mooring_post, 2026-11-30; its glass
-    // Lantern_Glow as the code-built one's).
-    // The Mooring post since 2026-12-03 (the user: "the mooring posts / lanterns looks too much like the street lamps"):
-    // three tarred piles lashed together, a fire basket on the tallest (art/ai/mooring_piles, hub_gen.py).
+    // The Mooring post since 2026-12-03 (the user: "the mooring posts / lanterns looks too much like the street lamps";
+    // then "replace it everywhere"): three tarred piles lashed together, a fire basket on the tallest
+    // (art/ai/mooring_piles, hub_gen.py), at PilesScale. `model`: another post's ("mooring_post": the code-built
+    // lantern post; hub_gen_mooring_post: the respite's generated lantern post of 2026-11-30).
+    // On land 80% (2.1 m, 1.45 m across: at full size it stood twice the Apprentice and crowded its spots). `inWater`
+    // (a landing's post: `position` its corner, as the lantern post stood): the piles stand in the water off the
+    // landing's end (`yaw`'s way), full size and sunk so their stones are under the water; you wake on the landing.
     const string PilesModel = "hub_gen_mooring_piles";
+    const float PilesScale = 0.8f, PilesOffTheLanding = 1.17f, PilesSunk = 0.3f;
 
-    static MooringPost MooringPostAt(Vector3 position, float yaw, string model = "mooring_post")
+    static MooringPost MooringPostAt(Vector3 position, float yaw, string model = PilesModel, bool inWater = false)
     {
+        if (model == PilesModel && AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Environment/{PilesModel}.fbx") == null)
+            model = "mooring_post"; // (not made on this machine: the code-built one)
+        Vector3 deck = position;
+        if (inWater && model == PilesModel)
+            position += Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * PilesOffTheLanding + Vector3.down * (QuayTop + PilesSunk);
         var go = Place("Environment/" + model, position, yaw);
         if (model != "mooring_post")
             PaintGenerated(go, model);
@@ -1603,13 +1612,32 @@ public static partial class MainSceneBuilder
         var post = go.AddComponent<MooringPost>();
         var respawn = new GameObject("Respawn Point").transform;
         respawn.SetParent(go.transform, false);
-        respawn.position = position + new Vector3(-0.9f, 0f, 0.9f); // on the jetty, beside the post
+        respawn.position = deck + new Vector3(-0.9f, 0f, 0.9f); // on the jetty, beside the post
         post.respawnPoint = respawn;
         if (model == PilesModel)
         {
+            float scale = inWater ? 1f : PilesScale;
+            go.transform.localScale = Vector3.one * scale;
+            if (inWater)
+            {
+                // (reached from the landing's corner, where the lantern post stood: Resting works from where it always did)
+                post.reachFrom = new GameObject("Reached From").transform;
+                post.reachFrom.SetParent(go.transform, false);
+                post.reachFrom.position = deck;
+            }
+            // (solid only round the piles: the stones and the rope at their foot are walked over, not climbed)
+            foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
+                UnityEngine.Object.DestroyImmediate(mesh);
+            var core = go.AddComponent<CapsuleCollider>();
+            core.center = new Vector3(0f, 1.3f, 0f);
+            core.height = 2.6f;
+            core.radius = 0.5f;
             // (the piles' fire basket, 2026-12-03: code flames on its coals, their light the post's; all out until lit)
             Vector3 coals = GlowCentre(go, "Lantern_Glow");
-            var fire = FireAt("fire_basket", coals + Vector3.up * 0.05f, yaw, 0f, 0.75f, 7f, 3.6f, LanternLight, 0.25f, 0.6f, true, go.transform);
+            var fire = FireAt("fire_basket", coals + Vector3.up * 0.05f * scale, yaw, 0f, 0.75f * scale, 7f, 3.6f, LanternLight, 0.25f, 0.6f, true, go.transform);
+            fire.transform.localScale = Vector3.one; // (sized with the post)
+            foreach (var collider in fire.GetComponentsInChildren<Collider>())
+                UnityEngine.Object.DestroyImmediate(collider);
             fire.name = "Fire Basket";
             post.flames = fire;
             post.lanternLight = fire.GetComponentInChildren<Light>();

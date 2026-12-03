@@ -69,7 +69,7 @@ public static partial class MainSceneBuilder
         StreetLantern(new Vector3(1.25f, QuayTop, -8.7f), -90f, 2.6f);   // (the jetty's head)
         StreetLantern(new Vector3(-1.6f, QuayTop, -1.5f), 90f, 2.4f);    // (half-way down the path)
         StreetLantern(landingMiddle + new Vector3(-1.25f, 0f, -1.25f), 90f, 2.6f); // (the landing)
-        MooringPostAt(landingMiddle + new Vector3(1.25f, 0f, -1.1f), 180f);
+        MooringPostAt(landingMiddle + new Vector3(1.25f, 0f, -1.1f), 180f, inWater: true);
         var boat = BoatAt(landingMiddle + new Vector3(2.55f, -0.12f - QuayTop, 0f), 6f, landingMiddle + new Vector3(1.15f, 0f, 0.4f));
         var far = FarShore(boat, new Vector3(landingMiddle.x - 2.4f, 0f, landingMiddle.z + 25.6f)); // (where Main's is from its landing)
         far.leftBehind.SetActive(false); // (no one's crossed yet)

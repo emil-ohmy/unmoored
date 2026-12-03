@@ -27,7 +27,7 @@ public static partial class MainSceneBuilder
     {
         var scene = BeginScene(Vector3.zero);
         Place("Environment/jetty_landing", new Vector3(0f, QuayTop - 0.03f, 0f), 0f);
-        var post = MooringPostAt(new Vector3(1.25f, QuayTop, -2.66f), 180f);
+        var post = MooringPostAt(new Vector3(1.25f, QuayTop, -2.66f), 180f, inWater: true);
         post.litAtStart = true; // its lantern burning: the one warm light
         Place("Environment/boat", new Vector3(2.55f, -0.12f, -1.3f), 186f);
         Place("Environment/rock_a", new Vector3(-3.2f, -0.12f, -1.5f), 40f);

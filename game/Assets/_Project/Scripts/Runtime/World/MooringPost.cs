@@ -12,6 +12,7 @@ namespace MyGame
 
         public Transform respawnPoint;
         public Light lanternLight;
+        public Transform reachFrom; // (where it's reached from, if not itself: a landing's corner, its piles out in the water)
         public GameObject flames; // (a fire basket's flames, embers and crackle: out until lit; the lantern post has none)
         public float interactRadius = 2.2f;
         public bool litAtStart;
@@ -48,7 +49,7 @@ namespace MyGame
             Interactables.Unregister(this);
         }
 
-        public Vector3 InteractPosition => transform.position;
+        public Vector3 InteractPosition => reachFrom != null ? reachFrom.position : transform.position;
         public float InteractRadius => interactRadius;
         public bool Available => true;
         public string PromptLabel => "Rest";
@@ -92,7 +93,7 @@ namespace MyGame
             float bestDistance = float.MaxValue;
             foreach (var post in all)
             {
-                float d = Vector3.Distance(position, post.transform.position);
+                float d = Vector3.Distance(position, post.InteractPosition);
                 if (d <= post.interactRadius && d < bestDistance)
                 {
                     best = post;

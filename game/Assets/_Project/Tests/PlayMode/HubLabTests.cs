@@ -87,7 +87,7 @@ namespace MyGame.Tests
             Assert.IsTrue(Hut.Shown(1), "its roof back");
             yield return Walk(OutAndDown.Skip(2).ToArray());
             var post = UnityEngine.Object.FindAnyObjectByType<MooringPost>();
-            Assert.Less(Vector3.Distance(post.transform.position, apprentice.transform.position), 3f, "by the Mooring post");
+            Assert.Less(Vector3.Distance(post.InteractPosition, apprentice.transform.position), 3f, "by the Mooring post"); // (its piles out in the water since 2026-12-03: reached from the landing's corner)
             var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
             Assert.Less(Vector3.Distance(boat.transform.position, apprentice.transform.position), 4f, "his boat, waiting");
         }

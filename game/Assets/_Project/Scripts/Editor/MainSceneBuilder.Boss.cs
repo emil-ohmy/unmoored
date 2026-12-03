@@ -30,7 +30,7 @@ public static partial class MainSceneBuilder
         Boardwalk(new Vector3(0f, QuayTop - 0.03f, edge), Vector3.back, 2);
         float landing = edge - Segment * 2;
         Place("Environment/jetty_landing", new Vector3(0f, QuayTop - 0.03f, landing), 0f);
-        MooringPostAt(new Vector3(1.25f, QuayTop, landing - 2.66f), 180f);
+        MooringPostAt(new Vector3(1.25f, QuayTop, landing - 2.66f), 180f, inWater: true);
         StreetLantern(new Vector3(-0.75f, QuayTop, edge - 5.2f), 90f, 2.2f);
         Place("Environment/boat", new Vector3(2.55f, -0.12f, landing - 1.3f), 186f);
         var start = new GameObject("Start Point").transform;

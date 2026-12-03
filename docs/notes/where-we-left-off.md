@@ -466,7 +466,13 @@ written and then passed on every run since: watch for it.
 **2026-12-03 (later): a new Mooring post** (the user: "the mooring posts / lanterns looks too much like the street
 lamps"): three tarred piles lashed together, an iron fire basket of coals on the tallest, a ring, a rope coil
 (art/ai/mooring_piles, concept A1 of twelve; hub_gen.py `mooring_piles`). Its coals are Lantern_Glow (dark till lit);
-its flames are code (fire.py's `basket`), `MooringPost.flames`, out till you Rest. **Only the Hub's post so far**
-(HubLayout's MP, `PilesModel`); every other scene still has the code-built lantern post (MooringPostAt's default).
-**Not yet seen by the user in play.** TRELLIS.2's Space changed its API: pipeline.py's mesh now uses /start_generation
+its flames are code (fire.py's `basket`), `MooringPost.flames`, out till you Rest. Then (the user: "replace it
+everywhere but please doublecheck if it fits in all locations... Its ok to shrink"): **every scene's post** (MooringPostAt's
+default; the Tester's Post keeps the code-built model, and the stale Lab.unity, which nothing builds, its old post).
+On land at 80% (`PilesScale`: 2.1 m tall, 1.45 m across; at full size it stood twice the Apprentice); solid only round
+the piles (a capsule, r 0.5: the stones and rope are walked over). A landing's post (`inWater`: Main's two, the Boss
+arena's, the Hub lab's, the Title's) stands full size in the water 1.17 m off the landing's end, sunk 0.3 m (its
+stones under the water), clear of the moored boat; it's reached from the landing's corner where the lantern post stood
+(`MooringPost.reachFrom`), and you wake on the landing as before. Checked in every scene: footing, nothing in its way,
+a picture each. **Not yet seen by the user in play.** TRELLIS.2's Space changed its API: pipeline.py's mesh now uses /start_generation
 and /generate_glb (the old calls kept as a fallback).
