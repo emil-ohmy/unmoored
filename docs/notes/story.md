@@ -26,10 +26,21 @@ mourned. Killing the One Who Waits in stopped time skips the loss instead of goi
 [the One Who Waits: two endings](one-who-waits-two-endings.md)). Starting the clock lets the death happen, and
 the grief can run its course.
 
+## How it's told
+
+**Vague, never overexplained** (the user, 2026-12-04: "its a soulslike, it should be a bit vague. Its just the concept
+the player should encounter. We shall never overexplain"). Lore comes in fragments: a line, an object, a place. The
+player meets the ideas; the game never sets them out. No one ever explains the Witness, the gods or the Hold.
+
 ## Being explored
 
-**Something cosmic behind it all** (the user, 2026-12-04): the eyes (the Hold's walls, its door of great eyes that only
-says "..."); what gods, death and time are; ancient beings that set these things in motion; death needs a caretaker
-and must go on; a being that tests whether the Apprentice is worthy of succeeding the Ferryman, in "a strange strange
-place". For the endings beyond the Hall (the true ending, the secret one opened by the fully lit bow lantern). Nothing
-decided yet.
+**Something very old opened its eyes: the Witness** (the user likes the concept, 2026-12-04; the details to be
+fine-tuned). An ending is only real once it's seen; before the Witness, nothing could end. The Ferryman carries what it
+has seen end. Hidden from its sight, the kept can't finish ending, and rot (the Soured). The eyes in the Hold's walls,
+and its door of eyes ("..."), are where it's trying to see. Claude's further thoughts, not decided: the Apprentice,
+kept from the first, has never been seen, so has never ended; the fully lit bow lantern opens the door of eyes (the
+secret ending); a fight you can only win by standing in its gaze. Close to Bloodborne's eyes: keep it about witnessing
+as a kindness, not insight and madness.
+
+**The strange place** (the user, 2026-12-04, to be worked on): **the Hold is the strange place that connects all the
+Areas**, and perhaps **a sky that connects them too, where the gods dwell. "As above, so below."**
