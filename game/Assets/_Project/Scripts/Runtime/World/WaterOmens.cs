@@ -11,8 +11,8 @@ namespace MyGame
     {
         public enum Kind { Eye, Ring, Passing }
 
-        public Vector2 firstAfter = new Vector2(150f, 300f); // (seconds of rowing before the first: you've settled in)
-        public Vector2 between = new Vector2(300f, 600f);    // (and between them: rare enough to doubt)
+        public Vector2 firstAfter = new Vector2(30f, 60f);   // (seconds in the boat before the first)
+        public Vector2 between = new Vector2(60f, 150f);     // (and between them; the user, 2026-12-04: "make it happen more often")
         public float fadeIn = 6f, hold = 7f, fadeOut = 7f;
         public float strength = 0.55f; // (at its clearest: an impression, never a picture)
         public float eyeSize = 9f, ringSize = 9f, passingSize = 12f; // (m: the eye 18 m across, the boat 3)
@@ -67,7 +67,7 @@ namespace MyGame
                 float roll = Random.value;
                 if (Show(roll < 0.6f ? Kind.Eye : roll < 0.8f ? Kind.Ring : Kind.Passing))
                     return;
-                wait = rowed + 20f; // (no open water in view: look again a little later)
+                wait = rowed + 4f; // (no open water in view: look again in a moment)
                 return;
             }
 
@@ -116,9 +116,9 @@ namespace MyGame
             float size = kind == Kind.Eye ? eyeSize : kind == Kind.Ring ? ringSize : passingSize;
             Vector3 p = cam.transform.position, f = cam.transform.forward;
             Vector3 seen = f.y < -0.05f ? p + f * ((waterY - p.y) / f.y) : new Vector3(p.x, waterY, p.z);
-            for (int attempt = 0; attempt < 16; attempt++)
+            for (int attempt = 0; attempt < 24; attempt++)
             {
-                Vector2 r = Random.insideUnitCircle * (attempt < 8 ? 6f : 14f);
+                Vector2 r = Random.insideUnitCircle * (attempt < 8 ? 8f : attempt < 16 ? 14f : 22f);
                 var at = new Vector3(seen.x + r.x, waterY, seen.z + r.y);
                 if (boat != null && Flat(boat.transform.position - at).magnitude < size * 1.1f)
                     continue; // (not under the boat: ahead of it)
@@ -135,6 +135,7 @@ namespace MyGame
                 shownFor = 0f;
                 Alpha = 0f;
                 Apply();
+                Debug.Log($"[WaterOmens] {kind}{(parts ? " (its lids part)" : "")} in the water at {at.x:0}, {at.z:0}");
                 return true;
             }
             return false;
