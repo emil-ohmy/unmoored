@@ -8644,7 +8644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c6ea0bd21cfc447988f1998e52fd397, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.Apprentice
-  moveSpeed: 5
+  moveSpeed: 4
   turnSpeed: 1440
   dashDuration: 0.38
   dashDistance: 2.8

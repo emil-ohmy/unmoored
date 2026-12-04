@@ -13,7 +13,7 @@ namespace MyGame
         enum Act { None, Dash, Light, Heavy, Vault }
 
         [Header("Movement")]
-        public float moveSpeed = 5f; // play-test: 6 blasted through the level
+        public float moveSpeed = 4f; // play-test: 6 blasted through the level; the user, 2026-12-04: 5 "going too fast", 20% slower
         const float RunClipSpeed = 6f; // the speed the Run clip's stride was animated for
         public float turnSpeed = 1440f;
 

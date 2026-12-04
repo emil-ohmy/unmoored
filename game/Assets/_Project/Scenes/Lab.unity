@@ -309,6 +309,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &12367084
 AudioSource:
   m_ObjectHideFlags: 0
@@ -443,7 +445,10 @@ MonoBehaviour:
   duckTime: 0.6
   phaseCrossfade: 2.5
   silenceAfterVictory: 5
+  woken: {fileID: 0}
+  wakeCrossfade: 4
   whileHushed: 0.3
+  introFadeOut: 0.6
 --- !u!82 &41857398
 AudioSource:
   m_ObjectHideFlags: 0
@@ -644,6 +649,7 @@ MonoBehaviour:
   spawner: {fileID: 1940837027}
   readout: {fileID: 2006128984}
   interactRadius: 1.3
+  residents: []
 --- !u!1001 &47198731
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1865,7 +1871,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 416088109}
+  m_Father: {fileID: 416088108}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &377049138
 GameObject:
@@ -1914,6 +1920,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &377049141
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2066,13 +2074,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 3305049071514443343, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 326283769}
-    - targetCorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 368073121}
-    - targetCorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2051452447}
     m_AddedComponents:
@@ -2088,12 +2096,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
 --- !u!4 &416088108 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 3305049071514443343, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
-  m_PrefabInstance: {fileID: 416088107}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &416088109 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
   m_PrefabInstance: {fileID: 416088107}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &416088110 stripped
@@ -2118,6 +2121,7 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 05b185977fa424ebd84a3c9b8cd699d4, type: 2}
   colour: {r: 0.78, g: 0.96, b: 0.62, a: 0.6}
   lifetime: 0.18
+  attacks: []
 --- !u!114 &416088112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2133,6 +2137,8 @@ MonoBehaviour:
   maxHealth: 160
   passive: 1
   immortal: 1
+  impactSound: []
+  impactPitch: 1
   radius: 0.65
   knockbackResistance: 0.7
   staggerCapacity: 150
@@ -2148,6 +2154,7 @@ MonoBehaviour:
   chaseSpeed: 1.9
   turnSpeed: 360
   leashRadius: 14
+  giveUpRange: 0
   primary:
     name: Slam
     windupClip: Windup
@@ -2171,6 +2178,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: 336bff8e56c3849499d0b9fe474a7d5c, type: 3}
     swingSound:
@@ -2186,6 +2194,7 @@ MonoBehaviour:
   fareMotes: 36
   obols: 40
   droppedLantern: {fileID: 1685080350}
+  fireWeakness: 1
   waterLevel: -0.35
   edgeLookahead: 0.35
   yankStagger: 1.3
@@ -2214,6 +2223,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 1
     windupSound:
     - {fileID: 8300000, guid: 69d9d45c80a7f40f6869fa5535f02cd6, type: 3}
     swingSound:
@@ -2547,6 +2557,8 @@ MonoBehaviour:
   maxHealth: 40
   passive: 0
   immortal: 0
+  impactSound: []
+  impactPitch: 1
   radius: 0.4
   knockbackResistance: 0
   staggerCapacity: 30
@@ -2562,6 +2574,7 @@ MonoBehaviour:
   chaseSpeed: 4.2
   turnSpeed: 720
   leashRadius: 14
+  giveUpRange: 0
   primary:
     name: Slam
     windupClip: Windup
@@ -2585,6 +2598,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 0
     windupSound: []
     swingSound: []
     impactSound: []
@@ -2594,6 +2608,7 @@ MonoBehaviour:
   fareMotes: 36
   obols: 20
   droppedLantern: {fileID: 984372955}
+  fireWeakness: 1
   waterLevel: -0.35
   edgeLookahead: 0.35
   yankStagger: 0.8
@@ -2625,6 +2640,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 1
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: a2ea4f3e356314465a890f0dd5881256, type: 3}
     - {fileID: 8300000, guid: 08cad54972b724f2f8312ce3e4b7b53a, type: 3}
@@ -3096,6 +3112,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &591959584
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3222,7 +3240,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2071517863}
+  m_Father: {fileID: 2071517861}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &641156629
 PrefabInstance:
@@ -3574,7 +3592,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1857367184}
+  m_Father: {fileID: 1857367186}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &680818591
 PrefabInstance:
@@ -3737,6 +3755,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &747596200
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3917,18 +3937,22 @@ MonoBehaviour:
     parts:
     - {fileID: 802579693}
     renderers: []
+    lights: []
     shown: 1
   - floor: 2.9
     parts:
     - {fileID: 805176950}
     renderers: []
+    lights: []
     shown: 1
   - floor: 5.3
     parts:
     - {fileID: 664946268}
     renderers: []
+    lights: []
     shown: 1
   footprint: {x: 3.5, y: 3.5}
+  moreFootprint: []
   fadeTime: 0.25
 --- !u!4 &758849619
 Transform:
@@ -4092,7 +4116,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1.0000002, z: 1.0000001}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1857367185}
+  m_Father: {fileID: 1857367186}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &763770232
 MonoBehaviour:
@@ -4309,7 +4333,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1367744536}
+  m_Father: {fileID: 1367744538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &802579692
 PrefabInstance:
@@ -4611,7 +4635,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1.0000001, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1367744537}
+  m_Father: {fileID: 1367744538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &818120472
 MonoBehaviour:
@@ -4864,6 +4888,12 @@ MonoBehaviour:
   - {fileID: 8300000, guid: b6b24875e8342405da838e9e8aa24d1e, type: 3}
   - {fileID: 8300000, guid: 6300ae6ee52084141bbc365a7e21d8d6, type: 3}
   - {fileID: 8300000, guid: 4e5bfddcfcd8b47169b31721cb766cb1, type: 3}
+  bossFarewell: []
+  pitchBurst: []
+  drink: []
+  tarSizzle: []
+  wayBack: []
+  spitSplat: []
   pitchJitter: 0.07
   volumeJitter: 0.1
 --- !u!114 &853242056
@@ -4937,6 +4967,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.Effects
   sparkMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   flashMaterial: {fileID: 2100000, guid: 066396c670775438880ce6bcaf097a8e, type: 2}
+  flameMaterial: {fileID: 0}
+  strawMaterial: {fileID: 0}
 --- !u!114 &853242061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5124,7 +5156,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2071517863}
+  m_Father: {fileID: 2071517861}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &954832392
 PrefabInstance:
@@ -6259,6 +6291,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.MooringPost
   respawnPoint: {fileID: 2139394210}
   lanternLight: {fileID: 2144045972}
+  reachFrom: {fileID: 0}
+  flames: {fileID: 0}
   interactRadius: 2.2
   litAtStart: 0
 --- !u!1 &1177975246
@@ -7173,13 +7207,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 3305049071514443343, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 818120471}
-    - targetCorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 794575628}
-    - targetCorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1591217490}
     m_AddedComponents:
@@ -7196,16 +7230,6 @@ PrefabInstance:
 --- !u!1 &1367744535 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
-  m_PrefabInstance: {fileID: 1367744534}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1367744536 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7513763943919154854, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
-  m_PrefabInstance: {fileID: 1367744534}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1367744537 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3305049071514443343, guid: 61f3f36a626334a3c82b0f8c9565f3ac, type: 3}
   m_PrefabInstance: {fileID: 1367744534}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1367744538 stripped
@@ -7230,6 +7254,7 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 05b185977fa424ebd84a3c9b8cd699d4, type: 2}
   colour: {r: 0.78, g: 0.96, b: 0.62, a: 0.6}
   lifetime: 0.18
+  attacks: []
 --- !u!114 &1367744540
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7245,6 +7270,8 @@ MonoBehaviour:
   maxHealth: 160
   passive: 0
   immortal: 0
+  impactSound: []
+  impactPitch: 1
   radius: 0.65
   knockbackResistance: 0.7
   staggerCapacity: 150
@@ -7260,6 +7287,7 @@ MonoBehaviour:
   chaseSpeed: 1.9
   turnSpeed: 360
   leashRadius: 14
+  giveUpRange: 0
   primary:
     name: Slam
     windupClip: Windup
@@ -7283,6 +7311,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: 336bff8e56c3849499d0b9fe474a7d5c, type: 3}
     swingSound:
@@ -7298,6 +7327,7 @@ MonoBehaviour:
   fareMotes: 36
   obols: 40
   droppedLantern: {fileID: 306185578}
+  fireWeakness: 1
   waterLevel: -0.35
   edgeLookahead: 0.35
   yankStagger: 1.3
@@ -7326,6 +7356,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 1
     windupSound:
     - {fileID: 8300000, guid: 69d9d45c80a7f40f6869fa5535f02cd6, type: 3}
     swingSound:
@@ -8365,7 +8396,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1367744536}
+  m_Father: {fileID: 1367744538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1657443424
 PrefabInstance:
@@ -8795,6 +8826,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &1839232734
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9094,13 +9127,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 516774773084133338, guid: 532716c73048d40afb863563a5cccd97, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 532716c73048d40afb863563a5cccd97, type: 3}
       insertIndex: -1
       addedObject: {fileID: 763770231}
-    - targetCorrespondingSourceObject: {fileID: 3684227957610993106, guid: 532716c73048d40afb863563a5cccd97, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 532716c73048d40afb863563a5cccd97, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1957738674}
-    - targetCorrespondingSourceObject: {fileID: 3684227957610993106, guid: 532716c73048d40afb863563a5cccd97, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 532716c73048d40afb863563a5cccd97, type: 3}
       insertIndex: -1
       addedObject: {fileID: 674810279}
     m_AddedComponents:
@@ -9117,16 +9150,6 @@ PrefabInstance:
 --- !u!1 &1857367183 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 532716c73048d40afb863563a5cccd97, type: 3}
-  m_PrefabInstance: {fileID: 1857367182}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1857367184 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3684227957610993106, guid: 532716c73048d40afb863563a5cccd97, type: 3}
-  m_PrefabInstance: {fileID: 1857367182}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1857367185 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 516774773084133338, guid: 532716c73048d40afb863563a5cccd97, type: 3}
   m_PrefabInstance: {fileID: 1857367182}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1857367186 stripped
@@ -9151,6 +9174,7 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 05b185977fa424ebd84a3c9b8cd699d4, type: 2}
   colour: {r: 0.78, g: 0.96, b: 0.62, a: 0.6}
   lifetime: 0.1
+  attacks: []
 --- !u!114 &1857367188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9166,6 +9190,8 @@ MonoBehaviour:
   maxHealth: 90
   passive: 0
   immortal: 0
+  impactSound: []
+  impactPitch: 1
   radius: 0.55
   knockbackResistance: 0.3
   staggerCapacity: 60
@@ -9181,6 +9207,7 @@ MonoBehaviour:
   chaseSpeed: 1.7
   turnSpeed: 360
   leashRadius: 14
+  giveUpRange: 0
   primary:
     name: Bash
     windupClip: BashWindup
@@ -9204,6 +9231,7 @@ MonoBehaviour:
     volleyTrack: 6
     releaseSound: []
     scripted: 0
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: 69d9d45c80a7f40f6869fa5535f02cd6, type: 3}
     swingSound:
@@ -9217,6 +9245,7 @@ MonoBehaviour:
   fareMotes: 36
   obols: 30
   droppedLantern: {fileID: 754068092}
+  fireWeakness: 1
   waterLevel: -0.35
   edgeLookahead: 0.35
   yankStagger: 1
@@ -9247,6 +9276,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 12fd2fd9675f84a91b5f404679d82e32, type: 3}
     - {fileID: 8300000, guid: dd8a441895a8d4a87990db856d0d381b, type: 3}
     scripted: 0
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: 6643fd12e770642a3a2cf4d8effefd78, type: 3}
     swingSound: []
@@ -9277,6 +9307,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 12fd2fd9675f84a91b5f404679d82e32, type: 3}
     - {fileID: 8300000, guid: dd8a441895a8d4a87990db856d0d381b, type: 3}
     scripted: 0
+    low: 0
     windupSound:
     - {fileID: 8300000, guid: 5eb3de579f20b43b58b959d3c36f44d7, type: 3}
     swingSound: []
@@ -9485,16 +9516,20 @@ MonoBehaviour:
     template: {fileID: 1367744535}
     group: 1
     listed: 1
+    inWater: 0
   - name: Laden archer
     template: {fileID: 1857367183}
     group: 1
     listed: 1
+    inWater: 0
   - name: Clinger
     template: {fileID: 463930766}
     group: 1
     listed: 1
+    inWater: 0
   ahead: 7
   spacing: 1.8
+  followRange: 80
   wakeGrace: 3
   wakeStep: 1.5
 --- !u!4 &1940837028
@@ -9547,7 +9582,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1857367184}
+  m_Father: {fileID: 1857367186}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1976905760
 GameObject:
@@ -10278,7 +10313,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 416088109}
+  m_Father: {fileID: 416088108}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2064891496
 GameObject:
@@ -10510,15 +10545,15 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 931438231}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 605827641}
     - targetCorrespondingSourceObject: {fileID: 9080384758438430551, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 351575082}
-    - targetCorrespondingSourceObject: {fileID: 1362427495116397919, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 931438231}
-    - targetCorrespondingSourceObject: {fileID: 1362427495116397919, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 605827641}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
       insertIndex: -1
@@ -10550,11 +10585,6 @@ Transform:
 --- !u!4 &2071517862 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9080384758438430551, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
-  m_PrefabInstance: {fileID: 2071517860}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2071517863 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1362427495116397919, guid: 1bb39727e0dec4ab3adb42690849d3f3, type: 3}
   m_PrefabInstance: {fileID: 2071517860}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2071517864 stripped
@@ -10599,6 +10629,7 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 05b185977fa424ebd84a3c9b8cd699d4, type: 2}
   colour: {r: 0.86, g: 0.92, b: 1, a: 0.65}
   lifetime: 0.16
+  attacks: []
 --- !u!114 &2071517867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10641,13 +10672,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c6ea0bd21cfc447988f1998e52fd397, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.Apprentice
-  moveSpeed: 5
+  moveSpeed: 4
   turnSpeed: 1440
   dashDuration: 0.38
   dashDistance: 2.8
   iFrameStart: 0
   iFrameEnd: 0.28
   dashRecovery: 0.12
+  dashEaseFrom: 0.55
   dashStaminaCost: 20
   maxStamina: 100
   staminaRegenPerSecond: 45
@@ -10678,6 +10710,8 @@ MonoBehaviour:
   heavyKnockback: 10
   heavyHitStop: 0.14
   maxHealth: 100
+  healthPerStone: 10
+  staminaPerBreath: 10
   staggerDuration: 0.35
   recoilDuration: 0.35
   recoilPush: 14
@@ -10709,6 +10743,64 @@ MonoBehaviour:
   hookFoeStamina: 20
   hookFoeCooldown: 0.8
   hookHeadModel: {fileID: 919132149155446097, guid: 52b6c8a0ead474cc083329cb7404be16, type: 3}
+  alightTime: 9
+  alightMore: 3
+  alightMost: 14
+  alightHealthPerSecond: 2
+  alightStaminaPerSecond: 8
+  catchSound: []
+  burningSound: []
+  sackSound: []
+  poisonMax: 100
+  poisonDecayDelay: 2.5
+  poisonDecayPerSecond: 8
+  poisonedTime: 20
+  poisonPerSecond: 2
+  pitchPotModel: {fileID: 0}
+  throwRange: 5.5
+  throwTime: 0.4
+  drinkTime: 0.7
+  wayBackTime: 1.4
+  tarDuration: 30
+  tarDamage: 1.3
+  tarBurnSeconds: 2.5
+  tarBurnPerSecond: 5
+  brothAmount: 30
+  brothDuration: 10
+  strokeHold: 0.3
+  strokeCharge: 1
+  strokeLaunch: 0.17
+  strokeRecovery: 0.45
+  strokeStaminaCost: 40
+  strokeReach: 4.2
+  strokeArc: 110
+  strokeSpeed: 12
+  strokeDamage: 6
+  strokePush: 26
+  strokeStagger: 0.9
+  strokeBladeDamage: 55
+  strokeBladeArc: 75
+  strokeWetReach: 1.45
+  strokeWetArc: 130
+  strokeWetPush: 1.25
+  strokeSurge: 12
+  strokeDrawSound: []
+  strokeChargedSound: []
+  strokeSound: []
+  douseSound: []
+  boatSurgeSound: []
+  vaultPlant: 0.12
+  vaultFlight: 0.55
+  vaultDistance: 4
+  vaultHeight: 1.75
+  vaultPeakAt: 0.35
+  vaultSkid: 0.45
+  vaultStaminaCost: 30
+  vaultLockReach: 6
+  airborneAbove: 0.8
+  vaultPlantSound: []
+  vaultLandSound: []
+  vaultShadowMaterial: {fileID: 0}
   pickupDuration: 0.6
   ceremonyDuration: 2.4
   clingStaminaDrain: 25
@@ -10720,6 +10812,9 @@ MonoBehaviour:
   washAshoreStagger: 0.9
   sinkTime: 0.5
   hopTime: 0.45
+  wakeDuration: 6.63
+  wakeTakeAt: 3.3
+  wakeStowAt: 6.37
 --- !u!114 &2071517870
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11014,6 +11109,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyGame.Runtime::MyGame.TorchFlame
   emberMaterial: {fileID: 2100000, guid: d5f4d2a5a1b1748e0b69712e0690ae5d, type: 2}
   rate: 7
+  scale: 1
+  tongues: 1
 --- !u!82 &2133991393
 AudioSource:
   m_ObjectHideFlags: 0
