@@ -1,0 +1,17 @@
+{
+ "title": "thick black tar running down a wall",
+ "kind": "prop",
+ "description": "A hanging curtain of thick glossy black tar: long heavy runs and fat drips of black sludge pouring down from a rough ledge, flat at the back as if poured down a wall, three drips hanging lowest, a faint violet sheen on the black.",
+ "pose": "hanging upright, seen from the front, the whole of it in view",
+ "keeps_code_built": "",
+ "context": "The Hold: a cave under the Ferryman's island whose walls are made of the souls he kept; dark violet-black wet stone with pale veins, cold and dim. Where the game begins.",
+ "next": "mesh; hung on the Hold's walls (hold_drawn spots), sagging slowly",
+ "history": [
+  "2026-12-04 the user chose 'painted walls + real tar'",
+  "2026-12-04 22:09 4 concepts (FLUX.2-dev, 0 references): 20261204-220752-1..4",
+  "2026-12-04 22:10 picked 20261204-220752-1-picked.png",
+  "2026-12-04 22:11 mesh: TRELLIS.2 at 1024, seed 1403653996, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of thick black tar running down a wall: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, hanging upright, seen from the front, the whole of it in view. A hanging curtain of thick glossy black tar: long heavy runs and fat drips of black sludge pouring down from a rough ledge, flat at the back as if poured down a wall, three drips hanging lowest, a faint violet sheen on the black. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

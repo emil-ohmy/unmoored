@@ -1,0 +1,17 @@
+{
+ "title": "a tall torch of pale stone",
+ "kind": "prop",
+ "description": "A tall standing torch carved from pale chalky ore stone: a thin rough pillar on a wide rough base, a shallow stone bowl at its top holding pale grey ash and embers, small pale crystals growing from its sides, no flame.",
+ "pose": "standing upright on the ground, the whole of it in view",
+ "keeps_code_built": "its flame (white, code-built: fire.py)",
+ "context": "The Hold: a cave under the Ferryman's island whose walls are made of the souls he kept; dark violet-black wet stone with pale veins, cold and dim. Where the game begins.",
+ "next": "mesh; the Hold's Mooring post: lit white when you Rest",
+ "history": [
+  "2026-12-04 the user: the lamppost where you spawn 'should have some other design, pale-like, like the signpost. Perhaps its not a lamppost but a pale torch instead, and the flame is white/pale'",
+  "2026-12-04 22:15 4 concepts (FLUX.2-dev, 0 references): 20261204-221249-1..4",
+  "2026-12-04 22:15 picked 20261204-221249-4-picked.png",
+  "2026-12-04 22:16 mesh: TRELLIS.2 at 1024, seed 1010813064, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a tall torch of pale stone: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright on the ground, the whole of it in view. A tall standing torch carved from pale chalky ore stone: a thin rough pillar on a wide rough base, a shallow stone bowl at its top holding pale grey ash and embers, small pale crystals growing from its sides, no flame. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

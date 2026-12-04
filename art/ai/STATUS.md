@@ -38,10 +38,11 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | widow | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank. |
 | wound | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size. |
 
-## Environment (50 of 106 started)
+## Environment (55 of 111 started)
 
 | Model | Spec | Concepts | Picked | 3D mesh | Game-ready | Rigged | In the game | Approved | Next / notes |
 |---|---|---|---|---|---|---|---|---|---|
+| apprentice_lantern | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; on the floor at the start (TheOpening) and on the Apprentice's belt everywhere |
 | barrel | · | · | · | · | · | · | · | · | not started |
 | boat | · | · | · | · | · | · | · | · | not started |
 | boat_lantern | · | · | · | · | · | · | · | · | not started |
@@ -61,11 +62,15 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | hold_eye_door | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold_pieces.py's eye_door |
 | hold_mushrooms | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; scattered over the Hold's floor, swaying as you walk through them (FoliageSway) |
 | hold_mushrooms_2 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; scattered over the Hold's floor, swaying as you walk through them (FoliageSway) |
+| hold_pale_torch | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's Mooring post: lit white when you Rest |
 | hold_pieces | · | · | · | · | · | · | · | · | not started |
 | hold_signpost | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces signpost.py at the Hold's SIGN markers |
+| hold_stone_tablet | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's signposts, leaning against the nearest wall |
+| hold_tar_drips | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; hung on the Hold's walls (hold_drawn spots), sagging slowly |
 | hold_wall_face | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
 | hold_wall_face_2 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
 | hold_wall_face_3 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
+| hold_wall_texture | ✔ | ✔ | ✔ | ✔ | · | · | · | · | pick, make tileable; triplanar on the Hold's walls (Toon's _WallMap) |
 | hook_head | · | · | · | · | · | · | · | · | not started |
 | hook_post | · | · | · | · | · | · | · | · | not started |
 | hook_post_gen | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | The Hub's hook posts (HP markers) |

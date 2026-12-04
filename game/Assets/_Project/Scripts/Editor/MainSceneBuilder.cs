@@ -481,6 +481,7 @@ public static partial class MainSceneBuilder
         apprentice.pitchPotModel = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Environment/provision_pitch_pot.fbx");
         var lantern = PointLight(Bone(go, "Body"), GlowCentre(go, "SoulLantern_Glow"), 3.5f, 2.2f, BowLanternLight);
         Flicker(lantern, 0.06f, 2f, 0.01f); // a slow, steady pulse, not a flame
+        HangGeneratedLantern(go);
         go.AddComponent<BowLantern>().lanternLight = lantern;
         return apprentice;
     }
@@ -1685,6 +1686,45 @@ public static partial class MainSceneBuilder
         flicker.amount = amount;
         flicker.speed = speed;
         flicker.wobble = wobble;
+    }
+
+    // The Apprentice's lantern, generated (art/ai/apprentice_lantern, lantern_gen.py; the user, 2026-12-04: "The lantern I
+    // pickup should have a distinct design"): hung from its "Lantern" bone where the code-built one hung (its glass where
+    // that one's was), which draws nothing now (MyGame/Nothing). Its light, its swing are as they were.
+    public const string LanternModel = "lantern_gen";
+    static bool LanternMade => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Environment/{LanternModel}.fbx") != null;
+
+    static void HangGeneratedLantern(GameObject apprentice)
+    {
+        if (!LanternMade)
+            return;
+        Vector3 glass = GlowCentre(apprentice, "SoulLantern_Glow");
+        var model = GeneratedLantern(glass, apprentice.transform.rotation);
+        model.transform.SetParent(Bone(apprentice, "Lantern"), true);
+        var nothing = GeneratedMaterial("M_Nothing", "MyGame/Nothing");
+        foreach (var r in apprentice.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+                if (mats[i] != null && (mats[i].name == "LanternMetal" || mats[i].name == "SoulLantern_Glow"))
+                    mats[i] = nothing;
+            r.sharedMaterials = mats;
+        }
+    }
+
+    // The generated lantern, its glass's middle at `glass` (the hip lantern's size).
+    public static GameObject GeneratedLantern(Vector3 glass, Quaternion rotation)
+    {
+        var model = Place("Environment/" + LanternModel, glass, 0f);
+        PaintGenerated(model, LanternModel);
+        model.name = "The Lantern";
+        model.transform.rotation = rotation * model.transform.rotation;
+        model.transform.position += glass - GlowCentre(model, "LanternGlass_Glow");
+        foreach (var c in model.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c);
+        foreach (var r in model.GetComponentsInChildren<Renderer>())
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return model;
     }
 
     static Transform Bone(GameObject character, string name)

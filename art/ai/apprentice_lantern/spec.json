@@ -1,0 +1,17 @@
+{
+ "title": "the Apprentice's lantern",
+ "kind": "prop",
+ "description": "A small old hand lantern with a character of its own: a round cage of curved blackened iron bars around a fat round glass globe, a little pointed iron cap with a ring handle on top, a short round iron foot, a few dents, the glass a soft warm amber.",
+ "pose": "standing upright on the ground, the whole of it in view",
+ "keeps_code_built": "its light and glow (the glass made _Glow)",
+ "context": "The lantern the Apprentice takes up at the very start of the game (lying on the cave floor, kindling) and carries at its hip for the rest of it.",
+ "next": "mesh; on the floor at the start (TheOpening) and on the Apprentice's belt everywhere",
+ "history": [
+  "2026-12-04 the user: 'The lantern I pickup should have a distinct design' (made in TRELLIS, on the floor and on the belt)",
+  "2026-12-04 22:17 4 concepts (FLUX.2-dev, 0 references): 20261204-221520-1..4",
+  "2026-12-04 22:19 picked 20261204-221520-3-picked.png",
+  "2026-12-04 22:20 mesh: TRELLIS.2 at 1024, seed 1548190366, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of the Apprentice's lantern: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright on the ground, the whole of it in view. A small old hand lantern with a character of its own: a round cage of curved blackened iron bars around a fat round glass globe, a little pointed iron cap with a ring handle on top, a short round iron foot, a few dents, the glass a soft warm amber. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

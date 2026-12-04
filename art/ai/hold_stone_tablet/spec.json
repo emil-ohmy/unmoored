@@ -1,0 +1,17 @@
+{
+ "title": "a pale stone tablet with scratched words",
+ "kind": "prop",
+ "description": "A thick slab of pale chalky ore stone, roughly rectangular, taller than wide, rough chipped edges and corners, rough illegible letters scratched into its face, a few small pale crystals growing at its foot.",
+ "pose": "standing upright, leaning back a little, its face to the viewer, the whole of it in view",
+ "keeps_code_built": "",
+ "context": "The Hold: a cave under the Ferryman's island whose walls are made of the souls he kept; dark violet-black wet stone with pale veins, cold and dim. Where the game begins.",
+ "next": "mesh; the Hold's signposts, leaning against the nearest wall",
+ "history": [
+  "2026-12-04 the user: 'the signposts dont really fit... perhaps they need to stand next to a wall', 'something more pale... a pale sort of ore or rock'",
+  "2026-12-04 22:12 4 concepts (FLUX.2-dev, 0 references): 20261204-220948-1..4",
+  "2026-12-04 22:14 picked 20261204-220948-4-picked.png",
+  "2026-12-04 22:16 mesh: TRELLIS.2 at 1024, seed 91561358, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a pale stone tablet with scratched words: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, leaning back a little, its face to the viewer, the whole of it in view. A thick slab of pale chalky ore stone, roughly rectangular, taller than wide, rough chipped edges and corners, rough illegible letters scratched into its face, a few small pale crystals growing at its foot. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

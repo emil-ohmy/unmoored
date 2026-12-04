@@ -1,0 +1,15 @@
+{
+ "title": "the Hold's living wall",
+ "kind": "texture",
+ "prompt": "A seamless tileable hand-painted game texture of dark cave rock, seen perfectly flat and straight on, filling the whole image edge to edge: deep violet-black stone folded in heavy smooth folds like draped cloth, thin pale grey veins winding through it, long glossy streaks of black tar running down it. Stylised, painted, clear shapes, flat even light, no shadows, no perspective, no border, no text.",
+ "description": "Dark violet-black living stone in heavy folds, pale veins, black tar running down.",
+ "context": "The Hold: a cave under the Ferryman's island whose walls are made of the souls he kept; dark violet-black wet stone with pale veins, cold and dim. Where the game begins.",
+ "next": "pick, make tileable; triplanar on the Hold's walls (Toon's _WallMap)",
+ "history": [
+  "2026-12-04 the user: 'The walls are the biggest issue, doesnt look like running sludge... I want the walls to look distinct from the floor' -> painted walls + real tar",
+  "2026-12-04 22:07 4 concepts (FLUX.2-dev, 0 references): 20261204-220449-1..4",
+  "2026-12-04 22:09 picked 20261204-220449-2-picked.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A seamless tileable hand-painted game texture of dark cave rock, seen perfectly flat and straight on, filling the whole image edge to edge: deep violet-black stone folded in heavy smooth folds like draped cloth, thin pale grey veins winding through it, long glossy streaks of black tar running down it. Stylised, painted, clear shapes, flat even light, no shadows, no perspective, no border, no text."
+}

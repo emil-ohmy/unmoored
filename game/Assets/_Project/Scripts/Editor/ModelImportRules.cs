@@ -48,7 +48,7 @@ public class ModelImportRules : AssetPostprocessor
         }
     }
 
-    public override uint GetVersion() => 14; // (14: the Hold's sludge; 13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
+    public override uint GetVersion() => 15; // (15: the Hold's sludge off again (painted walls, real tar: MainSceneBuilder.PaintHoldWalls); 14: the Hold's sludge; 13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
 
     void OnPreprocessModel()
     {
@@ -146,16 +146,6 @@ public class ModelImportRules : AssetPostprocessor
             material.SetColor("_MottleTint", new Color(p[8], p[9], p[10]));
             material.SetFloat("_MottleFoot", p[11]);
             material.SetFloat("_MottleFootY", 0.5f); // (the Hold's floor)
-            if (description.materialName.StartsWith("HoldWall"))
-            {
-                // (and something thick always running down them: the user, 2026-12-04, "make the walls flow like some
-                // sort of sludge is always running down it, like water but thicker")
-                material.SetFloat("_Sludge", 1f);
-                material.SetColor("_SludgeColor", new Color(0.075f, 0.06f, 0.085f));
-                material.SetFloat("_SludgeSpeed", 0.13f);
-                material.SetFloat("_SludgeGloss", 0.7f);
-                material.SetFloat("_SludgeAmount", 0.45f);
-            }
         }
         if (description.materialName == "HoldKept_Breathe")
             material.SetVector("_EmissionColor", colour * 0.6f); // (the kept glow faintly in the dark: faces, hands, lids, swelling with each breath)

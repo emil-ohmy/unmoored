@@ -48,6 +48,10 @@ Shader "MyGame/Toon"
         _SludgeSpeed("Sludge speed (m/s)", Float) = 0.12
         _SludgeGloss("Sludge gloss", Range(0, 2)) = 1
         _SludgeAmount("Sludge: how much of the wall (0..1)", Range(0, 1)) = 0.4
+        [Header(Painted wall (the Hold walls, a generated painting wrapped round them))]
+        _WallMap("Painted wall", 2D) = "white" {}
+        _WallMapScale("Painted wall: metres a tile (0 none)", Float) = 0
+        _WallMapTint("Painted wall: tint", Color) = (1, 1, 1, 1)
     }
 
     SubShader
@@ -91,9 +95,26 @@ Shader "MyGame/Toon"
             float _SludgeSpeed;
             half _SludgeGloss;
             half _SludgeAmount;
+            float _WallMapScale;
+            half4 _WallMapTint;
             float4 _BaseMap_ST;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_WallMap); SAMPLER(sampler_WallMap);
+
+        // The painted wall (_WallMap: the Hold's, hold_wall_texture): the painting laid on from the side the surface faces
+        // most (x, z, or from above), blended where it turns, `_WallMapScale` metres a tile; it is the surface's colour.
+        // (the user, 2026-12-04: "I want the walls to look distinct from the floor": painted, as the generated pieces are)
+        half3 PaintedWall(float3 p, float3 normalWS)
+        {
+            float3 w = pow(abs(normalWS), 4.0);
+            w /= max(w.x + w.y + w.z, 1e-4);
+            float3 q = p / _WallMapScale;
+            half3 tx = SAMPLE_TEXTURE2D(_WallMap, sampler_WallMap, float2(q.z, q.y)).rgb;
+            half3 ty = SAMPLE_TEXTURE2D(_WallMap, sampler_WallMap, float2(q.x, q.z)).rgb;
+            half3 tz = SAMPLE_TEXTURE2D(_WallMap, sampler_WallMap, float2(q.x, q.y)).rgb;
+            return (tx * w.x + ty * w.y + tz * w.z) * _WallMapTint.rgb;
+        }
 
         // The Hold's living walls (_Breathe: set on import for materials named "..._Breathe"): their surface moves along
         // its normal, a few centimetres, in every pass (so outline, shadow and depth move with it): the cave's slow
@@ -378,6 +399,8 @@ Shader "MyGame/Toon"
 
                 half still = max(HallStillness(input.positionWS) * (1.0 - _InTime), _HallHeld * _InTime);
                 half3 albedo = _BaseColor.rgb * input.tint * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
+                if (_WallMapScale > 0.0)
+                    albedo = PaintedWall(input.positionWS, normalize(input.normalWS)) * input.tint;
                 albedo = Mottled(albedo, input.positionWS, normalize(input.normalWS));
                 albedo = lerp(albedo, _SludgeColor.rgb, sludgeCover * _Sludge);
                 half3 direct = albedo * lerp(_ShadowTint.rgb, 1.0, lit) * light.color;

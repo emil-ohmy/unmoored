@@ -28,6 +28,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 74bd162c9a0a4a8478e6b04124a32504, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _WallMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
@@ -85,6 +89,7 @@ Material:
     - _Surface: 0
     - _UVSec: 0
     - _VertexColor: 0
+    - _WallMapScale: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
@@ -101,5 +106,6 @@ Material:
     - _ShadowTint: {r: 0.74, g: 0.71, b: 0.88, a: 1}
     - _SludgeColor: {r: 0.059999965, g: 0.049999982, b: 0.07499998, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _WallMapTint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -186,3 +186,16 @@ broad damp and dry stretches, seeps down the walls, a wet foot), by material nam
   faint pale bead on each lump, long thin streams, and the wall's own patches quieter.
 - **A ShaderLab [Header()] can't hold a colon**: the shader stops loading, and every model imported meanwhile loses
   its shader (reimport them all once it's fixed).
+
+**The Hold, round three** (2026-12-04, later still, the user: "The walls still look strange... doesnt look like running
+sludge. The light casts weirdly against it... I want the walls to look distinct from the floor"; the user chose painted
+walls + real tar):
+- **Effects drawn on a surface don't read as matter.** The shader's sludge had no shape, and the bumps it faked by bending
+  the normal lit oddly. What worked: a **generated painting** of the wall (art/ai/hold_wall_texture, made to tile by
+  `tools/blender/tileable.py`: its middle square, blended with itself shifted by half) wrapped round the walls from the
+  side they face (Toon's `_WallMap`, MainSceneBuilder.PaintHoldWalls on copies of the cave's wall materials), and the
+  sludge as **3D tar runs** (hold_gen.py's tar, hung where hold_drawn.py's TAR_APART says, sagging: TarRun).
+- A concept's stray support (the tar poured over a brick ledge): hold_gen.py's `drop_painted` cuts faces by their paint.
+- The Hold's own pale pieces: signs as pale ore tablets leant on the nearest wall (read from the floor in front), the
+  Mooring post a pale torch with white flames (fire_basket recoloured: M_PaleFlame_*), the Apprentice's lantern
+  generated (lantern_gen.py) and hung from its Lantern bone, the code-built one drawing nothing (MyGame/Nothing).

@@ -40,6 +40,13 @@ THINGS = {
     "face_3": _face("hold_wall_face_3"),
     "mushrooms_1": ("hold_mushrooms", dict(height=1.15, triangles=5000, voxel=0.006, lift=(1.0, 1.0, 1.05))),
     "mushrooms_2": ("hold_mushrooms_2", dict(height=1.15, triangles=5000, voxel=0.006, lift=(1.0, 1.0, 1.05))),
+    # (2026-12-04, later, the user: "Perhaps we should find some other look for the hold when it comes to signposts and
+    # lanterns and such? ... a pale sort of ore or rock"; "the walls... doesnt look like running sludge"): the signs as
+    # pale ore tablets leant on the walls, the Mooring post a pale torch (white flames: the builder's), tar runs hung on
+    # the walls (TarRun). Origins at their foot.
+    "tablet": ("hold_stone_tablet", dict(height=1.25, triangles=4000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    "torch": ("hold_pale_torch", dict(height=2.1, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    "tar": ("hold_tar_drips", dict(height=1.6, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     # (its back 0.45 m behind the origin: the door's depth is 1.89 m of 7.91 as generated, centred on y = 0)
     "eye_door": ("hold_eye_door", dict(height=DOOR_H, triangles=14000, voxel=0.012, lift=(1.0, 1.0, 1.05),
                                        shift=(0.0, 0.45 - 0.945 * DOOR_H / 7.91, 0.0))),
@@ -49,11 +56,42 @@ if os.environ.get("HOLD_GEN_ONLY"):   # (HOLD_GEN_ONLY=signpost,face_1 tools/bui
     VARIANTS = [v for v in VARIANTS if v in os.environ["HOLD_GEN_ONLY"].split(",")]
 
 
+def drop_painted(ob, texture, test):
+    """Faces whose painted colour (at their UVs' middle, 0..1) `test` accepts, gone: the brick ledge the tar's concept drew
+    it pouring over (brown: its red well over its blue), so only the tar hangs on the wall."""
+    import bmesh
+    import bpy
+    import numpy as np
+    img = bpy.data.images.load(texture, check_existing=True)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    me = ob.data
+    uv = me.uv_layers.active.data
+    doomed = set()
+    for poly in me.polygons:
+        u = sum(uv[i].uv[0] for i in poly.loop_indices) / poly.loop_total
+        v = sum(uv[i].uv[1] for i in poly.loop_indices) / poly.loop_total
+        c = px[min(h - 1, max(0, int(v * h))), min(w - 1, max(0, int(u * w))), :3]
+        if test(c):
+            doomed.add(poly.index)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in doomed], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+    return len(doomed)
+
+
 def build(variant):
     folder, spec = THINGS[variant]
     source = os.path.join(REPO, "art", "ai", folder, "trellis.glb")
     ob = genmesh.game_ready(source, os.path.join(TEXTURES, f"hold_gen_{variant}.png"), material="HoldPieceGen", **spec)
     ob.name = "HoldGen" + "".join(w.capitalize() for w in variant.split("_"))
+    if variant == "tar":
+        n = drop_painted(ob, os.path.join(TEXTURES, "hold_gen_tar.png"), lambda c: c[0] > 0.16 and c[0] > c[2] * 1.5 and c[0] > c[1] * 1.15)
+        print(f"[hold_gen] tar: its ledge's {n} faces cut away")
     if variant.startswith("mushrooms"):
         # (the caps: by their shape, not their paint (the second's came out grey): faces lying flat-ish, up where the caps
         # are, never the upright stalks; they glow the Hold's glowing fungus's cold green)

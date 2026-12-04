@@ -42,7 +42,7 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class LevelSpots
     {
         public LevelSpot[] eyes, presences; public LevelKept[] kept; public LevelDoor[] doors; public LevelGate[] gates;
-        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details; public LevelRelief[] reliefs;
+        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details; public LevelRelief[] reliefs, tar;
     }
 
     // The door of eyes: its eyes' places on its leaves (x across from the middle, u up) and their scale over the Hold's
@@ -99,6 +99,7 @@ public static partial class MainSceneBuilder
         var cave = Place("Environment/hold_drawn", Vector3.zero, 0f);
         PrefabUtility.UnpackPrefabInstance(cave, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); // (its seal is taken out of it)
         cave.transform.SetParent(root, true);
+        PaintHoldWalls(cave);
         var living = new GameObject("The Living Walls").AddComponent<LivingWalls>();
         living.transform.SetParent(root, true);
         living.inSound = Clips("hold_breath_in");
@@ -110,6 +111,14 @@ public static partial class MainSceneBuilder
         int kind = 0;
         foreach (var p in spots.presences)
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
+        // Tar running down the walls, where the cave says (hold_drawn.py's TAR_APART: spots' "tar").
+        if (spots.tar != null && HoldPieceMade("hold_gen_tar"))
+        {
+            var tar = new GameObject("Tar (running down the walls)").transform;
+            tar.SetParent(root, true);
+            foreach (var r in spots.tar)
+                TarRunAt(tar, V(r.at), V(r.normal), r.size);
+        }
         // The kept's faces all along the walls, where the cave once carved them (hold_drawn.py's GEN_FACES: their places
         // in spots' "reliefs"): the generated faces, still, sunk in the stone. (the user, 2026-12-04: "all the faces doesnt
         // seem replaced?")
@@ -157,7 +166,8 @@ public static partial class MainSceneBuilder
 
         // Mooring posts (Rest, and its lantern is lit); the finds.
         foreach (var m in Markers("MP"))
-            MooringPostAt(At(m), Yaw(m, 180f)).transform.SetParent(Entry(m, Yaw(m, 180f)), true);
+            (HoldPieceMade("hold_gen_torch") ? HoldTorchPostAt(At(m), Yaw(m, 180f)) : MooringPostAt(At(m), Yaw(m, 180f)))
+                .transform.SetParent(Entry(m, Yaw(m, 180f)), true);
         foreach (var m in Markers("WS"))
             UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Yaw(m, 0f)).transform.SetParent(Entry(m, Yaw(m, 0f)), true);
         foreach (var m in Markers("OB"))
@@ -331,7 +341,8 @@ public static partial class MainSceneBuilder
         var entrance = new GameObject("Area Entrance").AddComponent<AreaEntrance>();
         entrance.transform.position = start.position + Vector3.up;
         entrance.areaName = "The Hold";
-        var tester = TesterPostAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f);
+        var tester = HoldPieceMade("hold_gen_torch") ? HoldTesterTorchAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f)
+            : TesterPostAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f);
         tester.spawner = LabTemplates();
         var apprentice = Apprentice(start.position);
         var bow = apprentice.GetComponent<BowLantern>();
@@ -361,8 +372,24 @@ public static partial class MainSceneBuilder
         Vector3 at = t.position + t.forward * WakeAhead + t.right * side * WakeAside;
         // (bow_lantern hangs from its origin, its ring; made 1.4 times the hip's, so scaled back to it: stood on the
         //  floor, the ring is 0.31 m up)
-        var lantern = Place("Environment/bow_lantern", at + Vector3.up * WakeRing, 25f);
-        lantern.transform.localScale /= BowLanternSize;
+        GameObject lantern;
+        if (LanternMade)
+        {
+            // (the generated lantern, as it hangs at the hip: stood on its foot, its glass where the bow lantern's was)
+            var model = GeneratedLantern(at + Vector3.up * (WakeRing - 0.2f), Quaternion.Euler(0f, 25f, 0f));
+            var foot = model.GetComponentInChildren<Renderer>().bounds.min.y;
+            model.transform.position += Vector3.up * (at.y - foot);
+            // (held by its ring, as the hand takes it and the hip hangs it: the holder is the ring, the model under it)
+            var top = model.GetComponentInChildren<Renderer>().bounds;
+            lantern = new GameObject("The Lantern");
+            lantern.transform.SetPositionAndRotation(new Vector3(top.center.x, top.max.y - 0.02f, top.center.z), model.transform.rotation);
+            model.transform.SetParent(lantern.transform, true);
+        }
+        else
+        {
+            lantern = Place("Environment/bow_lantern", at + Vector3.up * WakeRing, 25f);
+            lantern.transform.localScale /= BowLanternSize;
+        }
         lantern.name = "The Lantern (on the floor)";
         lantern.transform.SetParent(parent, true);
         foreach (var c in lantern.GetComponentsInChildren<Collider>())
@@ -587,6 +614,11 @@ public static partial class MainSceneBuilder
     // A signpost (signpost.py): stood facing the camera (south), read as a message on the floor (its words come up).
     static void SignpostAt(Transform parent, Vector3 at, string message, string line)
     {
+        if (HoldPieceMade("hold_gen_tablet"))
+        {
+            TabletAt(parent, at, message, line);
+            return;
+        }
         var go = Place(HoldGenerated ? "Environment/hold_gen_signpost" : "Environment/signpost", at, 0f);
         if (HoldGenerated)
         {
@@ -612,6 +644,218 @@ public static partial class MainSceneBuilder
         msg.interactRadius = 1.6f;
         go.AddComponent<NavMeshIgnore>();
     }
+
+    static bool HoldPieceMade(string model) =>
+        HoldGenerated && AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Environment/{model}.fbx") != null;
+
+    // The Hold's signs since 2026-12-04 (the user: "the signposts dont really fit... perhaps they need to stand next to a
+    // wall instead of just alone"; "something more pale... a pale sort of ore or rock"): a tablet of pale ore (hold_gen.py's
+    // tablet) leant against the wall nearest its marker, its face out; read from the floor in front of it. With no wall
+    // within reach, it stands where the marker is, facing the camera.
+    static void TabletAt(Transform parent, Vector3 at, string message, string line)
+    {
+        Physics.SyncTransforms();
+        Vector3 face = Vector3.back, foot = at;
+        float best = float.MaxValue;
+        for (int i = 0; i < 32; i++)
+        {
+            float a = i * Mathf.PI * 2f / 32f;
+            var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+            foreach (var hit in Physics.RaycastAll(at + Vector3.up * 1.0f, dir, 4.5f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var n = new Vector3(hit.normal.x, 0f, hit.normal.z);
+                if (n.sqrMagnitude < 0.3f || hit.collider.GetComponentInParent<IllusoryWall>() != null || hit.collider.name.Contains("Seal"))
+                    continue;
+                // (a wall that faces the camera (south) is best: one facing away would hide its words)
+                float score = hit.distance + (n.normalized.z > 0.3f ? 3f : 0f);
+                if (score < best)
+                {
+                    best = score;
+                    face = n.normalized;
+                    foot = new Vector3(hit.point.x, at.y, hit.point.z) + face * 0.32f;
+                }
+            }
+        }
+        var go = Place("Environment/hold_gen_tablet", foot, 0f);
+        PaintGenerated(go, "hold_gen_tablet");
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.name.Contains("hold_gen_tablet"))
+                {
+                    m.SetColor("_BaseColor", new Color(0.66f, 0.64f, 0.7f)); // (pale, not white: lit near, it glared)
+                    EditorUtility.SetDirty(m);
+                }
+        go.name = "Signpost: " + message;
+        // (its face out of the wall; leant back against it, its top towards the wall)
+        go.transform.rotation = Quaternion.AngleAxis(12f, Vector3.Cross(face, Vector3.up)) * Quaternion.LookRotation(-face, Vector3.up);
+        go.transform.SetParent(parent, true);
+        foreach (var c in go.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c);
+        var solid = go.AddComponent<BoxCollider>();
+        solid.center = new Vector3(0f, 0.6f, 0f);
+        solid.size = new Vector3(0.8f, 1.2f, 0.3f);
+        go.AddComponent<NavMeshIgnore>();
+        // (read from the floor in front of it)
+        var read = new GameObject("Read Here");
+        read.transform.SetParent(go.transform, true);
+        read.transform.position = foot + face * 0.85f;
+        var msg = read.AddComponent<FloorMessage>();
+        msg.message = message;
+        msg.line = line;
+        msg.prompt = "Read the sign";
+        msg.interactRadius = 1.6f;
+    }
+
+    // The Hold's walls, painted (the user, 2026-12-04: "I want the walls to look distinct from the floor"; the shader's
+    // sludge "doesnt look like running sludge"): the cave's living-wall materials swapped for copies wrapped in the
+    // generated painting (Art/Textures/hold_wall.png: Toon's _WallMap), darker and more violet than the floor; the veins
+    // the painting's, paler; the wet foot kept. No sludge in the shader: the tar is real (TarRunAt).
+    const string HoldWallArt = "Assets/_Project/Art/Textures/hold_wall.png";
+    const float HoldWallTile = 3.2f; // (m a tile of the painting)
+    static void PaintHoldWalls(GameObject cave)
+    {
+        var art = AssetDatabase.LoadAssetAtPath<Texture2D>(HoldWallArt);
+        if (art == null)
+            return;
+        foreach (var renderer in cave.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = renderer.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null || !(mats[i].name == "HoldWall_Breathe" || mats[i].name == "HoldWallVein_Breathe"))
+                    continue;
+                bool vein = mats[i].name.StartsWith("HoldWallVein");
+                var painted = GeneratedMaterial(mats[i].name + "_Painted", "MyGame/Toon");
+                painted.CopyPropertiesFromMaterial(mats[i]);
+                painted.SetTexture("_WallMap", art);
+                painted.SetFloat("_WallMapScale", HoldWallTile);
+                painted.SetColor("_WallMapTint", vein ? new Color(1.25f, 1.2f, 1.25f) : Color.white);
+                painted.SetFloat("_Sludge", 0f);
+                painted.SetFloat("_Mottle", 0.001f); // (no patches: only the wet foot)
+                painted.SetFloat("_MottleFoot", 1f);
+                EditorUtility.SetDirty(painted);
+                mats[i] = painted;
+                changed = true;
+            }
+            if (changed)
+                renderer.sharedMaterials = mats;
+        }
+    }
+
+    // Tar running down a wall (hold_gen.py's tar run): its top at `top` on the wall, hanging down it, its back to the
+    // stone, `size` times its made length; it sags slowly (TarRun) and glistens (a hard glint, as metal's).
+    static void TarRunAt(Transform parent, Vector3 top, Vector3 normal, float size, int k = 0)
+    {
+        var out_ = new Vector3(normal.x, 0f, normal.z).normalized;
+        var hang = new GameObject("Tar");
+        hang.transform.SetParent(parent, true);
+        hang.transform.SetPositionAndRotation(top, Quaternion.LookRotation(-out_, Vector3.up));
+        var go = Place("Environment/hold_gen_tar", top, 0f);
+        PaintGenerated(go, "hold_gen_tar");
+        go.transform.rotation = Quaternion.LookRotation(-out_, Vector3.up);
+        go.transform.localScale *= size;
+        // (hung by its top: lowered by its height, its back pressed to the wall)
+        var b = go.GetComponentInChildren<Renderer>().bounds;
+        go.transform.position += Vector3.up * (top.y - b.max.y);
+        b = go.GetComponentInChildren<Renderer>().bounds;
+        float back = float.MaxValue;
+        for (int i = 0; i < 8; i++)
+        {
+            var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+            back = Mathf.Min(back, Vector3.Dot(c - top, out_));
+        }
+        go.transform.position += out_ * (-back - 0.12f); // (a little into the stone: the wall bulges and folds)
+        go.transform.SetParent(hang.transform, true);
+        foreach (var c in go.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c);
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.name.Contains("hold_gen_tar"))
+                {
+                    m.SetFloat("_Specular", 0.9f);
+                    m.SetFloat("_SpecularSize", 0.05f);
+                    m.SetFloat("_RimStrength", 0.25f);
+                    EditorUtility.SetDirty(m);
+                }
+        go.AddComponent<NavMeshIgnore>();
+        hang.AddComponent<TarRun>();
+    }
+
+    // The Hold's Mooring post (2026-12-04, the user: the lamppost where you wake "should have some other design,
+    // pale-like, like the signpost. Perhaps its not a lamppost but a pale torch instead, and the flame is white/pale"):
+    // a torch of pale ore (hold_gen.py's torch), its flames white (fire_basket's, recoloured), dark until you Rest.
+    static MooringPost HoldTorchPostAt(Vector3 position, float yaw)
+    {
+        var go = Place("Environment/hold_gen_torch", position, yaw);
+        PaintGenerated(go, "hold_gen_torch");
+        go.name = "Mooring Post (a pale torch)";
+        var post = go.AddComponent<MooringPost>();
+        var respawn = new GameObject("Respawn Point").transform;
+        respawn.SetParent(go.transform, false);
+        respawn.position = position + new Vector3(-0.9f, 0f, 0.9f);
+        post.respawnPoint = respawn;
+        foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
+            Object.DestroyImmediate(mesh);
+        var core = go.AddComponent<CapsuleCollider>();
+        core.center = new Vector3(0f, 1f, 0f);
+        core.height = 2f;
+        core.radius = 0.35f;
+        var fire = PaleFlame(go, yaw);
+        fire.name = "Pale Flame";
+        post.flames = fire;
+        post.lanternLight = fire.GetComponentInChildren<Light>();
+        post.lanternLight.enabled = false;
+        fire.SetActive(false);
+        return post;
+    }
+
+    // The lab's Tester's Post in the Hold (the user, 2026-12-04: the lamppost where you wake "should have some other
+    // design, pale-like... a pale torch instead, and the flame is white/pale"): the pale torch, always alight.
+    static TesterPost HoldTesterTorchAt(Vector3 at, float yaw)
+    {
+        var go = Place("Environment/hold_gen_torch", at, yaw);
+        PaintGenerated(go, "hold_gen_torch");
+        go.name = "Tester's Post (a pale torch)";
+        foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
+            Object.DestroyImmediate(mesh);
+        var core = go.AddComponent<CapsuleCollider>();
+        core.center = new Vector3(0f, 1f, 0f);
+        core.height = 2f;
+        core.radius = 0.35f;
+        PaleFlame(go, yaw).name = "Pale Flame";
+        return go.AddComponent<TesterPost>();
+    }
+
+    // White flames in a pale torch's bowl (fire_basket's, recoloured), their light cold.
+    static GameObject PaleFlame(GameObject go, float yaw)
+    {
+        // (the bowl: the top of it, its middle)
+        var b = go.GetComponentInChildren<Renderer>().bounds;
+        Vector3 bowl = new Vector3(b.center.x, b.max.y - 0.06f, b.center.z);
+        var fire = FireAt("fire_basket", bowl, yaw, 0f, 0.55f, 7f, 3.2f, PaleFlameLight, 0.2f, 0.5f, true, go.transform);
+        foreach (var collider in fire.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(collider);
+        foreach (var renderer in fire.GetComponentsInChildren<Renderer>())
+        {
+            var mats = renderer.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null || mats[i].shader.name != "MyGame/Flame")
+                    continue;
+                var pale = GeneratedMaterial("M_PaleFlame_" + mats[i].name.Replace("M_Flame_fire_basket_", ""), "MyGame/Flame");
+                pale.CopyPropertiesFromMaterial(mats[i]);
+                bool coreFlame = mats[i].name.Contains("Core");
+                pale.SetColor("_EmissionColor", coreFlame ? new Color(2.4f, 2.5f, 2.7f) : new Color(1.3f, 1.45f, 1.75f));
+                pale.SetColor("_TipColor", new Color(0.55f, 0.62f, 0.8f));
+                EditorUtility.SetDirty(pale);
+                mats[i] = pale;
+            }
+            renderer.sharedMaterials = mats;
+        }
+        return fire;
+    }
+    static readonly Color PaleFlameLight = Hex("#dfe9ff");
 
     // A message on the floor: a faint warm scrawl you stand on and read (FloorMessage).
     static void FloorMessageAt(Transform parent, Vector3 at, string message, string line)

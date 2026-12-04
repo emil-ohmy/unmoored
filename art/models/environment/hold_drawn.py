@@ -33,6 +33,9 @@ DOOR_HALF = 3.4        # a door of eyes' flat wall: half its width
 # The kept's faces in relief: not carved in the wall but the generated faces (hold_gen.py) set where they'd be (spots'
 # "reliefs"; the user, 2026-12-04: "all the faces doesnt seem replaced?"). False: carved, as before. Hands stay carved.
 GEN_FACES = True
+# Tar running down the walls (hold_gen.py's tar runs; the user, 2026-12-04, "make the walls flow like some sort of
+# sludge", then: real tar): on the tall walls the camera sees, so far apart at the least, clear of the eyes and faces.
+TAR_APART = 5.0
 
 
 def lib():
@@ -477,6 +480,23 @@ def spots(H, NS, cols, sites, marks, plan, chamber, a_end, floors):
         elif m["code"] in ("AG", "SG"):
             a, b = chord(plan, m["e"], m["n"])
             out["gates"].append(dict(code=m["code"], spot=r3((m["e"], m["n"])), a=r3(a), b=r3(b)))
+    # The tar runs: where each hangs from (its top, on the wall) and the wall's way out there.
+    out["tar"] = []
+    rng = random.Random(2613)
+    pieces = [np.array(x["at"][:2]) for k in ("eyes", "presences", "reliefs") for x in out[k]]
+    hung = []
+    for i, c in enumerate(cols):
+        if not (2 < i < len(cols) - 3) or c.H - c.ref < 2.6 or c.N[1] <= -0.25 or c.boss >= 0.05:
+            continue
+        if any((c.e - a) ** 2 + (c.n - b) ** 2 < TAR_APART ** 2 for a, b in hung) or rng.random() > 0.35:
+            continue
+        if any(np.hypot(c.e - q[0], c.n - q[1]) < 1.4 for q in pieces):
+            continue
+        u = c.ref + min(c.H - c.ref - 0.3, rng.uniform(1.9, 2.7))
+        p, nrm = frame_at(cols, i, u)
+        out["tar"].append(dict(at=r3(p), normal=r3(nrm), size=round(rng.uniform(0.85, 1.3), 2)))
+        hung.append((c.e, c.n))
+    print(f"[hold_drawn] tar runs: {len(out['tar'])}")
     gleams = []
     for f in floors:
         if f is chamber:
