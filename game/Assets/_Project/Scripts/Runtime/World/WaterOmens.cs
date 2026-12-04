@@ -15,7 +15,7 @@ namespace MyGame
         public Vector2 between = new Vector2(60f, 150f);     // (and between them; the user, 2026-12-04: "make it happen more often")
         public float fadeIn = 6f, hold = 7f, fadeOut = 7f;
         public float strength = 0.55f; // (at its clearest: an impression, never a picture)
-        public float eyeSize = 9f, ringSize = 9f, passingSize = 12f; // (m: the eye 18 m across, the boat 3)
+        public float eyeSize = 7f, ringSize = 7f, passingSize = 9f; // (m: the eye 14 m across, the boat 3; the camera sees about 18 by 15 m)
         public float passingSpeed = 1.2f;
         public float lidChance = 0.2f;   // (an eye, now and then, parts its lids a sliver while it's there)
         public float waterY = 0f;
@@ -75,7 +75,7 @@ namespace MyGame
             if (Current == Kind.Passing)
                 At += heading * passingSpeed * Time.deltaTime;
             // Rowed onto, it breaks up: gone in a breath, as a reflection is when the water's stirred.
-            if (!Broken && boat != null && Flat(boat.transform.position - At).magnitude < Size * 0.75f)
+            if (!Broken && boat != null && Flat(boat.transform.position - At).magnitude < Size * 0.3f) // (onto its middle)
             {
                 Broken = true;
                 breakFrom = Alpha;
@@ -114,14 +114,21 @@ namespace MyGame
             if (cam == null)
                 return false;
             float size = kind == Kind.Eye ? eyeSize : kind == Kind.Ring ? ringSize : passingSize;
-            Vector3 p = cam.transform.position, f = cam.transform.forward;
-            Vector3 seen = f.y < -0.05f ? p + f * ((waterY - p.y) / f.y) : new Vector3(p.x, waterY, p.z);
+            // In view: its middle somewhere on the screen's upper half, ahead of the bow; so big it reaches under the boat.
+            // (2026-12-04: placed round the camera's look point and kept off the boat, it fell mostly off the screen:
+            // the user saw the Console line and nothing in the water.)
+            var water = new Plane(Vector3.up, new Vector3(0f, waterY, 0f));
             for (int attempt = 0; attempt < 24; attempt++)
             {
-                Vector2 r = Random.insideUnitCircle * (attempt < 8 ? 8f : attempt < 16 ? 14f : 22f);
-                var at = new Vector3(seen.x + r.x, waterY, seen.z + r.y);
-                if (boat != null && Flat(boat.transform.position - at).magnitude < size * 1.1f)
-                    continue; // (not under the boat: ahead of it)
+                var vp = attempt < 12 ? new Vector2(Random.Range(0.3f, 0.7f), Random.Range(0.6f, 0.85f))
+                    : new Vector2(Random.Range(0.15f, 0.85f), Random.Range(0.35f, 0.95f));
+                var ray = cam.ViewportPointToRay(new Vector3(vp.x, vp.y, 0f));
+                if (!water.Raycast(ray, out float t))
+                    continue;
+                var at = ray.GetPoint(t);
+                at.y = waterY;
+                if (boat != null && Flat(boat.transform.position - at).magnitude < size * 0.45f)
+                    continue; // (not with the boat on its middle: it would break at once)
                 if (!OpenWater(at, size))
                     continue;
                 Current = kind;
@@ -152,12 +159,16 @@ namespace MyGame
                 {
                     float a = i * Mathf.PI * 2f / count;
                     var from = at + new Vector3(Mathf.Cos(a) * r, 40f, Mathf.Sin(a) * r);
-                    if (Physics.Raycast(from, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > waterY - 1.5f)
-                        return false;
+                    foreach (var hit in Physics.RaycastAll(from, Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore))
+                        if (hit.point.y > waterY - 1.5f && !Afloat(hit.collider))
+                            return false;
                 }
             }
             return true;
         }
+
+        // The boat and whoever's in it don't count as land.
+        bool Afloat(Collider c) => boat != null && (c.transform.IsChildOf(boat.transform) || c.GetComponentInParent<Apprentice>() != null);
 
         void Apply()
         {

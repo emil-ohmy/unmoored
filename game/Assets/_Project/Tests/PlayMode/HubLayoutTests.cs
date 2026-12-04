@@ -664,7 +664,11 @@ namespace MyGame.Tests
                 Assert.IsFalse(land, "all of it over deep water");
             }
             Vector3 off = omens.At - boat.transform.position;
-            Assert.Greater(new Vector2(off.x, off.z).magnitude, omens.Size, "ahead of the boat, not under it");
+            Assert.Greater(new Vector2(off.x, off.z).magnitude, omens.Size * 0.45f, "not with the boat on its middle");
+            // On the screen: its middle in view, and most of it (2026-12-04: it was placed mostly off the screen, unseen).
+            Vector3 vp = Camera.main.WorldToViewportPoint(omens.At);
+            Assert.IsTrue(vp.z > 0f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 1f, $"in view: {vp}");
+            Assert.LessOrEqual(omens.Size * 2f, 16f, "small enough for the camera to take in (about 18 by 15 m of water)");
             yield return new WaitForSeconds(1.5f);
             Assert.Greater(omens.Alpha, 0.9f * omens.strength, "come up");
             Assert.AreEqual(omens.Alpha, Shader.GetGlobalVector("_Omen").w, 1e-4f, "the water draws it");
