@@ -44,11 +44,18 @@ as a kindness, not insight and madness.
 
 **In the Hub's water** (built 2026-12-04, the user: "sometimes you see something in the water very vaguely, perhaps a
 enourmous closed eye? Perhaps something else as well? Its just vague and hinting of something beyond"): `WaterOmens`.
-After half a minute to a minute in the boat, then every 1-2.5 minutes (made more often, 2026-12-04: the user rowed a long while and never saw one at 5-10), right under the boat, only where there is open water all round (the user: "It should fade in under the apprentice, if there.s space for it"): an enormous closed eye (14 m across: the camera takes in only about 18 by 15 m of water, so it lies in view ahead of the bow and reaches under the boat; at 18 m, placed off the boat, it fell off the screen and the user saw nothing; lashes
-hanging; one time in five its lids part a sliver of cold light, the bow lantern's colour), a ring of nine closed eyes,
-or something long passing beneath. It comes up over 3 s, lingers 9, fades over 6. Deep down, it keeps nearly with the boat (`follow` 0.8: left where it came up, the boat rowed past it before it had faded in, and the user saw nothing), so it slides slowly back beneath you as you row. Drawn into the
-water's surface by MyGame/Water (its Omen), wobbling with the ripples, at about half strength: an impression, never a
-picture. Its numbers are on the component (Lab_HubLayout's Water).
+After half a minute to a minute in the boat, then every 1-2.5 minutes, right under the boat, only where there's open
+water all round. One of three: an enormous eye (16 m across, a little up the screen from the boat so the hull doesn't
+hide its iris) that comes up shut, opens (a pale cold iris, a dark slit of a pupil, the lashes lifting), looks up a
+moment and shuts again before it fades; a ring of nine eyes opening one after another; or something long passing
+beneath. 1.5 s up, 3.5 s there, 1.5 s gone. Deep down, it keeps nearly with the boat (`follow` 0.9), so it slides
+slowly back beneath you as you row. Drawn into the water's surface by MyGame/Water (its Omen), wobbling with the
+ripples. Its numbers are on the component (Lab_HubLayout's Water).
+
+What the user said along the way (2026-12-04), so it isn't undone: every 5-10 minutes was too rare ("never saw it");
+placed ahead off the boat it fell off the screen, then the boat rowed past it before it faded in (the camera takes in
+only about 18 by 15 m of water; test what's on screen while rowing, in the real Game view); "It should fade in under the
+apprentice"; shut, it read as "more like a circle": it must open; 3 + 9 + 6 s "lingered for too long".
 
 **The strange place** (the user, 2026-12-04, to be worked on): **the Hold is the strange place that connects all the
 Areas**, and perhaps **a sky that connects them too, where the gods dwell. "As above, so below."**

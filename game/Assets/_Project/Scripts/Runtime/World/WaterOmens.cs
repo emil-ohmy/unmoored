@@ -3,8 +3,8 @@ using UnityEngine;
 namespace MyGame
 {
     // Now and then, while you row the Hub, something shows far down in the still water, very faintly: an enormous closed
-    // eye (and, rarely, its lids part a sliver); a ring of closed eyes; something long passing beneath. It comes up
-    // right under the boat, only where there's open water all round (the user, 2026-12-04: "It should fade in under
+    // eye that opens, looks up a moment and shuts again; a ring of eyes opening one after another; something long
+    // passing beneath. It comes up right under the boat, only where there's open water all round (the user, 2026-12-04: "It should fade in under
     // the apprentice, if there's space for it"), lingers, and fades. It's deep down: it keeps pace with the boat,
     // nearly (`follow`), so rowing on it slides slowly back beneath you. Never explained:
     // the user, 2026-12-04, "Its just vague and hinting of something beyond" (docs/notes/story.md, the Witness).
@@ -15,14 +15,14 @@ namespace MyGame
 
         public Vector2 firstAfter = new Vector2(30f, 60f);   // (seconds in the boat before the first)
         public Vector2 between = new Vector2(60f, 150f);     // (and between them; the user, 2026-12-04: "make it happen more often")
-        public float fadeIn = 3f, hold = 9f, fadeOut = 6f;
+        // (quicker: the user, 2026-12-04, at 3 + 9 + 6 s "it lingered for too long"; an eye opens through its hold, then shuts)
+        public float fadeIn = 1.5f, hold = 3.5f, fadeOut = 1.5f;
         // (how much of the boat's way it keeps, deep below: 0.8 slides it back 0.7 m a second at full speed. 2026-12-04:
         // left where it came up, the boat at 3.6 m/s was over it before it had faded in, and the user never saw one)
         public float follow = 0.9f;
         public float strength = 0.65f; // (at its clearest: an impression, never a picture)
-        public float eyeSize = 7f, ringSize = 7f, passingSize = 9f; // (m: the eye 14 m across, the boat 3; the camera sees about 18 by 15 m)
+        public float eyeSize = 8f, ringSize = 7f, passingSize = 9f; // (m: the eye 16 m across, the boat 3; the camera sees about 18 by 15 m)
         public float passingSpeed = 1.2f;
-        public float lidChance = 0.2f;   // (an eye, now and then, parts its lids a sliver while it's there)
         public float waterY = 0f;
         public Color pale = new Color(0.04f, 0.055f, 0.075f);
         public Color glow = new Color(0.16f, 0.24f, 0.32f); // (the bow lantern's cold light)
@@ -40,7 +40,6 @@ namespace MyGame
 
         float rowed, wait, shownFor, turn;
         Vector3 boatWas;
-        bool parts;
         Vector3 heading;
         Boat boat;
 
@@ -88,9 +87,10 @@ namespace MyGame
                 : shownFor < fadeIn + hold ? 1f
                 : 1f - (shownFor - fadeIn - hold) / fadeOut;
             Alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(a)) * strength;
-            // (the lids parting: slowly, a little, in the middle of its stay, and shut again)
+            // (the eyes, come up shut, open over the first third of its stay, look a while, and shut again before it goes)
             float mid = (shownFor - fadeIn) / hold;
-            Open = parts ? Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * 1.4f - 0.2f) : 0f;
+            Open = Current == Kind.Passing ? 0f
+                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(mid / 0.3f)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((mid - 0.75f) / 0.25f)));
             if (shownFor >= fadeIn + hold + fadeOut)
             {
                 Clear();
@@ -102,7 +102,7 @@ namespace MyGame
         }
 
         // Show one now, under the boat (false if there isn't open water all round it). Tests call it too.
-        public bool Show(Kind kind, bool lidsPart = false)
+        public bool Show(Kind kind)
         {
             var cam = Camera.main;
             if (cam == null)
@@ -114,7 +114,11 @@ namespace MyGame
             // (2026-12-04: placed off the boat, it fell off the screen, then the boat rowed past it as it came up.)
             Vector3 at;
             if (boat != null)
-                at = boat.transform.position;
+            {
+                // (an eye a little up the screen from the boat, so its iris isn't hidden under the hull)
+                Vector3 up = Flat(cam.transform.forward).normalized;
+                at = boat.transform.position + (kind == Kind.Eye ? up * size * 0.3f : Vector3.zero);
+            }
             else
             {
                 var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -130,14 +134,13 @@ namespace MyGame
             Size = size;
             turn = kind == Kind.Eye ? Random.Range(-0.25f, 0.25f) : Random.Range(0f, Mathf.PI * 2f);
             heading = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)); // (the long shape moves the way its head points)
-            parts = kind == Kind.Eye && (lidsPart || Random.value < lidChance);
             Showing = true;
             if (boat != null)
                 boatWas = boat.transform.position;
             shownFor = 0f;
             Alpha = 0f;
             Apply();
-            Debug.Log($"[WaterOmens] {kind}{(parts ? " (its lids part)" : "")} in the water at {at.x:0}, {at.z:0}");
+            Debug.Log($"[WaterOmens] {kind} in the water at {at.x:0}, {at.z:0}");
             return true;
         }
 

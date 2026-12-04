@@ -168,7 +168,8 @@ public static partial class MainSceneBuilder
         isle.size = new Vector3(4f, 4f, 2f);
 
         // His jetty and every other landing's stage: planks out to deep water, a dock alongside the landing at the end
-        // (the boat moors on its deeper side), a bell there to call the boat.
+        // (the boat moors on its deeper side), a bell there to call the boat, on the side the boat moors (the user,
+        // 2026-12-04: on the far side from it, "It feels weird").
         Boat boat = null;
         Dock respiteDock = null, rockDock = null;
         var docks = new List<Dock>();
@@ -223,7 +224,7 @@ public static partial class MainSceneBuilder
                 }
             }
             docks.Add(dock);
-            DockBellAt(dock, boat, middle + turn * new Vector3(-1.25f * j.side, 0f, -1.0f), yaw - 90f * j.side);
+            DockBellAt(dock, boat, middle + turn * new Vector3(1.25f * j.side, 0f, -1.0f), yaw - 90f * j.side); // (its arm over the planks)
         }
         foreach (var bell in Object.FindObjectsByType<DockBell>(FindObjectsInactive.Include))
             bell.boat = boat; // (the stages laid before the boat was: none, but all ring for it)

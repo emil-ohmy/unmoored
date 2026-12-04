@@ -45,7 +45,7 @@ public static partial class MainSceneBuilder
         var boat = BoatAt(new Vector3(jettyX + 2.55f, 0f, mooredZ), 180f, new Vector3(jettyX + 1.15f, GroundTop, mooredZ));
         var landing = Tailrace(new Vector3(2f, 0f, GroundZ - 20f));
         boat.docks = new[] { boat.home, landing };
-        DockBellAt(boat.home, boat, new Vector3(jettyX - 1.15f, GroundTop - 0.03f, GroundZ - Segment - 0.45f), 90f);
+        DockBellAt(boat.home, boat, new Vector3(jettyX + 1.15f, GroundTop - 0.03f, GroundZ - Segment - 0.45f), -90f); // (on the side the boat moors, its arm over the planks)
         DockBellAt(landing, boat, landing.ashore.position + new Vector3(-1.8f, -0.02f, 0.2f), 90f);
         boat.lagoon = new Rect(-OrchardHalfWidth, GroundZ - 26f, OrchardHalfWidth * 2f, 25.4f);
         UpperTerrace();

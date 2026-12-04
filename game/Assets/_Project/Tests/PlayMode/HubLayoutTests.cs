@@ -653,11 +653,12 @@ namespace MyGame.Tests
             yield return Until(() => boat.Rowing, 3f);
             yield return new WaitForSeconds(2f);
             Assert.IsFalse(omens.Showing, "not at once: you row a good while first");
-            omens.fadeIn = omens.hold = omens.fadeOut = 1f;
+            omens.fadeIn = omens.fadeOut = 1f;
+            omens.hold = 1f;
             // (out in the open water first, beyond the jetty: the camera looks ahead of the bow)
             boat.transform.position += boat.transform.forward * 12f;
             yield return new WaitForSeconds(0.5f);
-            Assert.IsTrue(omens.Show(WaterOmens.Kind.Eye, lidsPart: true), "open water in view");
+            Assert.IsTrue(omens.Show(WaterOmens.Kind.Eye), "open water in view");
             for (int i = 0; i < 9; i++)
             {
                 float a = i * Mathf.PI * 2f / 8f, r = i == 0 ? 0f : omens.Size;
@@ -665,14 +666,14 @@ namespace MyGame.Tests
                 Assert.IsFalse(land, "all of it over deep water");
             }
             // Under the boat, so on the screen (2026-12-04: placed off the boat, it fell mostly off the screen, unseen).
-            Assert.Less(Flat(omens.At - boat.transform.position).magnitude, 0.5f, "under the boat");
+            Assert.Less(Flat(omens.At - boat.transform.position).magnitude, omens.Size * 0.3f + 0.5f, "under the boat (an eye a little up the screen: its iris clear of the hull)");
             Vector3 vp = Camera.main.WorldToViewportPoint(omens.At);
             Assert.IsTrue(vp.z > 0f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 1f, $"in view: {vp}");
             Assert.LessOrEqual(omens.Size * 2f, 16f, "small enough for the camera to take in (about 18 by 15 m of water)");
             yield return new WaitForSeconds(1.5f);
             Assert.Greater(omens.Alpha, 0.9f * omens.strength, "come up");
             Assert.AreEqual(omens.Alpha, Shader.GetGlobalVector("_Omen").w, 1e-4f, "the water draws it");
-            Assert.Greater(omens.Open, 0f, "its lids parted a sliver, this time");
+            Assert.Greater(omens.Open, 0.9f, "it has opened its eye");
             yield return new WaitForSeconds(2f);
             Assert.IsFalse(omens.Showing, "gone again");
             Assert.AreEqual(0f, Shader.GetGlobalVector("_Omen").w, "the water clear");
