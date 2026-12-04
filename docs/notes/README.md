@@ -16,3 +16,4 @@ Date what the user said (absolute dates).
 - [Level editor](level-editor.md): levels are laid out in tools/level-editor.sh; how to read and build them
 - [Test cadence](test-cadence.md): one scene's build and tests while iterating; everything only before a merge
 - [The One Who Waits: two endings](one-who-waits-two-endings.md): limp in stopped time (bad ending), hard in running time
+- [Story](story.md): the Apprentice was the first soul kept (hints to place); grief as a process; the cosmic layer being explored

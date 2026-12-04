@@ -21,7 +21,7 @@ Terms follow [`CONTEXT.md`](../CONTEXT.md); every line traces to a decision on t
 The Apprentice, a small masked creature with an oversized oar, lives in a misty, flooded underworld of islands. The
 tone is melancholic and whimsical, and death is everyday routine. The Ferryman has vanished and souls pile up on the
 shore. He stopped letting them cross and started keeping them. The kept souls soured into the enemies. He is the final
-Boss, and the Apprentice inherits his role. The mystery is told mainly through **Lingerers** (5–7 souls with unfinished
+Boss, and the Apprentice inherits his role. The Apprentice was the first soul he couldn't let go (docs/notes/story.md). The mystery is told mainly through **Lingerers** (5–7 souls with unfinished
 business) and the environment.
 
 ## Tone and voice

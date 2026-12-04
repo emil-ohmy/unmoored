@@ -22,6 +22,7 @@ has them. Save new lasting notes there (and commit them), never in Claude's per-
 @docs/notes/test-cadence.md
 @docs/notes/one-who-waits-two-endings.md
 @docs/notes/ai-models.md
+@docs/notes/story.md
 
 ## Layout
 
