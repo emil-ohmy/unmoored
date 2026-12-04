@@ -112,8 +112,9 @@ namespace MyGame
             group = canvasGo.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = group.blocksRaycasts = false;
-            // Bottom right, above the Obols, clear of the prompts in the middle.
-            var holder = UiKit.Rect(canvasGo.transform, "Chart", new Vector2(1f, 0f), new Vector2(-diameter / 2f - 44f, diameter / 2f + 104f), new Vector2(diameter, diameter));
+            // Bottom right, above the Obols, clear of the prompts in the middle; tight to the edge (the user, 2026-12-04:
+            // further in, it was sometimes in the way of the Apprentice rowing).
+            var holder = UiKit.Rect(canvasGo.transform, "Chart", new Vector2(1f, 0f), new Vector2(-diameter / 2f - 14f, diameter / 2f + 104f), new Vector2(diameter, diameter));
             corner = NewView(holder, diameter);
 
             voice = gameObject.AddComponent<AudioSource>();

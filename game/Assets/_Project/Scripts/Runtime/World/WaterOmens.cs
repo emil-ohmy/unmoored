@@ -4,8 +4,9 @@ namespace MyGame
 {
     // Now and then, while you row the Hub, something shows far down in the still water, very faintly: an enormous closed
     // eye (and, rarely, its lids part a sliver); a ring of closed eyes; something long passing beneath. It comes up
-    // in open water ahead, lingers, and fades. It's deep down: it keeps pace with the boat, nearly (`follow`), so
-    // rowing on it slides slowly back beneath you instead of being rowed past in a moment. Never explained:
+    // right under the boat, only where there's open water all round (the user, 2026-12-04: "It should fade in under
+    // the apprentice, if there's space for it"), lingers, and fades. It's deep down: it keeps pace with the boat,
+    // nearly (`follow`), so rowing on it slides slowly back beneath you. Never explained:
     // the user, 2026-12-04, "Its just vague and hinting of something beyond" (docs/notes/story.md, the Witness).
     // The water shader draws it (MyGame/Water's Omen) from the globals set here.
     public sealed class WaterOmens : MonoBehaviour
@@ -17,8 +18,8 @@ namespace MyGame
         public float fadeIn = 3f, hold = 9f, fadeOut = 6f;
         // (how much of the boat's way it keeps, deep below: 0.8 slides it back 0.7 m a second at full speed. 2026-12-04:
         // left where it came up, the boat at 3.6 m/s was over it before it had faded in, and the user never saw one)
-        public float follow = 0.8f;
-        public float strength = 0.55f; // (at its clearest: an impression, never a picture)
+        public float follow = 0.9f;
+        public float strength = 0.65f; // (at its clearest: an impression, never a picture)
         public float eyeSize = 7f, ringSize = 7f, passingSize = 9f; // (m: the eye 14 m across, the boat 3; the camera sees about 18 by 15 m)
         public float passingSpeed = 1.2f;
         public float lidChance = 0.2f;   // (an eye, now and then, parts its lids a sliver while it's there)
@@ -100,44 +101,44 @@ namespace MyGame
             Apply();
         }
 
-        // Show one now, in open water where the camera looks (false if there's none in view). Tests call it too.
+        // Show one now, under the boat (false if there isn't open water all round it). Tests call it too.
         public bool Show(Kind kind, bool lidsPart = false)
         {
             var cam = Camera.main;
             if (cam == null)
                 return false;
+            if (boat == null)
+                boat = FindAnyObjectByType<Boat>();
             float size = kind == Kind.Eye ? eyeSize : kind == Kind.Ring ? ringSize : passingSize;
-            // In view: its middle somewhere on the screen's upper half, ahead of the bow (it slides back under the boat).
-            // (2026-12-04: placed round the camera's look point and kept off the boat, it fell mostly off the screen:
-            // the user saw the Console line and nothing in the water.)
-            var water = new Plane(Vector3.up, new Vector3(0f, waterY, 0f));
-            for (int attempt = 0; attempt < 24; attempt++)
+            // Under the boat (or, with no boat, where the camera looks), so it's in the middle of the screen.
+            // (2026-12-04: placed off the boat, it fell off the screen, then the boat rowed past it as it came up.)
+            Vector3 at;
+            if (boat != null)
+                at = boat.transform.position;
+            else
             {
-                var vp = attempt < 12 ? new Vector2(Random.Range(0.3f, 0.7f), Random.Range(0.6f, 0.85f))
-                    : new Vector2(Random.Range(0.15f, 0.85f), Random.Range(0.35f, 0.95f));
-                var ray = cam.ViewportPointToRay(new Vector3(vp.x, vp.y, 0f));
-                if (!water.Raycast(ray, out float t))
-                    continue;
-                var at = ray.GetPoint(t);
-                at.y = waterY;
-                if (!OpenWater(at, size))
-                    continue;
-                Current = kind;
-                At = at;
-                Size = size;
-                turn = kind == Kind.Eye ? Random.Range(-0.25f, 0.25f) : Random.Range(0f, Mathf.PI * 2f);
-                heading = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)); // (the long shape moves the way its head points)
-                parts = kind == Kind.Eye && (lidsPart || Random.value < lidChance);
-                Showing = true;
-                if (boat != null)
-                    boatWas = boat.transform.position;
-                shownFor = 0f;
-                Alpha = 0f;
-                Apply();
-                Debug.Log($"[WaterOmens] {kind}{(parts ? " (its lids part)" : "")} in the water at {at.x:0}, {at.z:0}");
-                return true;
+                var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                if (!new Plane(Vector3.up, new Vector3(0f, waterY, 0f)).Raycast(ray, out float t))
+                    return false;
+                at = ray.GetPoint(t);
             }
-            return false;
+            at.y = waterY;
+            if (!OpenWater(at, size))
+                return false; // (land or shallows near: not here)
+            Current = kind;
+            At = at;
+            Size = size;
+            turn = kind == Kind.Eye ? Random.Range(-0.25f, 0.25f) : Random.Range(0f, Mathf.PI * 2f);
+            heading = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)); // (the long shape moves the way its head points)
+            parts = kind == Kind.Eye && (lidsPart || Random.value < lidChance);
+            Showing = true;
+            if (boat != null)
+                boatWas = boat.transform.position;
+            shownFor = 0f;
+            Alpha = 0f;
+            Apply();
+            Debug.Log($"[WaterOmens] {kind}{(parts ? " (its lids part)" : "")} in the water at {at.x:0}, {at.z:0}");
+            return true;
         }
 
         // Deep water all under it: no land, no shallows (a ray down from high up at its middle and round it).

@@ -44,7 +44,7 @@ as a kindness, not insight and madness.
 
 **In the Hub's water** (built 2026-12-04, the user: "sometimes you see something in the water very vaguely, perhaps a
 enourmous closed eye? Perhaps something else as well? Its just vague and hinting of something beyond"): `WaterOmens`.
-After half a minute to a minute in the boat, then every 1-2.5 minutes (made more often, 2026-12-04: the user rowed a long while and never saw one at 5-10), in open water ahead: an enormous closed eye (14 m across: the camera takes in only about 18 by 15 m of water, so it lies in view ahead of the bow and reaches under the boat; at 18 m, placed off the boat, it fell off the screen and the user saw nothing; lashes
+After half a minute to a minute in the boat, then every 1-2.5 minutes (made more often, 2026-12-04: the user rowed a long while and never saw one at 5-10), right under the boat, only where there is open water all round (the user: "It should fade in under the apprentice, if there.s space for it"): an enormous closed eye (14 m across: the camera takes in only about 18 by 15 m of water, so it lies in view ahead of the bow and reaches under the boat; at 18 m, placed off the boat, it fell off the screen and the user saw nothing; lashes
 hanging; one time in five its lids part a sliver of cold light, the bow lantern's colour), a ring of nine closed eyes,
 or something long passing beneath. It comes up over 3 s, lingers 9, fades over 6. Deep down, it keeps nearly with the boat (`follow` 0.8: left where it came up, the boat rowed past it before it had faded in, and the user saw nothing), so it slides slowly back beneath you as you row. Drawn into the
 water's surface by MyGame/Water (its Omen), wobbling with the ripples, at about half strength: an impression, never a

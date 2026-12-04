@@ -638,7 +638,7 @@ namespace MyGame.Tests
         }
 
         // Now and then, rowing, something faint shows in the water ahead (WaterOmens, 2026-12-04: an enormous closed eye,
-        // a ring of them, something long passing beneath): not at once; in open water, never under land; on the screen; it
+        // a ring of them, something long passing beneath): not at once; under the boat, in open water all round; it
         // comes up, lingers and goes; rowed on at full speed, it's still there to see once it has come up (deep down, it
         // keeps nearly with the boat).
         [UnityTest]
@@ -664,7 +664,8 @@ namespace MyGame.Tests
                 bool land = Physics.Raycast(omens.At + new Vector3(Mathf.Cos(a) * r, 40f, Mathf.Sin(a) * r), Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > -1.5f;
                 Assert.IsFalse(land, "all of it over deep water");
             }
-            // On the screen: its middle in view, and most of it (2026-12-04: it was placed mostly off the screen, unseen).
+            // Under the boat, so on the screen (2026-12-04: placed off the boat, it fell mostly off the screen, unseen).
+            Assert.Less(Flat(omens.At - boat.transform.position).magnitude, 0.5f, "under the boat");
             Vector3 vp = Camera.main.WorldToViewportPoint(omens.At);
             Assert.IsTrue(vp.z > 0f && vp.x > 0.1f && vp.x < 0.9f && vp.y > 0.3f && vp.y < 1f, $"in view: {vp}");
             Assert.LessOrEqual(omens.Size * 2f, 16f, "small enough for the camera to take in (about 18 by 15 m of water)");

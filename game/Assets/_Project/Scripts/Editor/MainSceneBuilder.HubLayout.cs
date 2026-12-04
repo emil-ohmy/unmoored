@@ -203,7 +203,7 @@ public static partial class MainSceneBuilder
                 boat.lagoon = Rect.MinMaxRect(e0 - 4f, n0 - 4f, e1 + 4f, n1 + 4f);
                 boat.maxSpeed = 5f;            // (open water)
                 boat.rowingZoom = 1.35f;
-                boat.leadSeconds = 1.6f;       // (the camera looks ahead of the bow, whichever way it goes)
+                boat.leadSeconds = 0.6f;       // (the camera looks ahead of the bow, whichever way it goes; a little: the user, 2026-12-04, at 1.6 "it pans too much")
                 dock = boat.home;
             }
             else
