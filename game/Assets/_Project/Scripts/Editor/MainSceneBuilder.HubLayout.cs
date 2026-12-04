@@ -70,6 +70,8 @@ public static partial class MainSceneBuilder
         water.GetComponent<MeshRenderer>().sharedMaterial = still;
         water.GetComponent<MeshFilter>().sharedMesh = WideWaterGrid(220f, 1f);
         water.AddComponent<WaterFollow>().step = 4f;
+        // (2026-12-04, the user: "sometimes you see something in the water very vaguely, perhaps a enourmous closed eye")
+        water.AddComponent<WaterOmens>().waterY = water.transform.position.y;
 
         var root = new GameObject("The Hub").transform;
         var ground = Place("Environment/hub_drawn", Vector3.zero, 0f);

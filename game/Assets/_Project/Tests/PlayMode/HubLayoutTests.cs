@@ -637,6 +637,51 @@ namespace MyGame.Tests
             Assert.IsFalse(Pause.IsPaused, "closed: the world goes on");
         }
 
+        // Now and then, rowing, something faint shows in the water ahead (WaterOmens, 2026-12-04: an enormous closed eye,
+        // a ring of them, something long passing beneath): not at once; in open water, never under land or the boat; it
+        // comes up, lingers and goes; rowed onto, it breaks up.
+        [UnityTest]
+        public IEnumerator Rowing_NowAndThen_SomethingShowsInTheWater()
+        {
+            var boat = UnityEngine.Object.FindAnyObjectByType<Boat>();
+            var omens = WaterOmens.Instance;
+            Assert.IsNotNull(omens, "in the Hub's water");
+            apprentice.Teleport(boat.home.ashore.position);
+            yield return null;
+            apprentice.Board(boat);
+            yield return Until(() => boat.Rowing, 3f);
+            yield return new WaitForSeconds(2f);
+            Assert.IsFalse(omens.Showing, "not at once: you row a good while first");
+            omens.fadeIn = omens.hold = omens.fadeOut = 1f;
+            // (out in the open water first, beyond the jetty: the camera looks ahead of the bow)
+            boat.transform.position += boat.transform.forward * 12f;
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(omens.Show(WaterOmens.Kind.Eye, lidsPart: true), "open water in view");
+            for (int i = 0; i < 9; i++)
+            {
+                float a = i * Mathf.PI * 2f / 8f, r = i == 0 ? 0f : omens.Size;
+                bool land = Physics.Raycast(omens.At + new Vector3(Mathf.Cos(a) * r, 40f, Mathf.Sin(a) * r), Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > -1.5f;
+                Assert.IsFalse(land, "all of it over deep water");
+            }
+            Vector3 off = omens.At - boat.transform.position;
+            Assert.Greater(new Vector2(off.x, off.z).magnitude, omens.Size, "ahead of the boat, not under it");
+            yield return new WaitForSeconds(1.5f);
+            Assert.Greater(omens.Alpha, 0.9f * omens.strength, "come up");
+            Assert.AreEqual(omens.Alpha, Shader.GetGlobalVector("_Omen").w, 1e-4f, "the water draws it");
+            Assert.Greater(omens.Open, 0f, "its lids parted a sliver, this time");
+            yield return new WaitForSeconds(2f);
+            Assert.IsFalse(omens.Showing, "gone again");
+            Assert.AreEqual(0f, Shader.GetGlobalVector("_Omen").w, "the water clear");
+            Assert.IsTrue(omens.Show(WaterOmens.Kind.Ring));
+            omens.hold = 30f;
+            yield return new WaitForSeconds(1.2f);
+            boat.transform.position = new Vector3(omens.At.x, boat.transform.position.y, omens.At.z);
+            yield return null;
+            Assert.IsTrue(omens.Broken, "rowed onto, it breaks up");
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsFalse(omens.Showing, "gone");
+        }
+
         // The respite's lantern, on its green (since 2026-11-30: no dais, no square): Rest there and it's lit, the Mooring post you wake at;
         // the dark street lamps round it kindle one by one, spreading out from it. (Since 2026-12-03 the post is three
         // piles with a fire basket: its flames out and its coals dark till then.)

@@ -114,6 +114,80 @@ Shader "MyGame/Water"
                 return lerp(colour, l * _HallStillTint.rgb, still);
             }
 
+            // Something in the water (WaterOmens, the Hub's, 2026-12-04; the user: "sometimes you see something in the
+            // water very vaguely, perhaps a enourmous closed eye... hinting of something beyond"): drawn into the surface
+            // itself, wobbling with its ripples like a reflection, under everything that stands in the water. Never
+            // explained (docs/notes/story.md). Outside the Hub these are all 0: nothing.
+            float4 _Omen;        // xz its centre, z its size (m: the eye's half-width), w how strongly it shows (0..1)
+            float4 _OmenShape;   // x its kind (0 a closed eye, 1 a ring of them, 2 a long shape passing beneath), y its
+                                 // turn (radians), z how far the eye's lids part (0 shut), w the time
+            half4 _OmenPale;     // what the lid catches of the sky (added)
+            half4 _OmenGlow;     // what shows between parted lids
+
+            // A closed eye, its corners at x = -1 and 1, the lids meeting along a line bowed downward; lashes hanging
+            // from it, a crease above. fill: the lids' surface; line: the dark lines; glow: between the lids, parted.
+            void OmenEye(float2 p, float open, float soft, inout half fill, inout half ink, inout half glow)
+            {
+                float w = saturate(1.0 - p.x * p.x);
+                float slit = -0.10 * w;
+                float up = slit + 0.46 * pow(w, 0.75);
+                float lo = slit - 0.24 * pow(w, 0.85);
+                half inside = smoothstep(-soft * 3.0, soft * 3.0, up - p.y) * smoothstep(-soft * 3.0, soft * 3.0, p.y - lo) * smoothstep(1.0, 0.92, abs(p.x));
+                fill = max(fill, inside * (0.45 + 0.55 * smoothstep(lo, up, p.y)));
+                ink = max(ink, (1.0 - smoothstep(0.0, soft, abs(p.y - slit) - 0.006 - 0.02 * w)) * step(abs(p.x), 1.0));
+                float crease = slit + 0.62 * pow(w, 0.7) + 0.02;
+                ink = max(ink, 0.55 * (1.0 - smoothstep(0.0, soft * 1.5, abs(p.y - crease) - 0.006)) * smoothstep(0.95, 0.7, abs(p.x)));
+                // the lashes: fifteen strokes down from the lids' edge, splayed outward
+                const float n = 15.0;
+                float cell = floor((p.x * 0.5 + 0.5) * n);
+                float cx = ((cell + 0.5) / n) * 2.0 - 1.0;
+                float cw = saturate(1.0 - cx * cx);
+                float2 q = float2(p.x - cx, p.y + 0.10 * cw);
+                float len = 0.14 * sqrt(cw);
+                float2 dir = normalize(float2(cx * 0.55, -1.0));
+                float t = clamp(dot(q, dir), 0.0, len);
+                float lash = 1.0 - smoothstep(0.0, soft, length(q - dir * t) - 0.012 * (1.0 - t / max(len, 1e-3)));
+                ink = max(ink, lash * step(abs(p.x), 0.96));
+                // parted: a sliver of cold light between the lids
+                float gap = max(open * 0.035 * w, 1e-4);
+                glow = max(glow, open > 0.001 ? (1.0 - smoothstep(gap * 0.3, gap, abs(p.y - slit + gap * 0.2))) * step(abs(p.x), 0.97) : 0.0);
+            }
+
+            // Its shape at a point on the water: fill, ink, glow.
+            half3 Omen(float2 xz)
+            {
+                float2 d = (xz - _Omen.xy) / _Omen.z;
+                float s = sin(_OmenShape.y), c = cos(_OmenShape.y);
+                float2 p = float2(d.x * c + d.y * s, -d.x * s + d.y * c);
+                float t = _OmenShape.w;
+                p.y += 0.012 * sin(p.x * 7.0 + t * 0.9); // (slow, as if seen through deep water)
+                half fill = 0, ink = 0, glow = 0;
+                const float soft = 0.025;
+                if (_OmenShape.x < 0.5)
+                    OmenEye(p, _OmenShape.z, soft, fill, ink, glow);
+                else if (_OmenShape.x < 1.5)
+                {
+                    // nine closed eyes round a ring, lying along it
+                    const float k = 9.0;
+                    float a = atan2(p.y, p.x);
+                    float at = round(a / (6.2831853 / k)) * (6.2831853 / k);
+                    float2 centre = 0.7 * float2(cos(at), sin(at));
+                    float2 r = p - centre;
+                    float rs = sin(at + 1.5707963), rc = cos(at + 1.5707963);
+                    float2 q = float2(r.x * rc + r.y * rs, -r.x * rs + r.y * rc) / 0.17;
+                    OmenEye(q, 0.0, soft / 0.17, fill, ink, glow);
+                }
+                else
+                {
+                    // something long passing beneath: broad near its head, a long thin tail, its edges stirring
+                    float width = 0.17 * sqrt(saturate(1.0 - p.x * p.x)) * lerp(0.2, 1.0, smoothstep(-1.0, 0.45, p.x));
+                    float edge = abs(p.y + 0.025 * sin(p.x * 5.0 - t * 1.3)) - width;
+                    fill = smoothstep(soft * 2.0, -soft * 2.0, edge) * 0.75;
+                }
+                half rim = 1.0 - smoothstep(0.85, 1.25, length(p)); // (it fades out at its edges, never a hard border)
+                return half3(fill, ink, glow) * rim;
+            }
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -229,6 +303,15 @@ Shader "MyGame/Water"
                     color += lamp.color * (pool * _LampReflection * (0.35 + 0.65 * albedo) + streak * _LampSpecular * saturate(atten * 2.0 + 0.1));
                 LIGHT_LOOP_END
             #endif
+
+                if (_Omen.w > 0.001)
+                {
+                    // (wobbled by the ripples, as a reflection is; under the foam, never on it)
+                    half3 omen = Omen(input.positionWS.xz + normalWS.xz * 0.9) * _Omen.w * (1.0 - foam);
+                    color += _OmenPale.rgb * omen.x * (1.0 - omen.y);
+                    color *= 1.0 - 0.7 * omen.y;
+                    color += _OmenGlow.rgb * omen.z;
+                }
 
                 return half4(Stilled(MixFog(color, input.fogFactor), still), 1.0); // (time stopped: all of it grey)
             }

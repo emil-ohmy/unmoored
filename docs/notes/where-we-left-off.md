@@ -476,3 +476,9 @@ stones under the water), clear of the moored boat; it's reached from the landing
 (`MooringPost.reachFrom`), and you wake on the landing as before. Checked in every scene: footing, nothing in its way,
 a picture each. **Not yet seen by the user in play.** TRELLIS.2's Space changed its API: pipeline.py's mesh now uses /start_generation
 and /generate_glb (the old calls kept as a fallback).
+
+**2026-12-04: the story** (docs/notes/story.md: the Apprentice was the first soul kept, hints to place; grief as a
+process; the Witness; the Hold and a sky connecting the Areas) and **something in the Hub's water** (`WaterOmens`: now
+and then while rowing, an enormous closed eye, a ring of them, something long passing beneath; see story.md). Only
+Lab_HubLayout rebuilt (the water shader changed for every scene, with no effect elsewhere). **Not yet seen by the
+user**: ask whether it's too faint, too clear, too rare.

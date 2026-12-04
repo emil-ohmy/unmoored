@@ -42,5 +42,13 @@ kept from the first, has never been seen, so has never ended; the fully lit bow 
 secret ending); a fight you can only win by standing in its gaze. Close to Bloodborne's eyes: keep it about witnessing
 as a kindness, not insight and madness.
 
+**In the Hub's water** (built 2026-12-04, the user: "sometimes you see something in the water very vaguely, perhaps a
+enourmous closed eye? Perhaps something else as well? Its just vague and hinting of something beyond"): `WaterOmens`.
+After a few minutes' rowing, then every 5-10 minutes, in open water ahead: an enormous closed eye (18 m across, lashes
+hanging; one time in five its lids part a sliver of cold light, the bow lantern's colour), a ring of nine closed eyes,
+or something long passing beneath. It comes up over 6 s, lingers, fades; rowed onto, it breaks up. Drawn into the
+water's surface by MyGame/Water (its Omen), wobbling with the ripples, at about half strength: an impression, never a
+picture. Its numbers are on the component (Lab_HubLayout's Water).
+
 **The strange place** (the user, 2026-12-04, to be worked on): **the Hold is the strange place that connects all the
 Areas**, and perhaps **a sky that connects them too, where the gods dwell. "As above, so below."**
