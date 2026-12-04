@@ -38,7 +38,7 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | widow | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank. |
 | wound | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size. |
 
-## Environment (43 of 99 started)
+## Environment (48 of 104 started)
 
 | Model | Spec | Concepts | Picked | 3D mesh | Game-ready | Rigged | In the game | Approved | Next / notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +58,12 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | glasshouse | · | · | · | · | · | · | · | · | not started |
 | hesper | · | · | · | · | · | · | · | · | not started |
 | hold | · | · | · | · | · | · | · | · | not started |
+| hold_eye_door | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold_pieces.py's eye_door |
 | hold_pieces | · | · | · | · | · | · | · | · | not started |
+| hold_signpost | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces signpost.py at the Hold's SIGN markers |
+| hold_wall_face | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
+| hold_wall_face_2 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
+| hold_wall_face_3 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |
 | hook_head | · | · | · | · | · | · | · | · | not started |
 | hook_post | · | · | · | · | · | · | · | · | not started |
 | hook_post_gen | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | The Hub's hook posts (HP markers) |
@@ -108,7 +113,7 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | last_hour_props | · | · | · | · | · | · | · | · | not started |
 | merchant_soul | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged on the townsfolk's skeleton (townsfolk.py: Idle, Talk, Bow, Work: rummaging in her drawers); shifted back over her origin, her cabinet pinned to her chest. The game's merchant is a still model today: switch MerchantRescue's figure to this one. |
 | mill | · | · | · | · | · | · | · | · | not started |
-| mooring_piles | ✔ | ✔ | ✔ | ✔ | · | · | · | · | pick a concept with the user, then TRELLIS.2 at 1024; replaces hub_mooring_post (the lantern post, too like the street lamps) |
+| mooring_piles | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | the user judges it in play |
 | mooring_post | · | · | · | · | · | · | · | · | not started |
 | oar_display | · | · | · | · | · | · | · | · | not started |
 | obol_cache | · | · | · | · | · | · | · | · | not started |

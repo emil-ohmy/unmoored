@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-8291693958884964921
+--- !u!114 &-5886926913260190970
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28,7 +28,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &-2828382525693659238
+--- !u!114 &-5088911214469128752
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -56,7 +56,7 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: -32
---- !u!114 &-1146161145416436391
+--- !u!114 &-481016101410811523
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -119,12 +119,12 @@ MonoBehaviour:
   m_Name: HoldVolume
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -1146161145416436391}
-  - {fileID: 8590499942483190550}
-  - {fileID: -8291693958884964921}
-  - {fileID: 6344592517927149867}
-  - {fileID: -2828382525693659238}
---- !u!114 &6344592517927149867
+  - {fileID: -481016101410811523}
+  - {fileID: 8606306652801040743}
+  - {fileID: -5886926913260190970}
+  - {fileID: 5558034397092865579}
+  - {fileID: -5088911214469128752}
+--- !u!114 &5558034397092865579
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -149,7 +149,7 @@ MonoBehaviour:
   texture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
---- !u!114 &8590499942483190550
+--- !u!114 &8606306652801040743
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

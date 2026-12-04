@@ -485,10 +485,27 @@ public static partial class MainSceneBuilder
     // A face or a hand of the kept, in the living wall at `at`, pressing out along `normal` now and then.
     static void PresenceAt(Transform parent, Vector3 at, Vector3 normal, string variant)
     {
+        bool generated = variant.StartsWith("gen_");
+        if (generated)
+            // (a generated face, hold_gen.py's: turned up a little to the camera, which looks down from high above)
+            normal = (new Vector3(normal.x, 0f, normal.z).normalized * Mathf.Cos(20f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
         var presence = new GameObject("The Kept (" + variant + ")").AddComponent<WallPresence>();
         presence.transform.SetParent(parent, true);
         presence.transform.SetPositionAndRotation(at, Quaternion.LookRotation(normal, Vector3.up));
         var body = Place("Environment/hold_" + variant, at, 0f);
+        if (generated)
+        {
+            PaintGenerated(body, "hold_" + variant); // (hold_gen.py's: a face TRELLIS made)
+            foreach (var r in body.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.name.Contains("hold_" + variant))
+                    {
+                        m.SetColor("_BaseColor", new Color(0.78f, 0.74f, 0.86f)); // (the kept's grey-violet, not stone white)
+                        EditorUtility.SetDirty(m);
+                    }
+            body.transform.localScale *= 1.6f;      // (1.4 m: from the game camera the old faces' size read as a pale speck)
+            presence.inside = -0.55f;               // (deeper: all of it back in the wall)
+        }
         body.transform.rotation = Quaternion.LookRotation(-normal, Vector3.up);
         body.transform.SetParent(presence.transform, true);
         foreach (var c in body.GetComponentsInChildren<Collider>())

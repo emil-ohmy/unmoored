@@ -33,6 +33,15 @@ Shader "MyGame/Toon"
         _InTime("In time (never stilled: the Apprentice's)", Float) = 0
         _Breathe("Breathes (the Hold's living walls: how much)", Float) = 0
         _VertexColor("Vertex colour (the Hub's ground: painted on its vertices)", Float) = 0
+        [Header(Patches (the Hold rock and walls tones in crisp patches))]
+        _Mottle("Patches (0 none .. 1)", Range(0, 1)) = 0
+        _MottleScale("Patch size (m)", Float) = 2.2
+        _MottleRun("Run down walls (stretched upright: seeps)", Float) = 1
+        _MottleDark("Dark tone (times the colour)", Color) = (0.8, 0.79, 0.84, 1)
+        _MottleLight("Light tone (times the colour)", Color) = (1.2, 1.17, 1.15, 1)
+        _MottleTint("Third tone (times the colour)", Color) = (0.92, 1.04, 1.0, 1)
+        _MottleFoot("Wet foot (walls: darker at the floor)", Range(0, 1)) = 0
+        _MottleFootY("Wet foot: the floor's height", Float) = 0.5
     }
 
     SubShader
@@ -63,6 +72,14 @@ Shader "MyGame/Toon"
             half _InTime;
             half _Breathe;
             half _VertexColor;
+            half _Mottle;
+            float _MottleScale;
+            float _MottleRun;
+            half4 _MottleDark;
+            half4 _MottleLight;
+            half4 _MottleTint;
+            half _MottleFoot;
+            float _MottleFootY;
             float4 _BaseMap_ST;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -161,6 +178,65 @@ Shader "MyGame/Toon"
             return 1.0 - saturate((n - _Dissolve) / 0.08);
         }
 
+        // Patches (the Hold's rock and walls, _Mottle): its colour in two more tones, darker and paler, and now and then a
+        // third, in crisp-edged patches over the world (no drawn detail: the flat-toned look, in more than one tone; the
+        // user, 2026-12-04: "add more detail to the floor and walls, in coloring... Keep it in the palette"). Up a wall the
+        // patches run long (_MottleRun: seeps and stains), and its foot is darker (wet) along a wavering line.
+        half PatchEdge(float n, float at)
+        {
+            float w = max(fwidth(n), 0.004);
+            return smoothstep(at - w, at + w, n);
+        }
+
+        // Irregular cells (3D Voronoi): the nearest cell's own random value (x) and how far from its edge (y).
+        float2 PatchCells(float3 q)
+        {
+            float3 i = floor(q);
+            float3 f = frac(q);
+            float d1 = 8.0, d2 = 8.0, id = 0.0;
+            for (int z = -1; z <= 1; z++)
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float3 g = float3(x, y, z);
+                        float3 c = i + g;
+                        float3 o = float3(DissolveHash(c), DissolveHash(c + 19.1), DissolveHash(c + 47.7));
+                        float3 r = g + o * 0.9 - f;
+                        float d = dot(r, r);
+                        if (d < d1) { d2 = d1; d1 = d; id = DissolveHash(c + 7.3); }
+                        else if (d < d2) d2 = d;
+                    }
+            return float2(id, sqrt(d2) - sqrt(d1));
+        }
+
+        half3 Mottled(half3 albedo, float3 p, float3 normalWS)
+        {
+            if (_Mottle <= 0.0)
+                return albedo;
+            half upright = 1.0 - saturate(abs(normalWS.y) * 1.4 - 0.2);
+            // Plates of the rock, each one flat tone: most its own colour, some darker, some paler, a few the third tone.
+            // (wandering, so no cell is a straight-sided tile; up a wall they run long, as seeps and strata)
+            float3 q = p / _MottleScale;
+            q.y /= lerp(1.0, _MottleRun, upright);
+            q += (float3(DissolveNoise(q * 0.6), DissolveNoise(q * 0.6 + 31.0), DissolveNoise(q * 0.6 + 57.0)) - 0.5) * 1.1;
+            float id = PatchCells(q).x;
+            half3 k = id < 0.28 ? _MottleDark.rgb : id < 0.74 ? half3(1, 1, 1) : id < 0.9 ? _MottleLight.rgb : _MottleTint.rgb;
+            // Broad stretches over that: damp and darker, or dry and paler, crisp-edged.
+            float3 bq = p / (_MottleScale * 3.2);
+            bq.y /= lerp(1.0, _MottleRun, upright);
+            float n = DissolveNoise(bq) * 0.75 + DissolveNoise(bq * 2.6 + 13.1) * 0.25;
+            k *= lerp(1.0, 0.82, 1.0 - PatchEdge(n, 0.34));
+            k *= lerp(1.0, 1.12, PatchEdge(n, 0.7));
+            half3 c = albedo * lerp(1.0, k, _Mottle);
+            if (_MottleFoot > 0.0)
+            {
+                float footLine = _MottleFootY + 0.45 + 0.4 * DissolveNoise(float3(p.x, 0.0, p.z) * 0.9) + 0.25 * DissolveNoise(p * 2.3);
+                half wet = (1.0 - PatchEdge(p.y, footLine)) * upright;
+                c *= lerp(1.0, 0.72, wet * _MottleFoot);
+            }
+            return c;
+        }
+
         // Discards this fragment if it's architecture standing between the camera and the Apprentice. `grow` widens the
         // hole (the outline pass: its hull stands proud of the surface, so it's cut a little wider, leaving no scraps).
         void CutawayClip(float3 positionWS, float grow = 0.0)
@@ -242,6 +318,7 @@ Shader "MyGame/Toon"
 
                 half still = max(HallStillness(input.positionWS) * (1.0 - _InTime), _HallHeld * _InTime);
                 half3 albedo = _BaseColor.rgb * input.tint * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
+                albedo = Mottled(albedo, input.positionWS, normalWS);
                 half3 direct = albedo * lerp(_ShadowTint.rgb, 1.0, lit) * light.color;
                 half3 ambient = albedo * SampleSH(normalWS) * _AmbientStrength;
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);

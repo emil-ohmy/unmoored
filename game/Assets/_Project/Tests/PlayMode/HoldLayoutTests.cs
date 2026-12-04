@@ -201,7 +201,11 @@ namespace MyGame.Tests
             foreach (var seal in UnityEngine.Object.FindObjectsByType<HoldSeal>(FindObjectsSortMode.None))
                 Assert.IsNotNull(seal.ridge.GetComponentInChildren<Renderer>(true), "its stone in it (to sink and raise)");
             Assert.AreEqual(doors, Count<EyeDoor>(), "the door of eyes");
-            Assert.AreEqual(TheSpots.eyes.Length + 5 * doors, Count<WallEye>(), "the eyes in the walls, and the door's");
+            int doorEyes = 0;
+            foreach (var d in UnityEngine.Object.FindObjectsByType<EyeDoor>())
+                doorEyes += d.eyes.Length;
+            Assert.GreaterOrEqual(doorEyes, 5 * doors, "the door's eyes (five on the code-built one, six on the generated)");
+            Assert.AreEqual(TheSpots.eyes.Length + doorEyes, Count<WallEye>(), "the eyes in the walls, and the door's");
             Assert.GreaterOrEqual(TheSpots.eyes.Length, Markers("EYE").Length - 1, "every eye drawn found its wall (or all but one)");
             Assert.AreEqual(TheSpots.presences.Length, Count<WallPresence>(), "the faces and hands");
             Assert.IsNotNull(UnityEngine.Object.FindAnyObjectByType<Drips>(), "drips all through it");

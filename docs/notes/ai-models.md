@@ -155,3 +155,19 @@ long). A vessel's hull came twice as deep as the code-built one: sink it so its 
 a painted colour a `_Glow` material (sample the texture's colours first: the panes had no blue, the iron always some).
 A concept's front (the chest's lock, the journal's reading side, the bed's foot) faces the room at a yaw of about 180.
 
+
+**The Hold's pieces** (2026-12-04, the user: "the overall vibe is too basic compared to all work we did with the hub...
+The signs should be made using trellis, also the faces in the walls. The giant door can be made using trellis as
+well"): `hold_gen.py` (signpost, face_1..3, eye_door; MainSceneBuilder.HoldLayout's `HoldGenerated`). Lessons:
+- **A relief on a slab** (the faces): cut the slab away with genmesh `cut` (everything behind the slab's front), so
+  only the face pushes out of the living wall. Measure the side view first: the face lay in front of y = 0.01 x height.
+- **Seen from high above**, a face looking straight out and an upright sign are edges: the faces turned up 20° and
+  1.6x bigger, the signs leant back 22° (as the wall eyes are tilted).
+- **Painted near white** (the door's leaves, the faces) glares under the Hold's lamps: the material's _BaseColor tints
+  it back to the kept's grey-violet.
+- **A generated prop on the way** gets a simple collider, not its mesh's (the sign's plank leaning over the path caught
+  the Apprentice): a thin pole, as thin as the old post, since the tests walk right up to read it.
+- **The game's moving parts over painted ones**: the door's six painted eyes, each with a real WallEye over it, sunk to
+  the leaf by a ray (EyeDoorEyesGen).
+The floor and walls got their detail in the shader, not as textures: Toon's `_Mottle` (flat-toned plates of the rock,
+broad damp and dry stretches, seeps down the walls, a wet foot), by material name in ModelImportRules' HoldPatches.

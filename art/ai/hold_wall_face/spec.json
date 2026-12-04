@@ -1,0 +1,17 @@
+{
+ "title": "a face pressing out of a stone wall",
+ "kind": "prop",
+ "description": "A sad human face carved in smooth grey-violet stone, as if pushing out through a stone surface from behind: eyes closed, mouth a little open, the stone stretched thin over the brow, cheeks and nose like wet cloth, the edges melting back into a rough flat slab of stone around it.",
+ "pose": "a flat slab facing the viewer, the face looking straight out, the whole of it in view",
+ "keeps_code_built": "",
+ "context": "The Hold: a cave under the Ferryman's island whose walls are made of the souls he kept; dark grey-violet wet stone with pale veins, cold and dim, lit by a lantern. Where the game begins.",
+ "next": "concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall)",
+ "history": [
+  "2026-12-04 the user: 'The signs should be made using trellis, also the faces in the walls'",
+  "2026-12-04 20:07 4 concepts (FLUX.2-dev, 0 references): 20261204-200553-1..4",
+  "2026-12-04 20:10 picked 20261204-200549-1-picked.png",
+  "2026-12-04 20:14 mesh: TRELLIS.2 at 1024, seed 1835504684, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a face pressing out of a stone wall: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, a flat slab facing the viewer, the face looking straight out, the whole of it in view. A sad human face carved in smooth grey-violet stone, as if pushing out through a stone surface from behind: eyes closed, mouth a little open, the stone stretched thin over the brow, cheeks and nose like wet cloth, the edges melting back into a rough flat slab of stone around it. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

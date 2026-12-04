@@ -49,6 +49,16 @@ public static partial class MainSceneBuilder
     static readonly (float x, float u, float scale)[] EyeDoorEyes =
         { (0f, 2.6f, 3.0f), (-1.2f, 4.25f, 1.8f), (1.25f, 4.3f, 1.7f), (-1.35f, 1.0f, 1.6f), (1.4f, 0.95f, 1.75f) };
 
+    // The Hold's generated pieces (hold_gen.py: the signposts, the faces in the walls, the door of eyes; the user,
+    // 2026-12-04: "The signs should be made using trellis, also the faces in the walls. The giant door can be made using
+    // trellis as well"). False: the code-built ones back (signpost.py, hold.py's faces, hold_pieces' eye_door).
+    const bool HoldGenerated = true;
+
+    // The generated door's eyes: over the six painted in its leaves (measured on it: x across, u up), each sunk to the
+    // leaf's face where a ray finds it.
+    static readonly (float x, float u, float scale)[] EyeDoorEyesGen =
+        { (-0.84f, 4.27f, 1.5f), (0.84f, 4.27f, 1.5f), (-0.84f, 2.99f, 1.5f), (0.84f, 2.99f, 1.5f), (-0.84f, 1.51f, 1.5f), (0.84f, 1.51f, 1.5f) };
+
     [MenuItem("Assets/MyGame/Build Lab (The Hold, the level)")]
     static void BuildHoldLayoutLabFromMenu()
     {
@@ -98,7 +108,7 @@ public static partial class MainSceneBuilder
             WallEyeAt(root, V(eye.at), V(eye.normal));
         int kind = 0;
         foreach (var p in spots.presences)
-            PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
+            PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
 
         // The Kept: each torn out of the wall nearest its marker as you pass it; those close together come out together.
         var group = new int[spots.kept.Length];
@@ -435,14 +445,42 @@ public static partial class MainSceneBuilder
         var door = new GameObject("The Door of Eyes").AddComponent<EyeDoor>();
         door.transform.SetParent(parent, true);
         door.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(outward, Vector3.up));
-        var model = Place("Environment/hold_pieces_eye_door", foot, 0f);
+        var model = Place(HoldGenerated ? "Environment/hold_gen_eye_door" : "Environment/hold_pieces_eye_door", foot, 0f);
         model.transform.rotation = Quaternion.LookRotation(outward, Vector3.up); // (its face, game north as built, turned out of the wall)
         model.transform.SetParent(door.transform, true);
+        if (HoldGenerated)
+        {
+            PaintGenerated(model, "hold_gen_eye_door");
+            // (its painted leaves are near white: under the door's own light they glared; the kept's grey-violet)
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.name.Contains("hold_gen_eye_door"))
+                    {
+                        m.SetColor("_BaseColor", new Color(0.6f, 0.58f, 0.64f));
+                        EditorUtility.SetDirty(m);
+                    }
+        }
+        Physics.SyncTransforms();
         Vector3 side = Vector3.Cross(Vector3.up, outward);
         var eyes = new List<WallEye>();
-        foreach (var (x, u, s) in EyeDoorEyes)
+        foreach (var (x, u, s) in HoldGenerated ? EyeDoorEyesGen : EyeDoorEyes)
         {
-            var eye = WallEyeAt(door.transform, foot + side * x + Vector3.up * u - outward * 0.04f, outward, s, 14f);
+            Vector3 at = foot + side * x + Vector3.up * u - outward * 0.04f;
+            if (HoldGenerated)
+            {
+                // (onto the leaf's face, a little into it: the painted eye's bulge round the socket)
+                var ray = new Ray(at + outward * 3f, -outward);
+                float nearest = 6f;
+                Vector3 onLeaf = at;
+                foreach (var c in model.GetComponentsInChildren<Collider>())
+                    if (c.Raycast(ray, out var hit, nearest))
+                    {
+                        nearest = hit.distance;
+                        onLeaf = hit.point - outward * 0.12f;
+                    }
+                at = onLeaf;
+            }
+            var eye = WallEyeAt(door.transform, at, outward, s, 14f);
             eye.openWithin = 9f;
             eye.shutBeyond = 13f;
             eyes.Add(eye);
@@ -456,7 +494,22 @@ public static partial class MainSceneBuilder
     // A signpost (signpost.py): stood facing the camera (south), read as a message on the floor (its words come up).
     static void SignpostAt(Transform parent, Vector3 at, string message, string line)
     {
-        var go = Place("Environment/signpost", at, 0f);
+        var go = Place(HoldGenerated ? "Environment/hold_gen_signpost" : "Environment/signpost", at, 0f);
+        if (HoldGenerated)
+        {
+            PaintGenerated(go, "hold_gen_signpost");
+            // (leant back, its top away from the camera: from high above, upright, its plank was only an edge)
+            go.transform.rotation = Quaternion.AngleAxis(22f, Vector3.right) * go.transform.rotation;
+            // (solid at its post only: its whole mesh, the plank leaning out over the way, caught you as you passed)
+            foreach (var c in go.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(c);
+            var post = new GameObject("Post").AddComponent<CapsuleCollider>();
+            post.transform.SetParent(go.transform, false);
+            post.transform.position = at + Vector3.up * 0.8f;
+            post.transform.rotation = Quaternion.identity;
+            post.radius = 0.07f; // (as thin as signpost.py's: you walk right up to read it)
+            post.height = 1.6f;
+        }
         go.name = "Signpost: " + message;
         go.transform.SetParent(parent, true);
         var msg = go.AddComponent<FloorMessage>();
