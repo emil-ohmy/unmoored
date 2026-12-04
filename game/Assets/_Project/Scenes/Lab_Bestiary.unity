@@ -12879,7 +12879,7 @@ MonoBehaviour:
   riposteMultiplier: 2
   title: The First of the Kept
   epithet: Who Would Not Let Go
-  farewell: LET GO
+  farewell: KEPT NO LONGER
   farewellLine: It let them all go.
   music:
   - {fileID: 8300000, guid: be12fed4c65f047b8a963021d55de5f0, type: 3}
@@ -14617,7 +14617,6 @@ MonoBehaviour:
   apprentice: {fileID: 342746958}
   titleFont: {fileID: 12800000, guid: 6d326d8b7762e4bd59f6508453a44a74, type: 3}
   textFont: {fileID: 12800000, guid: 88e4d9ff99ca140598254c6f67c32c1c, type: 3}
-  deathPhrase: You Sank
 --- !u!114 &1411579469
 MonoBehaviour:
   m_ObjectHideFlags: 0

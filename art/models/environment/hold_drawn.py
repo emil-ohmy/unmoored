@@ -30,6 +30,9 @@ SPOTS = LEVEL.replace(".json", ".spots.json")
 TUNNEL_ROOF = 3.5      # the tunnel behind the Boss's face: how far it runs in under the rock (hold.py's is 5.5)
 CLEFT_LEN = 2.2        # then the cleft open above, this long, ending in a rock face
 DOOR_HALF = 3.4        # a door of eyes' flat wall: half its width
+# The kept's faces in relief: not carved in the wall but the generated faces (hold_gen.py) set where they'd be (spots'
+# "reliefs"; the user, 2026-12-04: "all the faces doesnt seem replaced?"). False: carved, as before. Hands stay carved.
+GEN_FACES = True
 
 
 def lib():
@@ -356,7 +359,14 @@ def chord(plan, e, n, reach=9.0):
 # edge, out in the way, at most this near another of its kind).
 GROWTH = [("lichen_1", 0.16, 0.035, 0.9), ("lichen_2", 0.16, 0.035, 0.9), ("moss_1", 0.14, 0.01, 0.8),
           ("moss_2", 0.14, 0.01, 0.8), ("fungus_1", 0.05, 0.0, 1.2), ("fungus_2", 0.05, 0.0, 1.2),
-          ("fungus_glow", 0.035, 0.0, 3.0), ("puddle_1", 0.012, 0.018, 4.0), ("puddle_2", 0.012, 0.018, 4.0)]
+          ("fungus_glow", 0.035, 0.0, 3.0), ("puddle_1", 0.012, 0.018, 4.0), ("puddle_2", 0.012, 0.018, 4.0),
+          # (tall mushrooms, hold_gen.py's: mostly along the walls' feet, now and then out in the way; they sway as you
+          # pass. The user, 2026-12-04: "mushrooms that stick up here and here and that sway when we walk on it")
+          ("gen_mushrooms_1", 0.03, 0.004, 2.6), ("gen_mushrooms_2", 0.03, 0.004, 2.6)]
+# Pools of black water across the way (the user, 2026-12-04: "pools of water on the ground that we walk through"): in
+# the middle of the floors, the whole of each on floor, never in the chamber or by a set piece; one in about this many
+# square metres of open floor, so far apart at the least; their radius.
+POOL_PER_M2, POOL_APART, POOL_R = 1 / 25.0, 7.0, (0.8, 1.6)
 DROPPED = ["shoe", "boot", "rag", "bottle", "cup", "comb", "spoon", "coins"]
 DROPPED_PER_M2 = 0.012
 EDGE = 1.4          # (the band along the walls' feet where things gather, metres in from them)
@@ -373,6 +383,27 @@ def scatter(plan, marks, chamber, rng):
     step = 0.5
     e0, e1, n0, n1 = plan.es[0], plan.es[-1], plan.ns[0], plan.ns[-1]
     cell = step * step
+    # The pools first (the rest keeps out of them).
+    pools = []
+    for n in np.arange(n0, n1, 1.0):
+        for e in np.arange(e0, e1, 1.0):
+            e_, n_ = e + rng.uniform(-0.4, 0.4), n + rng.uniform(-0.4, 0.4)
+            r = rng.uniform(*POOL_R)
+            if rng.random() > POOL_PER_M2:
+                continue
+            if float(plan.sample(plan.O, e_, n_)) > -(r + 0.35):
+                continue                                 # (all of it on the floor, clear of the walls' feet)
+            if chamber is not None and float(plan.sample(plan.chamber_sd, e_, n_)) < r + 1.0:
+                continue
+            if any((e_ - ce) ** 2 + (n_ - cn) ** 2 < (cr + r) ** 2 for ce, cn, cr in clear):
+                continue
+            if any((e_ - pe) ** 2 + (n_ - pn) ** 2 < POOL_APART ** 2 for pe, pn, _ in pools):
+                continue
+            pools.append((e_, n_, r))
+            u = float(plan.sample(plan.level, e_, n_))
+            out.append(dict(what="pool", at=[round(e_, 3), round(n_, 3), round(u, 3)], yaw=round(rng.uniform(0, 360), 1),
+                            scale=round(r, 2)))
+    clear += [(pe, pn, pr + 0.25) for pe, pn, pr in pools]
 
     def free(e, n, kind, near):
         for (pe, pn) in placed.get(kind, []):
@@ -420,7 +451,7 @@ def spots(H, NS, cols, sites, marks, plan, chamber, a_end, floors):
     the floors (every 12 m along each way, one over each round or rectangle), and the level's extent."""
     frame_at, surface = H["frame_at"], H["surface"]
     r3 = lambda v: [round(float(x), 3) for x in v]
-    out = dict(eyes=[], presences=[], kept=[], doors=[], gates=[])
+    out = dict(eyes=[], presences=[], kept=[], doors=[], gates=[], reliefs=[])
     for st in sites:
         if st["kind"] == "eye":
             k = st["col"]
@@ -431,6 +462,9 @@ def spots(H, NS, cols, sites, marks, plan, chamber, a_end, floors):
         elif st["kind"] == "presence":
             p, nrm = frame_at(cols, st["col"], st["u"])
             out["presences"].append(dict(what=st["what"], at=r3(p), normal=r3(nrm)))
+        elif st["kind"] == "face" and GEN_FACES:
+            p, nrm = frame_at(cols, st["col"], st["u"])
+            out["reliefs"].append(dict(at=r3(p), normal=r3(nrm), size=round(float(st["size"]), 3)))
     for m in marks:
         if m["code"] == "KP":
             i = nearest(cols, m["e"], m["n"], lambda i, c: c.boss < 0.05)
@@ -702,7 +736,7 @@ def build():
     rng = random.Random(2611)
     mesh = H["Mesh"]()
     cols, sites = H["build_walls"](plan, mesh, MT, rng)
-    H["place_reliefs"](cols, sites, mesh, MT, rng)
+    H["place_reliefs"](cols, [st for st in sites if not (GEN_FACES and st["kind"] == "face")], mesh, MT, rng)
     build_ground(H, NS, plan, mesh, MT, chamber)
     a_end = build_tunnel(H, NS, cols, plan, mesh, MT) if chamber is not None else 0.0
     # (no stalactites: hold.py places them for its own cave; here they'd hang over the way)

@@ -1183,6 +1183,12 @@ namespace MyGame
                 Found?.Invoke(p.Name, "It won't take you back from here");
                 return false;
             }
+            if (p.Lasting)
+            {
+                // (taken in at once, as a breath: no stopping to drink)
+                UseLasting(p);
+                return true;
+            }
             Equipment.SpendProvision(p);
             usingProvision = p;
             provisionDone = false;
@@ -1946,6 +1952,30 @@ namespace MyGame
             maxHealingCharges = Mathf.Max(1, healingChargeMax);
             HasHook = hook;
             RestoreFully();
+        }
+
+        // Found: a lasting thing (a Warm Stone, a Held Breath, an Ember), into the Satchel (and onto the belt, if there's
+        // room) till it's used.
+        public void FindLasting(Provision p)
+        {
+            Equipment.AddProvision(p);
+            Found?.Invoke(p == MyGame.Provision.WarmStone ? "A Warm Stone" : p == MyGame.Provision.HeldBreath ? "A Held Breath" : "An Ember",
+                p == MyGame.Provision.WarmStone ? "More health, for good" : p == MyGame.Provision.HeldBreath ? "More stamina, for good"
+                : "One more flame to heal with");
+        }
+
+        // A lasting thing used (from the Satchel page, or the belt): taken in, for good. False if there's none.
+        public bool UseLasting(Provision p)
+        {
+            if (p == null || !p.Lasting || !Equipment.SpendProvision(p))
+                return false;
+            if (p == MyGame.Provision.WarmStone)
+                AddWarmStone();
+            else if (p == MyGame.Provision.HeldBreath)
+                AddHeldBreath();
+            else
+                AddHealingCharge();
+            return true;
         }
 
         public void AddHealingCharge()

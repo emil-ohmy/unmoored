@@ -309,7 +309,7 @@
   {
    "id": "voice-2",
    "code": "VOICE",
-   "label": "Light the *Mooring post*. / Rest at it ({interact}) to light it. Everything you scattered gets back up. That's the deal.",
+   "label": "Light the *Mooring post*. / Rest at it with ({interact}) to light it. You will be restored, but also the dead things.",
    "e": -8.9,
    "n": -27.5
   },
@@ -330,7 +330,7 @@
   {
    "id": "voice-3",
    "code": "VOICE",
-   "label": "Mind your *health*, Apprentice. / {heal} to heal. You won't have many. You'll want more. Everyone does.",
+   "label": "Mind your *health*, Apprentice. / {heal} to heal. Mysteriously, health seems imperative, even for us.",
    "e": 23.3,
    "n": 2
   },

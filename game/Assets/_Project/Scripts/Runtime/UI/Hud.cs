@@ -14,7 +14,10 @@ namespace MyGame
     {
         public Apprentice apprentice;
         public Font titleFont, textFont;
-        public string deathPhrase = "You Sank";
+        // Falling: what the screen says. A hint at the Witness (docs/notes/story.md: an ending is only real once it's seen;
+        // the Apprentice, kept from the first, has never been seen, so never ends), never explained. (the user,
+        // 2026-12-04: "relate to the lore-talk we had earlier... hint to something here, using the death"; was "You Sank")
+        public const string DeathPhrase = "No One Saw You Fall";
 
         public bool LockBarVisible => lockBar != null && lockBar.gameObject.activeSelf;
         public bool LockMarkerVisible => lockMarker != null && lockMarker.gameObject.activeSelf;
@@ -186,7 +189,7 @@ namespace MyGame
             });
             Menu = new MenuPanel(canvasRect, titleFont, textFont);
             Dialogue = new DialogueBox(canvasRect, titleFont, textFont);
-            Death = new DeathScreen(canvasRect, titleFont, deathPhrase);
+            Death = new DeathScreen(canvasRect, titleFont, DeathPhrase);
 
             apprentice.Died += OnDied;
             apprentice.Woke += OnWoke;
@@ -196,6 +199,7 @@ namespace MyGame
             apprentice.Warned += OnWarned;
             if (apprentice.Equipment != null)
                 apprentice.Equipment.Written += OnWritten;
+                apprentice.Equipment.FirstInSatchel += OnFirstInSatchel;
             obolsShown = apprentice.Obols;
             MooringPost.Rested += OnRested;
             AreaEntrance.Entered += OnAreaEntered;
@@ -251,7 +255,10 @@ namespace MyGame
                 apprentice.Found -= OnFound;
                 apprentice.Warned -= OnWarned;
                 if (apprentice.Equipment != null)
+                {
                     apprentice.Equipment.Written -= OnWritten;
+                    apprentice.Equipment.FirstInSatchel -= OnFirstInSatchel;
+                }
             }
             MooringPost.Rested -= OnRested;
             AreaEntrance.Entered -= OnAreaEntered;
@@ -260,6 +267,12 @@ namespace MyGame
         }
 
         void OnHealed() => healedAt = UiKit.Now;
+
+        // The first thing ever in the Satchel: how to open it, once its name has had a moment (the user, 2026-12-04).
+        public const string SatchelHint = "{inventory} to open your inventory.";
+        float satchelHintAt = -1f;
+        public string LastSatchelHint { get; private set; } // (tests)
+        void OnFirstInSatchel() => satchelHintAt = UiKit.Now + 2.2f;
 
         // Something gained for good: its name, and a hint (with the key of the device in use).
         void OnFound(string title, string hint)
@@ -296,7 +309,7 @@ namespace MyGame
                 .Replace("{vault}", K("RT", "Shift")).Replace("{dodge}", K("B", "Space"))
                 .Replace("{light}", K("X", "J")).Replace("{heal}", K("LB", "Q"))
                 .Replace("{interact}", K("A", "E")).Replace("{block}", K("LT", "L"))
-                .Replace("{lock}", K("R3", "Tab"));
+                .Replace("{lock}", K("R3", "Tab")).Replace("{inventory}", K("Select", "I"));
         }
 
         // A kind of Soured met (scattered) for the first time: a quiet line. A Boss's too, once its farewell has had
@@ -345,9 +358,9 @@ namespace MyGame
             gainAt = UiKit.Now;
         }
 
-        // Now and then the game's own voice (docs/brief.md, Tone and voice): never the first time, and rarely.
-        static readonly string[] DeathVariants = { "You Sank (Again)", "Glub.", "Buoyancy Check Failed" };
-        const float VariantChance = 0.15f;
+        // Now and then another hint of the same, never the first time.
+        static readonly string[] DeathVariants = { "Unwitnessed", "Not Your Ending", "Kept, Again", "It Did Not Count" };
+        const float VariantChance = 0.3f;
         int deaths, lanternsLit;
 
         void OnDied()
@@ -355,7 +368,7 @@ namespace MyGame
             AreaTitle.Dismiss();
             LanternBanner.Dismiss();
             deaths++;
-            Death.SetPhrase(deaths > 1 && Random.value < VariantChance ? DeathVariants[Random.Range(0, DeathVariants.Length)] : deathPhrase);
+            Death.SetPhrase(deaths > 1 && Random.value < VariantChance ? DeathVariants[Random.Range(0, DeathVariants.Length)] : DeathPhrase);
             Death.OnDied(apprentice.respawnDelay);
         }
 
@@ -420,6 +433,12 @@ namespace MyGame
             hudGroup.alpha = Death.HudAlpha * wakeHud * (Pause.IsPaused ? 0.2f : 1f); // (dimmed under the pause menu)
             OpeningLine.Tick();
             VoiceBanner.Tick();
+            if (satchelHintAt > 0f && UiKit.Now >= satchelHintAt)
+            {
+                satchelHintAt = -1f;
+                LastSatchelHint = PlainControls(SatchelHint);
+                voiceHint.Show(Controls(SatchelHint));
+            }
             voiceHint.Tick();
             // Paused (the pause menu, the character screen), its messages go quiet too: nothing shows through a menu.
             canvasGroup.alpha = Pause.IsPaused ? 0f : Mathf.MoveTowards(canvasGroup.alpha, 1f, UiKit.DeltaTime * 6f); // (gone at once; back softly)
@@ -743,11 +762,14 @@ namespace MyGame
 
         public static Sprite IconOf(Provision p) =>
             p == Provision.PitchPot ? UiKit.PotIcon : p == Provision.EmberTar ? UiKit.TinIcon : p == Provision.WayBack ? UiKit.CordIcon
-            : p == Provision.BitterRoot ? UiKit.RootIcon : p == Provision.SoddenSack ? UiKit.SackIcon : UiKit.FlaskIcon;
+            : p == Provision.BitterRoot ? UiKit.RootIcon : p == Provision.SoddenSack ? UiKit.SackIcon
+            : p == Provision.WarmStone ? UiKit.Coin : p == Provision.HeldBreath ? UiKit.SoftDot : p == Provision.Ember ? UiKit.Flame : UiKit.FlaskIcon;
 
         public static Color ColourOf(Provision p) =>
             p == Provision.PitchPot ? UiKit.Hex(0xc07a4e) : p == Provision.EmberTar ? UiKit.Hex(0xff8a3a) : p == Provision.WayBack ? UiKit.Hex(0xe0d4b6)
-            : p == Provision.BitterRoot ? UiKit.Hex(0xb9a36a) : p == Provision.SoddenSack ? UiKit.Hex(0x9fb4c2) : UiKit.Hex(0xffc47a);
+            : p == Provision.BitterRoot ? UiKit.Hex(0xb9a36a) : p == Provision.SoddenSack ? UiKit.Hex(0x9fb4c2)
+            : p == Provision.WarmStone ? UiKit.Hex(0xd9774a) : p == Provision.HeldBreath ? UiKit.Hex(0xbcd6e6) : p == Provision.Ember ? UiKit.Hex(0xff9a3c)
+            : UiKit.Hex(0xffc47a);
 
         void UpdateBelt(float now)
         {

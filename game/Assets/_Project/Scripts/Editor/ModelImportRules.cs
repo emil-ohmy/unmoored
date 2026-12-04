@@ -48,7 +48,7 @@ public class ModelImportRules : AssetPostprocessor
         }
     }
 
-    public override uint GetVersion() => 13; // (13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
+    public override uint GetVersion() => 14; // (14: the Hold's sludge; 13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
 
     void OnPreprocessModel()
     {
@@ -75,7 +75,7 @@ public class ModelImportRules : AssetPostprocessor
         // the rock mass's tops: violet in the dark
         { "HoldRockDark",         new[] { 1.5f, 2.5f, 0.72f, 0.72f, 0.80f,  1.50f, 1.42f, 1.50f,  1.30f, 1.15f, 1.55f,  0f } },
         // the living walls: long seeps down them, some warm as the veins, the foot wet
-        { "HoldWall_Breathe",     new[] { 0.9f, 3.5f, 0.80f, 0.78f, 0.88f,  1.22f, 1.16f, 1.16f,  1.20f, 1.08f, 0.94f,  1f } },
+        { "HoldWall_Breathe",     new[] { 0.9f, 3.5f, 0.88f, 0.87f, 0.93f,  1.10f, 1.07f, 1.07f,  1.08f, 1.03f, 0.97f,  1f } }, // (quieter: the sludge is its detail)
         { "HoldWallVein_Breathe", new[] { 0.9f, 3.5f, 0.86f, 0.85f, 0.89f,  1.10f, 1.08f, 1.06f,  1.00f, 1.00f, 1.00f,  1f } },
     };
 
@@ -146,6 +146,16 @@ public class ModelImportRules : AssetPostprocessor
             material.SetColor("_MottleTint", new Color(p[8], p[9], p[10]));
             material.SetFloat("_MottleFoot", p[11]);
             material.SetFloat("_MottleFootY", 0.5f); // (the Hold's floor)
+            if (description.materialName.StartsWith("HoldWall"))
+            {
+                // (and something thick always running down them: the user, 2026-12-04, "make the walls flow like some
+                // sort of sludge is always running down it, like water but thicker")
+                material.SetFloat("_Sludge", 1f);
+                material.SetColor("_SludgeColor", new Color(0.075f, 0.06f, 0.085f));
+                material.SetFloat("_SludgeSpeed", 0.13f);
+                material.SetFloat("_SludgeGloss", 0.7f);
+                material.SetFloat("_SludgeAmount", 0.45f);
+            }
         }
         if (description.materialName == "HoldKept_Breathe")
             material.SetVector("_EmissionColor", colour * 0.6f); // (the kept glow faintly in the dark: faces, hands, lids, swelling with each breath)

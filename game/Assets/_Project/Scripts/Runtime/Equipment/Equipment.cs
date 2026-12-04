@@ -33,6 +33,9 @@ namespace MyGame
 
         readonly Dictionary<string, int> ledger = new Dictionary<string, int>();
         public event System.Action<LedgerEntry> Written; // a new entry (the HUD's line)
+        // The first thing ever put in the Satchel, wherever it's found (the HUD says how to open it, once; saved).
+        public event System.Action FirstInSatchel;
+        public bool SatchelExplained { get; set; }
 
         public bool Met(LedgerEntry e) => e != null && ledger.ContainsKey(e.Id);
         public int Scattered(LedgerEntry e) => e != null && ledger.TryGetValue(e.Id, out int n) ? n : 0;
@@ -183,6 +186,11 @@ namespace MyGame
             if (taken <= 0)
                 return 0;
             carried[p] = Carried(p) + taken;
+            if (!SatchelExplained)
+            {
+                SatchelExplained = true;
+                FirstInSatchel?.Invoke();
+            }
             if (!OnBelt(p))
             {
                 int empty = System.Array.IndexOf(belt, null);

@@ -221,6 +221,7 @@ namespace MyGame.Tests
             yield return Interact();
             yield return new WaitForSeconds(1.5f);
             Assert.IsTrue(stone.Taken, "the Warm Stone taken");
+            Assert.IsTrue(apprentice.UseLasting(Provision.WarmStone), "used from the Satchel");
             Assert.Greater(apprentice.maxHealth, before, "more health, for good");
         }
 

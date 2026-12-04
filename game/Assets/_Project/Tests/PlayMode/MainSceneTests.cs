@@ -1391,6 +1391,8 @@ namespace MyGame.Tests
             yield return null;
             Assert.AreEqual(Apprentice.State.PickingUp, apprentice.CurrentState, "it stoops to pick it up");
             yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(1, apprentice.Equipment.Carried(Provision.Ember), "the Ember, in the Satchel");
+            Assert.IsTrue(apprentice.UseLasting(Provision.Ember), "used from it");
             Assert.AreEqual(before + 1, apprentice.maxHealingCharges, "one more Healing charge, for good");
             Assert.AreEqual(apprentice.maxHealingCharges, apprentice.HealingCharges);
 
@@ -1939,7 +1941,7 @@ namespace MyGame.Tests
             yield return new WaitForSeconds(2.8f); // (the fall and the lantern going out come first)
             yield return null;
             Assert.Greater(hud.Death.MessageAlpha, 0.9f, "the death phrase should be up");
-            Assert.AreEqual(hud.deathPhrase, hud.Death.Message);
+            Assert.AreEqual(Hud.DeathPhrase, hud.Death.Message);
 
             float blackBeforeWaking = 0f;
             for (float t = 0; t < 5f && !apprentice.IsAlive; t += Time.deltaTime)

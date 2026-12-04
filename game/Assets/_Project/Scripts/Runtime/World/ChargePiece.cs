@@ -40,7 +40,7 @@ namespace MyGame
             apprentice.PickUp(transform, () =>
             {
                 Sfx.Instance?.Heal(transform.position + Vector3.up * 0.6f);
-                apprentice.AddHealingCharge();
+                apprentice.FindLasting(Provision.Ember); // (used from the Satchel or the belt)
                 gameObject.SetActive(false);
             });
         }

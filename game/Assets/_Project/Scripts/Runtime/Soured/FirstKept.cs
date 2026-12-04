@@ -19,7 +19,7 @@ namespace MyGame
         [Header("The Boss")]
         public string title = "The First of the Kept";
         public string epithet = "Who Would Not Let Go";
-        public string farewell = "LET GO";
+        public string farewell = "KEPT NO LONGER"; // (the user, 2026-12-04; was "LET GO")
         public string farewellLine = "It let them all go.";
         public AudioClip[] music;
         public float fightRange = 11f;    // with no arena (a lab): the fight's on while you're this near it

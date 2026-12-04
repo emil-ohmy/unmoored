@@ -38,7 +38,7 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | widow | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank. |
 | wound | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size. |
 
-## Environment (48 of 104 started)
+## Environment (50 of 106 started)
 
 | Model | Spec | Concepts | Picked | 3D mesh | Game-ready | Rigged | In the game | Approved | Next / notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -59,6 +59,8 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | hesper | · | · | · | · | · | · | · | · | not started |
 | hold | · | · | · | · | · | · | · | · | not started |
 | hold_eye_door | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold_pieces.py's eye_door |
+| hold_mushrooms | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; scattered over the Hold's floor, swaying as you walk through them (FoliageSway) |
+| hold_mushrooms_2 | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; scattered over the Hold's floor, swaying as you walk through them (FoliageSway) |
 | hold_pieces | · | · | · | · | · | · | · | · | not started |
 | hold_signpost | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces signpost.py at the Hold's SIGN markers |
 | hold_wall_face | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |

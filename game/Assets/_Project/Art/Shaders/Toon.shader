@@ -42,6 +42,12 @@ Shader "MyGame/Toon"
         _MottleTint("Third tone (times the colour)", Color) = (0.92, 1.04, 1.0, 1)
         _MottleFoot("Wet foot (walls: darker at the floor)", Range(0, 1)) = 0
         _MottleFootY("Wet foot: the floor's height", Float) = 0.5
+        [Header(Sludge (the Hold walls, something thick always running down them))]
+        _Sludge("Sludge (0 none .. 1)", Range(0, 1)) = 0
+        _SludgeColor("Sludge colour", Color) = (0.06, 0.05, 0.075, 1)
+        _SludgeSpeed("Sludge speed (m/s)", Float) = 0.12
+        _SludgeGloss("Sludge gloss", Range(0, 2)) = 1
+        _SludgeAmount("Sludge: how much of the wall (0..1)", Range(0, 1)) = 0.4
     }
 
     SubShader
@@ -80,6 +86,11 @@ Shader "MyGame/Toon"
             half4 _MottleTint;
             half _MottleFoot;
             float _MottleFootY;
+            half _Sludge;
+            half4 _SludgeColor;
+            float _SludgeSpeed;
+            half _SludgeGloss;
+            half _SludgeAmount;
             float4 _BaseMap_ST;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -237,6 +248,50 @@ Shader "MyGame/Toon"
             return c;
         }
 
+        // Sludge (the Hold's walls, _Sludge): something thick always running down them, slower than water (the user,
+        // 2026-12-04: "make the walls flow like some sort of sludge is always running down it, like water but thicker").
+        // Streams down every upright face (seen from the side it faces most: x or z), wandering as they go, darker than
+        // the wall and wet: their surface bulges as it creeps down, so the lamps' glints slide down with it.
+        // Returns the normal, bent by the bulges; `cover` 0..1 how much sludge here, `gloss` its shine.
+        float SludgeStreams(float u, float y, float t, out float bulge)
+        {
+            float flow = y + t;                                              // (the pattern drawn at y + t: it moves down)
+            float stretch = DissolveNoise(float3(u * 0.55, 3.1, 0.0));      // (where along the wall it runs thick)
+            float wob = (DissolveNoise(float3(u * 0.7, flow * 0.3, 5.0)) - 0.5) * 0.7;
+            float streak = DissolveNoise(float3((u + wob) * 4.5, flow * 0.11, 11.0)) * 0.7
+                         + DissolveNoise(float3((u + wob) * 9.0, flow * 0.3, 23.0)) * 0.3;
+            float lump = frac(DissolveHash(float3(floor((u + wob) * 4.5), 1.0, 2.0)) * 7.0);
+            bulge = sin(flow * 7.0 + lump * 6.2831);
+            return streak * 0.7 + stretch * 0.45;
+        }
+
+        float3 Sludged(float3 p, float3 normalWS, out half cover, out half gloss, out half bead)
+        {
+            cover = 0.0;
+            gloss = 0.0;
+            bead = 0.0;
+            half upright = 1.0 - saturate(abs(normalWS.y) * 1.6 - 0.3);
+            if (upright <= 0.0)
+                return normalWS;
+            float t = _Time.y * _SludgeSpeed;
+            float wx = pow(abs(normalWS.x), 4.0), wz = pow(abs(normalWS.z), 4.0);
+            float bx, bz;
+            float sx = SludgeStreams(p.z, p.y, t, bx);
+            float sz = SludgeStreams(p.x + 41.0, p.y, t, bz);
+            float sum = max(wx + wz, 1e-4);
+            float s = (sx * wx + sz * wz) / sum;
+            float bulge = (bx * wx + bz * wz) / sum;
+            float at = lerp(0.95, 0.4, _SludgeAmount);
+            float w = max(fwidth(s), 0.004);
+            cover = smoothstep(at - w, at + w, s) * upright;
+            float thick = saturate((s - at) / 0.18) * upright;
+            gloss = cover * _SludgeGloss;
+            // (its wet light: a pale bead on each lump's crest, creeping down with it, seen even far from any lamp)
+            bead = thick * pow(saturate(bulge), 8.0);
+            // (its surface: bulging out as each lump creeps down, so the light runs down it)
+            return normalize(normalWS + float3(0.0, 1.0, 0.0) * bulge * 0.45 * thick);
+        }
+
         // Discards this fragment if it's architecture standing between the camera and the Apprentice. `grow` widens the
         // hole (the outline pass: its hull stands proud of the surface, so it's cut a little wider, leaving no scraps).
         void CutawayClip(float3 positionWS, float grow = 0.0)
@@ -310,6 +365,11 @@ Shader "MyGame/Toon"
                 half edge = DissolveClip(input.positionWS);
                 CutawayClip(input.positionWS);
                 float3 normalWS = normalize(input.normalWS);
+                half sludgeCover = 0.0, sludgeGloss = 0.0, sludgeBead = 0.0;
+                if (_Sludge > 0.0)
+                    normalWS = Sludged(input.positionWS, normalWS, sludgeCover, sludgeGloss, sludgeBead);
+                half spec = max(_Specular, sludgeGloss * _Sludge);
+                half specSize = _Specular > 0.0 ? _SpecularSize : 0.035; // (the sludge: small hard glints, not a sheet of light)
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
 
                 half ndotl = dot(normalWS, light.direction);
@@ -318,22 +378,24 @@ Shader "MyGame/Toon"
 
                 half still = max(HallStillness(input.positionWS) * (1.0 - _InTime), _HallHeld * _InTime);
                 half3 albedo = _BaseColor.rgb * input.tint * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
-                albedo = Mottled(albedo, input.positionWS, normalWS);
+                albedo = Mottled(albedo, input.positionWS, normalize(input.normalWS));
+                albedo = lerp(albedo, _SludgeColor.rgb, sludgeCover * _Sludge);
                 half3 direct = albedo * lerp(_ShadowTint.rgb, 1.0, lit) * light.color;
                 half3 ambient = albedo * SampleSH(normalWS) * _AmbientStrength;
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half rim = pow(1.0 - saturate(dot(normalWS, viewDir)), 4.0) * _RimStrength * lit;
 
                 half3 color = direct + ambient + rim * _RimColor.rgb; // (its glow added at the end: kept in colour)
+                color += sludgeBead * _Sludge * half3(0.035, 0.032, 0.045);
                 // Metal: a hard-edged glint, tinted by the metal (gold glints gold), and a darker body between.
                 half3 glintTint = lerp(albedo, 1.0, 0.45);
-                half glintEdge = 1.0 - _SpecularSize;
-                if (_Specular > 0.0)
+                half glintEdge = 1.0 - specSize;
+                if (spec > 0.0)
                 {
                     half nh = dot(normalWS, normalize(light.direction + viewDir));
-                    color += glintTint * light.color * _Specular * lit * smoothstep(glintEdge - 0.01, glintEdge + 0.01, nh);
+                    color += glintTint * light.color * spec * lit * smoothstep(glintEdge - 0.01, glintEdge + 0.01, nh);
                     // (and a band from the sky above, so it reads as metal even away from any light)
-                    color += albedo * _Specular * 0.3 * smoothstep(0.6, 0.66, normalWS.y * 0.5 + 0.5);
+                    color += albedo * spec * 0.3 * smoothstep(0.6, 0.66, normalWS.y * 0.5 + 0.5);
                 }
 
             #if defined(_ADDITIONAL_LIGHTS)
@@ -348,10 +410,10 @@ Shader "MyGame/Toon"
                     half atten = lamp.distanceAttenuation * lamp.shadowAttenuation;
                     half pool = smoothstep(0.03, 0.1, atten) * 0.55 + saturate(atten) * 0.45;
                     color += albedo * lamp.color * facing * pool;
-                    if (_Specular > 0.0)
+                    if (spec > 0.0)
                     {
                         half lh = dot(normalWS, normalize(lamp.direction + viewDir));
-                        color += glintTint * lamp.color * _Specular * saturate(atten * 2.0) * facing * smoothstep(glintEdge - 0.01, glintEdge + 0.01, lh);
+                        color += glintTint * lamp.color * spec * saturate(atten * 2.0) * facing * smoothstep(glintEdge - 0.01, glintEdge + 0.01, lh);
                     }
                 LIGHT_LOOP_END
             #endif

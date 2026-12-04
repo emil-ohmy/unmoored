@@ -408,6 +408,8 @@ namespace MyGame.Tests
             yield return Interact();
             yield return new WaitForSeconds(2f);
             Assert.IsTrue(stone.Taken, "taken");
+            Assert.AreEqual(health, apprentice.maxHealth, "in the Satchel, not yet used");
+            Assert.IsTrue(apprentice.UseLasting(Provision.WarmStone), "used from it");
             Assert.Greater(apprentice.maxHealth, health, "more health, for good");
             // The door.
             yield return Walk(Flat(door.InteractPosition));

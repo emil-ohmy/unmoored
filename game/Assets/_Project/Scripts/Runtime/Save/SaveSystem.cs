@@ -158,6 +158,7 @@ namespace MyGame
             d.warmStones = apprentice.Equipment.WarmStones;
             d.heldBreaths = apprentice.Equipment.HeldBreaths;
             (d.provisions, d.provisionCounts, d.belt, d.beltChosen) = apprentice.Equipment.SatchelForSave();
+            d.satchelExplained = apprentice.Equipment.SatchelExplained;
             (d.ledger, d.ledgerCounts) = apprentice.Equipment.LedgerForSave();
             d.taken = FindObjectsByType<ObolCache>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(c => c.Taken).Select(c => c.SaveId)
                 .Concat(FindObjectsByType<ChargePiece>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(c => c.Taken).Select(c => c.SaveId))
@@ -207,6 +208,7 @@ namespace MyGame
                     find.RestoreTaken();
             apprentice.Equipment.Restore(d.oarStep, d.ferryNails, d.warmStones, d.heldBreaths);
             apprentice.Equipment.RestoreSatchel(d.provisions, d.provisionCounts, d.belt, d.beltChosen);
+            apprentice.Equipment.SatchelExplained = d.satchelExplained;
             apprentice.Equipment.RestoreLedger(d.ledger, d.ledgerCounts);
             foreach (var keepsake in FindObjectsByType<Keepsake>(FindObjectsSortMode.None))
                 if (d.taken.Contains(keepsake.SaveId))

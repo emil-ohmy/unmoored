@@ -497,6 +497,19 @@ namespace MyGame
             Draw();
         }
 
+        // Use what's in question, if it's a lasting thing (a Warm Stone...): taken in here and now. Provisions are used
+        // from the belt, in the thick of it.
+        public bool SatchelUse()
+        {
+            var e = apprentice.Equipment;
+            var shown = satchelPicking ? satchel[satchelList.Selected] : e.Belt[satchelSlot];
+            if (shown == null || !shown.Lasting || !apprentice.UseLasting(shown))
+                return false;
+            Sfx.Instance?.UiTick();
+            Draw();
+            return true;
+        }
+
         // Back: from the list to the belt (nothing changed); from the belt, false (the screen closes).
         public bool SatchelBack()
         {
@@ -544,6 +557,8 @@ namespace MyGame
                         ChooseProvision(-step.y);
                     else if (input.Confirm && apprentice.Equipment != null)
                         SatchelConfirm();
+                    else if (input.UsePressed && apprentice.Equipment != null)
+                        SatchelUse();
                 }
                 else if (step.y != 0 && Current == Tab.Charms)
                     ChooseCharm(-step.y);
@@ -602,6 +617,10 @@ namespace MyGame
             switch (Current)
             {
                 case Tab.Satchel:
+                    var shownNow = satchelPicking ? satchel[satchelList.Selected] : apprentice.Equipment?.Belt[satchelSlot];
+                    if (shownNow != null && shownNow.Lasting && apprentice.Equipment.Carried(shownNow) > 0)
+                        return (satchelPicking ? $"Up / Down: choose{gap}{(pad ? "A" : "E")}: put it in the slot" : $"Left / Right: a slot{gap}{(pad ? "A" : "E")}: choose")
+                            + $"{gap}{(pad ? "Y" : "U")}: use it{gap}{(pad ? "B" : "Esc")}: {(satchelPicking ? "back" : "close")}";
                     return satchelPicking
                         ? $"Up / Down: choose{gap}{(pad ? "A" : "E")}: put it in the slot{gap}{(pad ? "B" : "Esc")}: back"
                         : $"{pages}{gap}Left / Right: a slot{gap}{(pad ? "A" : "E")}: choose what goes in it{gap}{close}";
@@ -699,7 +718,7 @@ namespace MyGame
             satchel.Add(null);
             satchelRowText.Add("(empty)");
             rows.Add(new ScrollRows.Item { Label = "(empty)", Dim = true });
-            foreach (var p in Provision.All)
+            foreach (var p in Provision.Carriable)
                 if (e.Carried(p) > 0 || e.OnBelt(p))
                 {
                     satchel.Add(p);

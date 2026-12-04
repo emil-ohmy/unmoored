@@ -171,3 +171,18 @@ well"): `hold_gen.py` (signpost, face_1..3, eye_door; MainSceneBuilder.HoldLayou
   the leaf by a ray (EyeDoorEyesGen).
 The floor and walls got their detail in the shader, not as textures: Toon's `_Mottle` (flat-toned plates of the rock,
 broad damp and dry stretches, seeps down the walls, a wet foot), by material name in ModelImportRules' HoldPatches.
+
+**The Hold, given identity** (2026-12-04, later, the user: "It still doesn't look great... This place needs identity!"):
+- **The mushrooms** (hold_gen.py's mushrooms_1/2, scattered by hold_drawn.py's GROWTH, swaying: FoliageSway): their caps
+  glow, picked **by shape, not paint** (flat-ish faces up where the caps are): the second's caps came out grey in the
+  texture, and a colour test found none of them.
+- **The carved faces**: hold.py's reliefs were most of the faces you see (43 along the walls, besides the FACE markers'
+  five): hold_drawn.py's GEN_FACES leaves them out of the wall and writes their places (spots' "reliefs") for the
+  generated faces. The hands stay carved.
+- **Pools** (hold_drawn.py's POOL_*; MyGame/Pool; HoldPools: rings where anything wades, hold_wade a stride): a flat pool
+  catches a light all at once and glares white: tiny glints and enough stir to break them into sparkles.
+- **Sludge down the walls** (Toon's _Sludge, on HoldWall_* by ModelImportRules): first too little (a hairline: check
+  coverage by painting it red), then its glints too big (the streams read as pale birch bark): small hard glints, a
+  faint pale bead on each lump, long thin streams, and the wall's own patches quieter.
+- **A ShaderLab [Header()] can't hold a colon**: the shader stops loading, and every model imported meanwhile loses
+  its shader (reimport them all once it's fixed).

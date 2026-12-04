@@ -9,7 +9,7 @@ namespace MyGame
     // time, so it runs while the game is paused.
     public sealed class MenuInput : System.IDisposable
     {
-        readonly InputAction move, confirm, back, pause, delete, character, map, pagePrev, pageNext;
+        readonly InputAction move, confirm, back, pause, delete, character, map, pagePrev, pageNext, use;
         Vector2Int held;
         float nextRepeat;
 
@@ -20,6 +20,7 @@ namespace MyGame
         public bool Delete => delete.WasPressedThisFrame();
         public bool CharacterPressed => character.WasPressedThisFrame();
         public bool MapPressed => map.WasPressedThisFrame();
+        public bool UsePressed => use.WasPressedThisFrame(); // (the Satchel page: use a lasting thing, U / Y)
         public int PageStep => pageNext.WasPressedThisFrame() ? 1 : pagePrev.WasPressedThisFrame() ? -1 : 0;
 
         public MenuInput()
@@ -35,9 +36,10 @@ namespace MyGame
             delete = Button("<Keyboard>/delete", "<Keyboard>/x", "<Gamepad>/buttonWest");
             character = Button("<Keyboard>/i", "<Keyboard>/c");
             map = Button("<Keyboard>/m", "<Gamepad>/select");
+            use = Button("<Keyboard>/u", "<Gamepad>/buttonNorth");
             pagePrev = Button("<Keyboard>/q", "<Gamepad>/leftShoulder");
             pageNext = Button("<Keyboard>/r", "<Gamepad>/rightShoulder");
-            foreach (var a in new[] { move, confirm, back, pause, delete, character, map, pagePrev, pageNext })
+            foreach (var a in new[] { move, confirm, back, pause, delete, character, map, pagePrev, pageNext, use })
                 a.Enable();
         }
 
@@ -73,7 +75,7 @@ namespace MyGame
 
         public void Dispose()
         {
-            foreach (var a in new[] { move, confirm, back, pause, delete, character, pagePrev, pageNext })
+            foreach (var a in new[] { move, confirm, back, pause, delete, character, map, pagePrev, pageNext, use })
                 a.Dispose();
         }
     }

@@ -57,5 +57,10 @@ placed ahead off the boat it fell off the screen, then the boat rowed past it be
 only about 18 by 15 m of water; test what's on screen while rowing, in the real Game view); "It should fade in under the
 apprentice"; shut, it read as "more like a circle": it must open; 3 + 9 + 6 s "lingered for too long".
 
+**Falling: the death screen hints at the Witness** (2026-12-04, the user: "relate to the lore-talk we had earlier... hint to
+something here, using the death"): "No One Saw You Fall"; now and then "Unwitnessed", "Not Your Ending", "Kept, Again", "It Did
+Not Count" (Hud.DeathPhrase, DeathVariants). An ending is only real once it's seen, and no one has ever seen the Apprentice:
+so it wakes again. Never explained.
+
 **The strange place** (the user, 2026-12-04, to be worked on): **the Hold is the strange place that connects all the
 Areas**, and perhaps **a sky that connects them too, where the gods dwell. "As above, so below."**

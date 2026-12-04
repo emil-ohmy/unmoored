@@ -32,8 +32,8 @@ namespace MyGame
                 switch (kind)
                 {
                     case Kind.FerryNail: apprentice.AddFerryNail(); break;
-                    case Kind.WarmStone: apprentice.AddWarmStone(); break;
-                    default: apprentice.AddHeldBreath(); break;
+                    case Kind.WarmStone: apprentice.FindLasting(Provision.WarmStone); break; // (used from the Satchel or the belt)
+                    default: apprentice.FindLasting(Provision.HeldBreath); break;
                 }
                 gameObject.SetActive(false);
             });

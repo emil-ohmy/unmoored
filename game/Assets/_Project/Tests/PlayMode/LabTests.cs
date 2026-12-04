@@ -1098,6 +1098,16 @@ namespace MyGame.Tests
                 Assert.IsTrue(piece.Taken && !piece.gameObject.activeSelf);
             }
             Assert.AreEqual(1, apprentice.Equipment.FerryNails);
+            // (the Warm Stone and the Held Breath: into the Satchel, used from it; the first thing in it says how to open it)
+            Assert.AreEqual(health, apprentice.maxHealth, "not yet: the Warm Stone's in the Satchel");
+            Assert.AreEqual(1, apprentice.Equipment.Carried(Provision.WarmStone));
+            Assert.AreEqual(1, apprentice.Equipment.Carried(Provision.HeldBreath));
+            yield return new WaitForSeconds(2.5f);
+            Assert.IsNotNull(hud.LastSatchelHint, "how to open the inventory, the first time");
+            StringAssert.EndsWith("to open your inventory.", hud.LastSatchelHint);
+            Assert.IsTrue(apprentice.UseLasting(Provision.WarmStone));
+            Assert.IsTrue(apprentice.UseLasting(Provision.HeldBreath));
+            Assert.IsFalse(apprentice.UseLasting(Provision.WarmStone), "only the one");
             Assert.AreEqual(health + apprentice.healthPerStone, apprentice.maxHealth, "a Warm Stone: more health");
             Assert.AreEqual(stamina + apprentice.staminaPerBreath, apprentice.maxStamina, "a Held Breath: more stamina");
             yield return new WaitForSeconds(1f);

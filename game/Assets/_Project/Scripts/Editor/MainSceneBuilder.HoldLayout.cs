@@ -32,6 +32,7 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class LevelData { public string format, name; public float scale = 1f; public LevelMarker[] markers; }
     // Where hold_drawn.py put the set pieces in its cave (its metres: the scene's; e, n, u).
     [System.Serializable] sealed class LevelSpot { public string what; public float[] at, normal; }
+    [System.Serializable] sealed class LevelRelief { public float[] at, normal; public float size; }
     [System.Serializable] sealed class LevelKept { public float[] spot, foot, @out; }
     [System.Serializable] sealed class LevelDoor { public float[] foot, @out; }
     [System.Serializable] sealed class LevelGate { public string code; public float[] spot, a, b; }
@@ -41,7 +42,7 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class LevelSpots
     {
         public LevelSpot[] eyes, presences; public LevelKept[] kept; public LevelDoor[] doors; public LevelGate[] gates;
-        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details;
+        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details; public LevelRelief[] reliefs;
     }
 
     // The door of eyes: its eyes' places on its leaves (x across from the middle, u up) and their scale over the Hold's
@@ -109,6 +110,17 @@ public static partial class MainSceneBuilder
         int kind = 0;
         foreach (var p in spots.presences)
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
+        // The kept's faces all along the walls, where the cave once carved them (hold_drawn.py's GEN_FACES: their places
+        // in spots' "reliefs"): the generated faces, still, sunk in the stone. (the user, 2026-12-04: "all the faces doesnt
+        // seem replaced?")
+        if (spots.reliefs != null)
+        {
+            var faces = new GameObject("The Kept's Faces (in the walls)").transform;
+            faces.SetParent(root, true);
+            int f = 0;
+            foreach (var r in spots.reliefs)
+                ReliefFaceAt(faces, V(r.at), V(r.normal), r.size, f++);
+        }
 
         // The Kept: each torn out of the wall nearest its marker as you pass it; those close together come out together.
         var group = new int[spots.kept.Length];
@@ -369,18 +381,58 @@ public static partial class MainSceneBuilder
         opening.voice = whisper.Length > 0 ? whisper[0] : null;
     }
 
+    // A kept soul's face in the wall (hold_gen.py's), still: sunk in the stone where the cave once carved one, turned up a
+    // little to the camera, `size` (m) tall.
+    static void ReliefFaceAt(Transform parent, Vector3 at, Vector3 normal, float size, int k)
+    {
+        normal = (new Vector3(normal.x, 0f, normal.z).normalized * Mathf.Cos(20f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
+        string variant = "gen_face_" + (1 + k % 3);
+        var body = Place("Environment/hold_" + variant, at + normal * 0.03f, 0f);
+        PaintGenerated(body, "hold_" + variant);
+        body.name = "A Face in the Wall";
+        body.transform.rotation = Quaternion.LookRotation(-normal, Vector3.up) * Quaternion.Euler(0f, 0f, ((k * 37) % 23) - 11f);
+        body.transform.localScale *= Mathf.Clamp(size / 0.87f, 0.9f, 2.0f);
+        body.transform.SetParent(parent, true);
+        foreach (var c in body.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c);
+        body.AddComponent<NavMeshIgnore>();
+        Static(body);
+    }
+
     // Lichen, moss and fungus along the walls' feet, black puddles, what the kept dropped (hold_floor.py): flat things
-    // underfoot, so no colliders and no shadows; the glowing fungus each a faint cold light to read the floor by.
+    // underfoot, so no colliders and no shadows; the glowing fungus each a faint cold light to read the floor by. And
+    // (2026-12-04, the user: "This place needs identity!") pools of black water you wade through (HoldPools) and tall
+    // mushrooms, hold_gen.py's, that sway as you pass (FoliageSway).
     static void HoldFloorDetails(Transform parent, LevelDetail[] details)
     {
         if (details == null || details.Length == 0)
             return;
         var group = new GameObject("The Floor's Small Things").transform;
         group.SetParent(parent, true);
+        var sway = group.gameObject.AddComponent<FoliageSway>();
+        sway.brush = Clips("foliage_brush");
+        sway.windFrom = new Vector2(0.3f, 0.2f); // (a cave: only the faintest draught)
+        var plants = new List<FoliageSway.Plant>();
+        var pools = new List<Vector4>();
         foreach (var d in details)
         {
             var at = new Vector3(d.at[0], d.at[2], d.at[1]);
-            var go = Place("Environment/hold_floor_" + d.what, at, d.yaw);
+            if (d.what == "pool")
+            {
+                PoolAt(group, at, d.scale, d.yaw);
+                pools.Add(new Vector4(at.x, at.z, d.scale, at.y));
+                continue;
+            }
+            bool generated = d.what.StartsWith("gen_");
+            var go = Place(generated ? "Environment/hold_" + d.what : "Environment/hold_floor_" + d.what, at, d.yaw);
+            if (generated)
+            {
+                PaintGenerated(go, "hold_" + d.what);
+                go.name = "Mushrooms";
+                var plant = new FoliageSway.Plant { reach = 0.55f * d.scale, bend = 16f, wind = 0.8f, stiffness = 4.5f, sound = 2 };
+                plant.t = go.transform;
+                plants.Add(plant);
+            }
             go.transform.SetParent(group, true);
             go.transform.localScale *= d.scale > 0f ? d.scale : 1f;
             foreach (var c in go.GetComponentsInChildren<Collider>())
@@ -391,6 +443,47 @@ public static partial class MainSceneBuilder
             if (d.what == "fungus_glow")
                 PointLight(go.transform, at + Vector3.up * 0.25f, 2.4f, 0.45f, Hex("#7fc9a2")).shadows = LightShadows.None;
         }
+        sway.plants = plants.ToArray();
+        var water = group.gameObject.AddComponent<HoldPools>();
+        water.pools = pools.ToArray();
+        water.wade = Clips("hold_wade");
+    }
+
+    // A pool of black water (MyGame/Pool): a flat, wandering round just over the floor, `radius` across, walked through.
+    static void PoolAt(Transform parent, Vector3 at, float radius, float seed)
+    {
+        var go = new GameObject("A Pool", typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(parent, true);
+        go.transform.position = at + Vector3.up * 0.03f;
+        const int sides = 40;
+        var verts = new Vector3[sides + 1];
+        var uvs = new Vector2[sides + 1];
+        var tris = new int[sides * 3];
+        verts[0] = Vector3.zero;
+        uvs[0] = Vector2.zero;
+        float a0 = seed * 0.0174f;
+        for (int i = 0; i < sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / sides;
+            // (its edge wanders: never a circle)
+            float r = radius * (1f + 0.13f * Mathf.Sin(a * 2f + a0) + 0.08f * Mathf.Sin(a * 3f + a0 * 2.3f) + 0.05f * Mathf.Sin(a * 5f + a0 * 0.7f));
+            verts[i + 1] = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            uvs[i + 1] = new Vector2(1f, 0f);
+            tris[i * 3] = 0;
+            tris[i * 3 + 1] = 1 + (i + 1) % sides;
+            tris[i * 3 + 2] = 1 + i;
+        }
+        var mesh = new Mesh { name = "Pool", vertices = verts, uv = uvs, triangles = tris };
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        go.GetComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = go.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = GeneratedMaterial("HoldPool", "MyGame/Pool");
+        renderer.sharedMaterial.SetFloat("_GlintSize", 0.012f); // (small hard glints: a flat pool lit all at once glared white)
+        renderer.sharedMaterial.SetFloat("_Stir", 0.25f);
+        EditorUtility.SetDirty(renderer.sharedMaterial);
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        go.AddComponent<NavMeshIgnore>();
     }
 
     // The arena's seal: the cave's own ridge of the living stone across the way in (hold_drawn.py's HoldSeal), sunk in the

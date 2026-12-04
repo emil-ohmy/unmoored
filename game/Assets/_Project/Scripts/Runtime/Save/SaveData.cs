@@ -37,6 +37,7 @@ namespace MyGame
         public int[] provisionCounts = new int[0];
         public string[] belt = new string[0];       // what's on the belt, in order
         public int beltChosen;                      // and which of them is chosen
+        public bool satchelExplained;               // the HUD has said how to open the Satchel (the first thing in it)
         public string[] taken = new string[0];      // items picked up (Obol caches, Embers, upgrade pieces, Provisions found, keepsakes)
         public string[] keepsakes = new string[0];  // keepsakes carried (not yet given)
         public string[] lingerers = new string[0];  // each Lingerer's business: "id=State" (Waiting, Given, Paid)

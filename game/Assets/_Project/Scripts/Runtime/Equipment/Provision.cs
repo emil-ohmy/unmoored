@@ -8,8 +8,12 @@ namespace MyGame
     {
         public readonly string Id, Name, Description, Effect;
         public readonly int Cap, Price;
+        // Lasting: what's found and makes you stronger for good (a Warm Stone, a Held Breath, an Ember), carried in the
+        // Satchel till you use it, from the belt or the Satchel page (the user, 2026-12-04: "make it so you activate these
+        // items from the inventory, or from a hot bar"). Never sold, never refilled.
+        public readonly bool Lasting;
 
-        Provision(string id, string name, string description, string effect, int cap, int price)
+        Provision(string id, string name, string description, string effect, int cap, int price, bool lasting = false)
         {
             Id = id;
             Name = name;
@@ -17,6 +21,7 @@ namespace MyGame
             Effect = effect;
             Cap = cap;
             Price = price;
+            Lasting = lasting;
         }
 
         public static readonly Provision PitchPot = new Provision("pitch_pot", "Pitch Pot",
@@ -51,7 +56,24 @@ namespace MyGame
 
         public static readonly Provision[] All = { PitchPot, EmberTar, WayBack, WarmBroth, BitterRoot, SoddenSack };
 
-        public static Provision ById(string id) => System.Array.Find(All, p => p.Id == id);
+        public static readonly Provision WarmStone = new Provision("warm_stone", "Warm Stone",
+            "A stone that stays warm, as if someone had only just set it down.",
+            "Used: more health, for good.", 99, 0, true);
+
+        public static readonly Provision HeldBreath = new Provision("held_breath", "Held Breath",
+            "A breath someone held, and never let go of.",
+            "Used: more stamina, for good.", 99, 0, true);
+
+        public static readonly Provision Ember = new Provision("ember", "Ember",
+            "A coal that won't go out.",
+            "Used: one more flame to heal with, for good.", 99, 0, true);
+
+        public static readonly Provision[] Lastings = { WarmStone, HeldBreath, Ember };
+
+        // Everything the Satchel can hold, in its order.
+        public static readonly Provision[] Carriable = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(All, Lastings));
+
+        public static Provision ById(string id) => System.Array.Find(Carriable, p => p.Id == id);
 
         public const int BeltSlots = 4; // (the most on the belt at once)
     }

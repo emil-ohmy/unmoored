@@ -32,11 +32,11 @@ namespace MyGame
         const string Hold = "The Hold", DrownedCity = "The Drowned City", Orchard = "The Orchard of Last Autumn", LastHour = "The Hall of the Last Hour";
 
         public static readonly LedgerEntry TheKept = new LedgerEntry("kept", "The Kept", Rank.Soured, Hold, "kept",
-            "What the walls let go of: small, hunched, black as wet tar, two pale eyes. Whoever they were, they've been kept so long that this is all that's left.",
-            "Watch the long arm rise, then step from the swipe or block it. They're frail, but there's never only one.");
+            "What the walls let go of: a sad creature of great unimportance. Frail, tar-like, but seldom alone.", // (the user's, 2026-12-04)
+            "Watch the long arm rise, then step from the swipe or block it.");
 
         public static readonly LedgerEntry Mourner = new LedgerEntry("mourner", "The Mourner", Rank.Soured, Hold, "mourner",
-            "Tall and thin as a candle burnt down, a veil of tar over its face. It carries something small, wrapped in grey, against its chest, and it will not set it down. Come near what it carries and it comes at you, again and again, as if it can't stop.",
+            "It carries something small, a talisman of a past memory. Come near what it carries and it comes at you, again and again.", // (the user's, 2026-12-04)
             "Its grief comes in threes: block one just as it lands and it breaks off, open. When it sinks low, it's coming a long way: step aside.");
 
         public static readonly LedgerEntry TheHold = new LedgerEntry("the_hold", "The Hold, That Would Not Let Go", Rank.Boss, Hold, "the_hold",
@@ -44,7 +44,7 @@ namespace MyGame
             "A hand that slams down lies stunned a while: strike it (struck idle, it takes less). Wound both, and the face sags down within reach. At half it turns itself inside out, and there's nothing left to strike: keep out from under it, and let it break itself on the stone.");
 
         public static readonly LedgerEntry FirstKept = new LedgerEntry("first_kept", "The First of the Kept, Who Would Not Let Go", Rank.Boss, Hold, "first_kept",
-            "The first soul the Ferryman ever kept, at the way out of his hold. Every one kept after it clung to it, and it held on to every one, until it was more of them than of itself.",
+            "The first soul the Ferryman ever kept, at the way out of his hold. The first one keeps the other ones from leaving.", // (the user's, 2026-12-04)
             "Pressed into the wall, it can only turn and reach: get in close, under its claws. At half it tears itself free and comes after you, and those clinging to it start to let go: deal with them, or keep moving.");
 
         public static readonly LedgerEntry Laden = new LedgerEntry("laden", "The Laden", Rank.Soured, DrownedCity, "laden",
