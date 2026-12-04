@@ -332,6 +332,9 @@ miniature version of a galleon... not too detailed"; "the road lamps... in trell
 - Then: the desk's stool removed; the two by the hearth solid (box colliders; the user walked through them). **Rebuilding
   both Hub scenes, build Lab_Hub first and Lab_HubLayout last**: a build leaves its scene open in the Editor, and the
   user, pressing Play, got the old lab ("the wrong level altogether": no generated trees, the old boat in the south).
+  **The same for any scene** (2026-12-04, the Orchard rebuilt last for its jetty bell, the user pressing Play in the
+  Hub got the Orchard: "why are we loading the orchyard?"): after rebuilding any other scene, reopen the one the user
+  is playing in (`EditorSceneManager.OpenScene`), and say which scene is open.
 - Then (the user: the lamp "to other side of the little road to the dock... So it looks like it is there to light the
   way"; "the little road doesnt align very nicely with the dock/jetty"; the oar "clips a bit into the boat when its
   rowing"; "a thought bubble above his head... every 25 seconds he thinks something... random"):
