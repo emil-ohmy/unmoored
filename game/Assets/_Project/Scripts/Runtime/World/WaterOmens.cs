@@ -4,7 +4,8 @@ namespace MyGame
 {
     // Now and then, while you row the Hub, something shows far down in the still water, very faintly: an enormous closed
     // eye (and, rarely, its lids part a sliver); a ring of closed eyes; something long passing beneath. It comes up
-    // slowly in open water ahead, lingers, and fades; row onto it and it breaks up like a reflection. Never explained:
+    // in open water ahead, lingers, and fades. It's deep down: it keeps pace with the boat, nearly (`follow`), so
+    // rowing on it slides slowly back beneath you instead of being rowed past in a moment. Never explained:
     // the user, 2026-12-04, "Its just vague and hinting of something beyond" (docs/notes/story.md, the Witness).
     // The water shader draws it (MyGame/Water's Omen) from the globals set here.
     public sealed class WaterOmens : MonoBehaviour
@@ -13,7 +14,10 @@ namespace MyGame
 
         public Vector2 firstAfter = new Vector2(30f, 60f);   // (seconds in the boat before the first)
         public Vector2 between = new Vector2(60f, 150f);     // (and between them; the user, 2026-12-04: "make it happen more often")
-        public float fadeIn = 6f, hold = 7f, fadeOut = 7f;
+        public float fadeIn = 3f, hold = 9f, fadeOut = 6f;
+        // (how much of the boat's way it keeps, deep below: 0.8 slides it back 0.7 m a second at full speed. 2026-12-04:
+        // left where it came up, the boat at 3.6 m/s was over it before it had faded in, and the user never saw one)
+        public float follow = 0.8f;
         public float strength = 0.55f; // (at its clearest: an impression, never a picture)
         public float eyeSize = 7f, ringSize = 7f, passingSize = 9f; // (m: the eye 14 m across, the boat 3; the camera sees about 18 by 15 m)
         public float passingSpeed = 1.2f;
@@ -32,9 +36,9 @@ namespace MyGame
         public float Size { get; private set; }
         public float Alpha { get; private set; }
         public float Open { get; private set; }
-        public bool Broken { get; private set; }
 
-        float rowed, wait, shownFor, turn, breakFrom;
+        float rowed, wait, shownFor, turn;
+        Vector3 boatWas;
         bool parts;
         Vector3 heading;
         Boat boat;
@@ -74,30 +78,19 @@ namespace MyGame
             shownFor += Time.deltaTime;
             if (Current == Kind.Passing)
                 At += heading * passingSpeed * Time.deltaTime;
-            // Rowed onto, it breaks up: gone in a breath, as a reflection is when the water's stirred.
-            if (!Broken && boat != null && Flat(boat.transform.position - At).magnitude < Size * 0.3f) // (onto its middle)
+            if (boat != null)
             {
-                Broken = true;
-                breakFrom = Alpha;
-                shownFor = 0f;
+                At += Flat(boat.transform.position - boatWas) * follow;
+                boatWas = boat.transform.position;
             }
-            if (Broken)
-            {
-                Alpha = breakFrom * Mathf.Clamp01(1f - shownFor / 1.2f);
-                Open = 0f;
-            }
-            else
-            {
-                float a = shownFor < fadeIn ? shownFor / fadeIn
-                    : shownFor < fadeIn + hold ? 1f
-                    : 1f - (shownFor - fadeIn - hold) / fadeOut;
-                Alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(a)) * strength;
-                // (the lids parting: slowly, a little, in the middle of its stay, and shut again)
-                float mid = (shownFor - fadeIn) / hold;
-                Open = parts ? Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * 1.4f - 0.2f) : 0f;
-            }
-            bool over = Broken ? shownFor >= 1.2f : shownFor >= fadeIn + hold + fadeOut;
-            if (over)
+            float a = shownFor < fadeIn ? shownFor / fadeIn
+                : shownFor < fadeIn + hold ? 1f
+                : 1f - (shownFor - fadeIn - hold) / fadeOut;
+            Alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(a)) * strength;
+            // (the lids parting: slowly, a little, in the middle of its stay, and shut again)
+            float mid = (shownFor - fadeIn) / hold;
+            Open = parts ? Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(mid) * Mathf.PI) * 1.4f - 0.2f) : 0f;
+            if (shownFor >= fadeIn + hold + fadeOut)
             {
                 Clear();
                 rowed = 0f;
@@ -114,7 +107,7 @@ namespace MyGame
             if (cam == null)
                 return false;
             float size = kind == Kind.Eye ? eyeSize : kind == Kind.Ring ? ringSize : passingSize;
-            // In view: its middle somewhere on the screen's upper half, ahead of the bow; so big it reaches under the boat.
+            // In view: its middle somewhere on the screen's upper half, ahead of the bow (it slides back under the boat).
             // (2026-12-04: placed round the camera's look point and kept off the boat, it fell mostly off the screen:
             // the user saw the Console line and nothing in the water.)
             var water = new Plane(Vector3.up, new Vector3(0f, waterY, 0f));
@@ -127,8 +120,6 @@ namespace MyGame
                     continue;
                 var at = ray.GetPoint(t);
                 at.y = waterY;
-                if (boat != null && Flat(boat.transform.position - at).magnitude < size * 0.45f)
-                    continue; // (not with the boat on its middle: it would break at once)
                 if (!OpenWater(at, size))
                     continue;
                 Current = kind;
@@ -138,7 +129,8 @@ namespace MyGame
                 heading = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)); // (the long shape moves the way its head points)
                 parts = kind == Kind.Eye && (lidsPart || Random.value < lidChance);
                 Showing = true;
-                Broken = false;
+                if (boat != null)
+                    boatWas = boat.transform.position;
                 shownFor = 0f;
                 Alpha = 0f;
                 Apply();
@@ -181,7 +173,6 @@ namespace MyGame
         void Clear()
         {
             Showing = false;
-            Broken = false;
             Alpha = 0f;
             Open = 0f;
             Shader.SetGlobalVector(OmenId, Vector4.zero);
