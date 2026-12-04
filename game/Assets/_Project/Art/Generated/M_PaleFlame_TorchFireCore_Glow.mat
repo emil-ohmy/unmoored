@@ -47,7 +47,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FlameBase: 0
-    - _FlameHeight: 0.55
+    - _FlameHeight: 0.35
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
@@ -78,12 +78,12 @@ Material:
     - _Specular: 0
     - _SpecularHighlights: 1
     - _SpecularSize: 0.08
-    - _Speed: 5.7207756
+    - _Speed: 7.1713715
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Stretch: 0.22
     - _Surface: 0
-    - _Sway: 0.077
+    - _Sway: 0.049
     - _UVSec: 0
     - _VertexColor: 0
     - _WallMapScale: 0

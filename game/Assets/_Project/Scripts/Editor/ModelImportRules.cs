@@ -48,7 +48,7 @@ public class ModelImportRules : AssetPostprocessor
         }
     }
 
-    public override uint GetVersion() => 15; // (15: the Hold's sludge off again (painted walls, real tar: MainSceneBuilder.PaintHoldWalls); 14: the Hold's sludge; 13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
+    public override uint GetVersion() => 16; // (16: the Hold's walls plain again; 15: the Hold's sludge off again (painted walls, real tar: MainSceneBuilder.PaintHoldWalls); 14: the Hold's sludge; 13: the Hold's patches; 12: the Apprentice's materials in time; 2: the cutaway flag; 3: environment meshes readable; 4: metal; 5: no cutaway for posts; 6: the Orchard; 7: not its trees; 8: the Glasshouse; 9: the mill, the tailrace; 10: the Hall of the Last Hour; 11: not the Hall's props (but its facade). Bumping re-imports every model)
 
     void OnPreprocessModel()
     {
@@ -74,9 +74,8 @@ public class ModelImportRules : AssetPostprocessor
         { "HoldRockWet",          new[] { 1.1f, 1f,   0.82f, 0.82f, 0.88f,  1.18f, 1.15f, 1.13f,  0.86f, 1.10f, 1.00f,  0f } },
         // the rock mass's tops: violet in the dark
         { "HoldRockDark",         new[] { 1.5f, 2.5f, 0.72f, 0.72f, 0.80f,  1.50f, 1.42f, 1.50f,  1.30f, 1.15f, 1.55f,  0f } },
-        // the living walls: long seeps down them, some warm as the veins, the foot wet
-        { "HoldWall_Breathe",     new[] { 0.9f, 3.5f, 0.88f, 0.87f, 0.93f,  1.10f, 1.07f, 1.07f,  1.08f, 1.03f, 0.97f,  1f } }, // (quieter: the sludge is its detail)
-        { "HoldWallVein_Breathe", new[] { 0.9f, 3.5f, 0.86f, 0.85f, 0.89f,  1.10f, 1.08f, 1.06f,  1.00f, 1.00f, 1.00f,  1f } },
+        // (the living walls: their plain colour, no patches: the user, 2026-12-04, after painted walls were "too detailed
+        // compared to the floor": "revert the wall so its just basic color again")
     };
 
     void OnPreprocessMaterialDescription(MaterialDescription description, Material material, AnimationClip[] clips)

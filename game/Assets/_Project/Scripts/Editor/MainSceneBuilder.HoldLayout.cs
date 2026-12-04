@@ -54,6 +54,8 @@ public static partial class MainSceneBuilder
     // 2026-12-04: "The signs should be made using trellis, also the faces in the walls. The giant door can be made using
     // trellis as well"). False: the code-built ones back (signpost.py, hold.py's faces, hold_pieces' eye_door).
     const bool HoldGenerated = true;
+    // The tar runs hung on the walls (hold_gen.py's tar): off with the painted walls (2026-12-04).
+    const bool HoldTar = false;
 
     // The generated door's eyes: over the six painted in its leaves (measured on it: x across, u up), each sunk to the
     // leaf's face where a ray finds it.
@@ -99,7 +101,8 @@ public static partial class MainSceneBuilder
         var cave = Place("Environment/hold_drawn", Vector3.zero, 0f);
         PrefabUtility.UnpackPrefabInstance(cave, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); // (its seal is taken out of it)
         cave.transform.SetParent(root, true);
-        PaintHoldWalls(cave);
+        // (the walls their plain colour: painted, "they are suddenly too detailed compared to the floor", the user,
+        // 2026-12-04; PaintHoldWalls kept for another try)
         var living = new GameObject("The Living Walls").AddComponent<LivingWalls>();
         living.transform.SetParent(root, true);
         living.inSound = Clips("hold_breath_in");
@@ -112,7 +115,7 @@ public static partial class MainSceneBuilder
         foreach (var p in spots.presences)
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
         // Tar running down the walls, where the cave says (hold_drawn.py's TAR_APART: spots' "tar").
-        if (spots.tar != null && HoldPieceMade("hold_gen_tar"))
+        if (HoldTar && spots.tar != null && HoldPieceMade("hold_gen_tar"))
         {
             var tar = new GameObject("Tar (running down the walls)").transform;
             tar.SetParent(root, true);
@@ -798,9 +801,9 @@ public static partial class MainSceneBuilder
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
         var core = go.AddComponent<CapsuleCollider>();
-        core.center = new Vector3(0f, 1f, 0f);
-        core.height = 2f;
-        core.radius = 0.35f;
+        core.center = new Vector3(0f, 0.6f, 0f);
+        core.height = 1.2f;
+        core.radius = 0.25f;
         var fire = PaleFlame(go, yaw);
         fire.name = "Pale Flame";
         post.flames = fire;
@@ -820,9 +823,9 @@ public static partial class MainSceneBuilder
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
         var core = go.AddComponent<CapsuleCollider>();
-        core.center = new Vector3(0f, 1f, 0f);
-        core.height = 2f;
-        core.radius = 0.35f;
+        core.center = new Vector3(0f, 0.6f, 0f);
+        core.height = 1.2f;
+        core.radius = 0.25f;
         PaleFlame(go, yaw).name = "Pale Flame";
         return go.AddComponent<TesterPost>();
     }
@@ -833,7 +836,7 @@ public static partial class MainSceneBuilder
         // (the bowl: the top of it, its middle)
         var b = go.GetComponentInChildren<Renderer>().bounds;
         Vector3 bowl = new Vector3(b.center.x, b.max.y - 0.06f, b.center.z);
-        var fire = FireAt("fire_basket", bowl, yaw, 0f, 0.55f, 7f, 3.2f, PaleFlameLight, 0.2f, 0.5f, true, go.transform);
+        var fire = FireAt("fire_basket", bowl, yaw, 0f, 0.35f, 6f, 2.8f, PaleFlameLight, 0.2f, 0.35f, true, go.transform);
         foreach (var collider in fire.GetComponentsInChildren<Collider>())
             Object.DestroyImmediate(collider);
         foreach (var renderer in fire.GetComponentsInChildren<Renderer>())

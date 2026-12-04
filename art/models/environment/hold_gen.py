@@ -45,7 +45,8 @@ THINGS = {
     # pale ore tablets leant on the walls, the Mooring post a pale torch (white flames: the builder's), tar runs hung on
     # the walls (TarRun). Origins at their foot.
     "tablet": ("hold_stone_tablet", dict(height=1.25, triangles=4000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
-    "torch": ("hold_pale_torch", dict(height=2.1, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    # (the torch 1.25 m: at 2.1 m it was "way too big", the user, 2026-12-04)
+    "torch": ("hold_pale_torch", dict(height=1.25, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     "tar": ("hold_tar_drips", dict(height=1.6, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     # (its back 0.45 m behind the origin: the door's depth is 1.89 m of 7.91 as generated, centred on y = 0)
     "eye_door": ("hold_eye_door", dict(height=DOOR_H, triangles=14000, voxel=0.012, lift=(1.0, 1.0, 1.05),
