@@ -62,8 +62,8 @@ public static partial class MainSceneBuilder
     // The hands pressing out of the walls: off too (the user, 2026-12-10: "the weird stuff on the walls can be removed,
     // so we only keep the eyes"; hold_drawn.py's CARVED_HANDS).
     const bool HoldHands = false;
-    // The masks on poles beside the fence instead (the user, 2026-12-10: "The faces we crafted, can we use them as some
-    // sort of decoration, perhaps attach them to a pole here and there around the fances?"): one every this many sections.
+    // The masks hung on the fence (the user, 2026-12-10: "The faces we crafted, can we use them as some sort of
+    // decoration"; on poles they looked up at the sky): one every this many sections.
     const int MaskPoleEvery = 6;
     // The walls a window onto the sky below, the eyes cosmic (2026-12-10, the user: "the walls being stars, or
     // space-like in nature"; "As above, so below"). False: the walls as round four left them (ShadeHoldWalls).
@@ -141,7 +141,7 @@ public static partial class MainSceneBuilder
                 FenceAt(rail, at, f.yaw);
                 // (not on the edges between the camera and the floor: there a mask would only show its back)
                 if (MaskPoleEvery > 0 && k % MaskPoleEvery == 3 && f.inward != null && f.inward.Length == 2 && f.inward[1] < 0.35f)
-                    MaskPoleAt(rail, at, new Vector3(f.inward[0], 0f, f.inward[1]), k / MaskPoleEvery);
+                    MaskOnFenceAt(rail, at, new Vector3(f.inward[0], 0f, f.inward[1]), k / MaskPoleEvery);
                 k++;
             }
         }
@@ -1152,36 +1152,16 @@ public static partial class MainSceneBuilder
         return post + Vector3.back * 1.3f;
     }
 
-    // A mask on a pole (hold_gen.py's faces, once in the walls): a slender pole of pale stone just inside the fence, a
-    // kept soul's face on top looking in over the floor, turned up a little to the camera.
-    static void MaskPoleAt(Transform parent, Vector3 fence, Vector3 inward, int k)
+    // A mask on the fence (hold_gen.py's faces, once in the walls; 2026-12-10, the user: on poles "they still look strange
+    // and skewed, and looking up to the sky... Can we instead add them to the fence here and there?"): hung on the face of
+    // a section's rail, looking in over the floor, turned up 20 degrees, as the faces were in the walls (the fence behind
+    // it as the wall was).
+    static void MaskOnFenceAt(Transform parent, Vector3 fence, Vector3 inward, int k)
     {
         inward = inward.sqrMagnitude > 0.01f ? inward.normalized : Vector3.back;
-        Vector3 foot = fence + inward * 0.4f;
-        const float tall = 1.9f;
-        var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        pole.name = "Mask Pole";
-        pole.transform.SetParent(parent, true);
-        pole.transform.position = foot + Vector3.up * tall / 2f;
-        pole.transform.localScale = new Vector3(0.1f, tall / 2f, 0.1f);
-        pole.transform.rotation = Quaternion.Euler(((k * 53) % 9) - 4f, 0f, ((k * 31) % 9) - 4f); // (none quite straight)
-        var stone = GeneratedMaterial("HoldGate_Stone", "MyGame/Toon");
-        stone.SetColor("_BaseColor", new Color(0.3f, 0.295f, 0.32f));
-        EditorUtility.SetDirty(stone);
-        pole.GetComponent<Renderer>().sharedMaterial = stone;
-        Object.DestroyImmediate(pole.GetComponent<Collider>());
-        var solid = pole.AddComponent<CapsuleCollider>();
-        solid.radius = 0.5f;
-        solid.height = 2f;
-        pole.AddComponent<NavMeshIgnore>();
-        Vector3 top = pole.transform.position + pole.transform.up * tall / 2f;
-        // (at the angle the faces had in the walls, which "looked fine" (the user, 2026-12-10): out to the south, to the
-        // camera, turned up 20 degrees; aimed at the camera itself (50 degrees), or in over the floor, they looked up at
-        // the sky)
-        Vector3 look = new Vector3(0f, Mathf.Sin(20f * Mathf.Deg2Rad), -Mathf.Cos(20f * Mathf.Deg2Rad));
+        Vector3 look = (inward * Mathf.Cos(20f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
         string variant = "hold_gen_face_" + (1 + k % 3);
-        // (on a stake: the pole meets the middle of its back, as the wall held it, not its chin)
-        var face = Place("Environment/" + variant, top + Vector3.up * 0.32f + look * 0.04f, 0f);
+        var face = Place("Environment/" + variant, fence + Vector3.up * 0.62f + inward * 0.22f, 0f);
         PaintGenerated(face, variant);
         foreach (var r in face.GetComponentsInChildren<Renderer>())
             foreach (var m in r.sharedMaterials)
@@ -1193,10 +1173,11 @@ public static partial class MainSceneBuilder
         face.name = "Mask";
         face.transform.rotation = Quaternion.LookRotation(-look, Vector3.up);
         face.transform.localScale *= 0.85f;
+        face.transform.SetParent(parent, true);
         foreach (var c in face.GetComponentsInChildren<Collider>())
             Object.DestroyImmediate(c);
-        face.transform.SetParent(pole.transform, true);
         face.AddComponent<NavMeshIgnore>();
+        Static(face);
     }
 
     // The shortcut gate in pale stone (2026-12-10, the user: "the gate which we open should be stone as well"): its leaf
