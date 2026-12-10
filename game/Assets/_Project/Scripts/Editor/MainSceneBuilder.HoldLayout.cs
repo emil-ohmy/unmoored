@@ -602,6 +602,7 @@ public static partial class MainSceneBuilder
     static EyeDoor EyeDoorAt(Transform parent, Vector3 foot, Vector3 outward)
     {
         foot += outward * 0.5f; // (its built wall, 0.45 m thick, stood out in front of the living one: not sunk in it)
+        ClearFenceBefore(foot, outward, 3.3f, 2f); // (the fence stops either side of it)
         var door = new GameObject("The Door of Eyes").AddComponent<EyeDoor>();
         door.transform.SetParent(parent, true);
         door.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(outward, Vector3.up));
@@ -716,6 +717,7 @@ public static partial class MainSceneBuilder
                 }
             }
         }
+        ClearFence(foot, 1.5f); // (it leans on the wall where the fence would run)
         var go = Place("Environment/hold_gen_tablet", foot, 0f);
         PaintGenerated(go, "hold_gen_tablet");
         foreach (var r in go.GetComponentsInChildren<Renderer>())
@@ -988,10 +990,10 @@ public static partial class MainSceneBuilder
         PaintGenerated(go, model);
         TintPale(go, model);
         go.name = model == "hold_gen_piles" ? "Mooring Post (pale stone)" : "Mooring Post (a pale torch)";
+        ClearFence(position, 1.6f); // (it stands at the edge: the fence makes way for it)
         var post = go.AddComponent<MooringPost>();
         var respawn = new GameObject("Respawn Point").transform;
         respawn.SetParent(go.transform, false);
-        respawn.position = position + new Vector3(-0.9f, 0f, 0.9f);
         post.respawnPoint = respawn;
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
@@ -1000,6 +1002,7 @@ public static partial class MainSceneBuilder
         core.center = new Vector3(0f, piles ? 1f : 0.6f, 0f);
         core.height = piles ? 2f : 1.2f;
         core.radius = piles ? 0.45f : 0.25f;
+        respawn.position = FreeSpotNear(position);
         var fire = PaleFlame(go, yaw);
         fire.name = "Pale Flame";
         post.flames = fire;
@@ -1017,6 +1020,7 @@ public static partial class MainSceneBuilder
         PaintGenerated(go, model);
         TintPale(go, model);
         go.name = "Tester's Post (pale stone)";
+        ClearFence(at, 1.6f);
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
         var core = go.AddComponent<CapsuleCollider>();
@@ -1092,10 +1096,60 @@ public static partial class MainSceneBuilder
         go.name = "Fence";
         go.transform.rotation = Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up) * go.transform.rotation;
         go.transform.SetParent(parent, true);
+        // (solid: a box round each section's mesh. 2026-12-10, the user: "I can walk through fences, that shouldn't be
+        // allowed")
         foreach (var c in go.GetComponentsInChildren<Collider>())
-            Object.DestroyImmediate(c); // (the walls behind it hold the way)
+            Object.DestroyImmediate(c);
+        foreach (var f in go.GetComponentsInChildren<MeshFilter>())
+            f.gameObject.AddComponent<BoxCollider>();
         go.AddComponent<NavMeshIgnore>();
         Static(go);
+    }
+
+    // The fence made way where something stands at the floor's edge (a sign leant on the wall, a Mooring post): every
+    // section (and mask pole) whose middle is within `radius` of `at`.
+    static void ClearFence(Vector3 at, float radius)
+    {
+        var rail = GameObject.Find("The Fence (pale stone)");
+        if (rail == null)
+            return;
+        foreach (Transform t in rail.transform.Cast<Transform>().ToList())
+        {
+            var p = t.GetComponentInChildren<Renderer>() is Renderer r ? r.bounds.center : t.position;
+            if (new Vector2(p.x - at.x, p.z - at.z).magnitude < radius)
+                Object.DestroyImmediate(t.gameObject);
+        }
+    }
+
+    // ...and before the door of eyes: every section in front of its wall, across its width.
+    static void ClearFenceBefore(Vector3 foot, Vector3 outward, float halfWidth, float depth)
+    {
+        var rail = GameObject.Find("The Fence (pale stone)");
+        if (rail == null)
+            return;
+        var frame = Quaternion.Inverse(Quaternion.LookRotation(outward, Vector3.up));
+        foreach (Transform t in rail.transform.Cast<Transform>().ToList())
+        {
+            var p = t.GetComponentInChildren<Renderer>() is Renderer r ? r.bounds.center : t.position;
+            var local = frame * (p - foot);
+            if (Mathf.Abs(local.x) < halfWidth && local.z > -1f && local.z < depth)
+                Object.DestroyImmediate(t.gameObject);
+        }
+    }
+
+    // Where to wake by a Mooring post: south of it (towards the camera) if that's free, else the nearest free spot round
+    // it (2026-12-10, the user: woken inside the fence; "should be below the post, as in south of").
+    static Vector3 FreeSpotNear(Vector3 post)
+    {
+        Physics.SyncTransforms();
+        foreach (float a in new[] { 180f, 150f, 210f, 120f, 240f, 90f, 270f, 60f, 300f, 0f })
+            foreach (float r in new[] { 1.3f, 1.8f, 2.4f })
+            {
+                var p = post + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                if (!Physics.CheckCapsule(p + Vector3.up * 0.35f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore))
+                    return p;
+            }
+        return post + Vector3.back * 1.3f;
     }
 
     // A mask on a pole (hold_gen.py's faces, once in the walls): a slender pole of pale stone just inside the fence, a
@@ -1121,9 +1175,9 @@ public static partial class MainSceneBuilder
         solid.height = 2f;
         pole.AddComponent<NavMeshIgnore>();
         Vector3 top = pole.transform.position + pole.transform.up * tall / 2f;
-        // (its face looks mostly to the camera, a little the way in, turned up 20 degrees, as the faces in the walls did)
-        Vector3 toward = new Vector3(inward.x * 0.5f, 0f, -1f).normalized;
-        Vector3 look = (toward * Mathf.Cos(20f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
+        // (its face looks straight at the camera, which looks down at 50 degrees from the south: turned up only 20, as
+        // the faces in the walls were, they read as faces lying back, looking up: "they just look strange", the user)
+        Vector3 look = new Vector3(inward.x * 0.15f, Mathf.Sin(50f * Mathf.Deg2Rad), -Mathf.Cos(50f * Mathf.Deg2Rad)).normalized;
         string variant = "hold_gen_face_" + (1 + k % 3);
         var face = Place("Environment/" + variant, top + look * 0.02f, 0f);
         PaintGenerated(face, variant);

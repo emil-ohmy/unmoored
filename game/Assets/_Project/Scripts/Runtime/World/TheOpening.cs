@@ -30,7 +30,7 @@ namespace MyGame
         public float bidAfter = 3f;         // after the words: the prompt
         public float lightsReturnOver = 6f; // once taken: the cave's lights back, nearest first, over the rise
         public float handOver = 0.5f;       // at the hip: the carried light fading into the hip's
-        public float closeZoom = 0.62f;     // the camera, close on you while you lie
+        public float closeZoom = 1f;        // the camera while you lie (1: as in play; 0.62 was close on you: "It would look better zoomed out", the user, 2026-12-10)
 
         [Header("Carried (hanging from the hand by its ring)")]
         public float hangLength = 0.24f;    // ring to glass

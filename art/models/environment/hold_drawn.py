@@ -47,7 +47,7 @@ FENCE_STEP, FENCE_IN = 2.2, 0.55
 # (only the door, which stands in the wall the fence would run along, and the signs, leant on the wall there: the ways
 # through (gates, the seal, the illusory walls) the fence never crosses: the floor runs on through them. 2026-12-10: wider
 # clearings round those cut the corridors' sides bare, "spots where there is no fence, makes it look weird")
-FENCE_CLEAR = {"EYED": 3.3, "SIGN": 1.5}
+FENCE_CLEAR = {}   # (the door, the signs, the Mooring posts: cleared in the scene, where they stand: MainSceneBuilder)
 
 
 def fence(plan, marks, NS):
@@ -110,8 +110,9 @@ def fence(plan, marks, NS):
     for e, n, te, tn in placed:
         if any((e - a) ** 2 + (n - b) ** 2 < r * r for a, b, r in clear):
             continue
-        if n > NS["BOSS_N"] - 1.6 and abs(e - NS["BOSS_E"]) < NS["BOSS_HALF"] + 0.8:
-            continue                  # (the Boss's wall: it comes out of it)
+        if NS["BOSS_N"] - 1.6 < n < NS["BOSS_N"] + TUNNEL_ROOF + CLEFT_LEN + 0.5 and abs(e - NS["BOSS_E"]) < NS["BOSS_HALF"] + 0.8:
+            continue                  # (the Boss's wall, and the way out behind it: it comes out of it. Bounded north
+                                      # too: unbounded, it cleared every edge north of it, the optional way's and the door's)
         u = float(plan.sample(plan.level, e, n))
         g = grad(np.array([e, n]))
         inward = [round(-float(g[0]), 3), round(-float(g[1]), 3)] if g is not None else [0.0, 0.0]

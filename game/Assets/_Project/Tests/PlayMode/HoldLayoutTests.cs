@@ -759,7 +759,7 @@ namespace MyGame.Tests
             yield return Interact();
             yield return new WaitForSeconds(1.5f);
             Assert.IsTrue(gate.IsOpen, "opened from the antechamber");
-            yield return Walk(Flat(gate.transform.position - from * 3f));
+            yield return Walk(Flat(gate.transform.position - from * 1.8f)); // (through it; the corridor beyond is fenced, narrow: 3 m on was the fence)
         }
 
         // (SHOTS=dir) The words over the cave, with the UI (as PlayCaptureTests.Capture_Ui): the voice's first line and its
