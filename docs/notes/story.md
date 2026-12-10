@@ -71,3 +71,7 @@ and a void for a pupil; the masks off the walls (MainSceneBuilder.HoldLayout's H
 Then (the user: "Instead of walls, perhaps make it a stony fence, which works with the signpost-design in coloring"):
 no crest on the walls, a low fence of pale stone along every floor's edge (hold_drawn.py's fence, hold_gen.py's fence),
 the shortcut gate and its jambs pale stone, the Mooring post the Hub's three lashed piles in pale stone (white flame).
+Then ("the weird stuff on the walls can be removed, so we only keep the eyes"; "The faces we crafted... attach them
+to a pole here and there around the fances"): no hands in or out of the walls, only the eyes; a mask on a pale stone
+pole every sixth fence section, looking to the camera (none on the edges between it and the floor); the fence along
+every edge but the door's and the signs' (FENCE_CLEAR).

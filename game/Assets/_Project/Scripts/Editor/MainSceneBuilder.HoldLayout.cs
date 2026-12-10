@@ -33,7 +33,7 @@ public static partial class MainSceneBuilder
     // Where hold_drawn.py put the set pieces in its cave (its metres: the scene's; e, n, u).
     [System.Serializable] sealed class LevelSpot { public string what; public float[] at, normal; }
     [System.Serializable] sealed class LevelRelief { public float[] at, normal; public float size; }
-    [System.Serializable] sealed class LevelFenceSpot { public float[] at; public float yaw; }
+    [System.Serializable] sealed class LevelFenceSpot { public float[] at, inward; public float yaw; }
     [System.Serializable] sealed class LevelKept { public float[] spot, foot, @out; }
     [System.Serializable] sealed class LevelDoor { public float[] foot, @out; }
     [System.Serializable] sealed class LevelGate { public string code; public float[] spot, a, b; }
@@ -59,6 +59,12 @@ public static partial class MainSceneBuilder
     // user: "We should probably remove the masks from the walls and make the eyes more cosmic instead. The masks can be
     // used elsewhere"). The hands stay.
     const bool HoldMasks = false;
+    // The hands pressing out of the walls: off too (the user, 2026-12-10: "the weird stuff on the walls can be removed,
+    // so we only keep the eyes"; hold_drawn.py's CARVED_HANDS).
+    const bool HoldHands = false;
+    // The masks on poles beside the fence instead (the user, 2026-12-10: "The faces we crafted, can we use them as some
+    // sort of decoration, perhaps attach them to a pole here and there around the fances?"): one every this many sections.
+    const int MaskPoleEvery = 6;
     // The walls a window onto the sky below, the eyes cosmic (2026-12-10, the user: "the walls being stars, or
     // space-like in nature"; "As above, so below"). False: the walls as round four left them (ShadeHoldWalls).
     const bool HoldSpace = true;
@@ -121,15 +127,23 @@ public static partial class MainSceneBuilder
         foreach (var eye in spots.eyes)
             WallEyeAt(root, V(eye.at), V(eye.normal));
         int kind = 0;
-        foreach (var p in spots.presences.Where(p => HoldMasks || p.what != "face"))
+        foreach (var p in spots.presences.Where(p => p.what == "face" ? HoldMasks : HoldHands))
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
         // A low fence of pale stone along the floors' edges (hold_drawn.py's fence): the island's rail over the stars.
         if (spots.fence != null && HoldPieceMade("hold_gen_fence"))
         {
             var rail = new GameObject("The Fence (pale stone)").transform;
             rail.SetParent(root, true);
+            int k = 0;
             foreach (var f in spots.fence)
-                FenceAt(rail, new Vector3(f.at[0], f.at[2], f.at[1]), f.yaw);
+            {
+                var at = new Vector3(f.at[0], f.at[2], f.at[1]);
+                FenceAt(rail, at, f.yaw);
+                // (not on the edges between the camera and the floor: there a mask would only show its back)
+                if (MaskPoleEvery > 0 && k % MaskPoleEvery == 3 && f.inward != null && f.inward.Length == 2 && f.inward[1] < 0.35f)
+                    MaskPoleAt(rail, at, new Vector3(f.inward[0], 0f, f.inward[1]), k / MaskPoleEvery);
+                k++;
+            }
         }
         // Tar running down the walls, where the cave says (hold_drawn.py's TAR_APART: spots' "tar").
         if (HoldTar && spots.tar != null && HoldPieceMade("hold_gen_tar"))
@@ -1082,6 +1096,51 @@ public static partial class MainSceneBuilder
             Object.DestroyImmediate(c); // (the walls behind it hold the way)
         go.AddComponent<NavMeshIgnore>();
         Static(go);
+    }
+
+    // A mask on a pole (hold_gen.py's faces, once in the walls): a slender pole of pale stone just inside the fence, a
+    // kept soul's face on top looking in over the floor, turned up a little to the camera.
+    static void MaskPoleAt(Transform parent, Vector3 fence, Vector3 inward, int k)
+    {
+        inward = inward.sqrMagnitude > 0.01f ? inward.normalized : Vector3.back;
+        Vector3 foot = fence + inward * 0.4f;
+        const float tall = 1.9f;
+        var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pole.name = "Mask Pole";
+        pole.transform.SetParent(parent, true);
+        pole.transform.position = foot + Vector3.up * tall / 2f;
+        pole.transform.localScale = new Vector3(0.1f, tall / 2f, 0.1f);
+        pole.transform.rotation = Quaternion.Euler(((k * 53) % 9) - 4f, 0f, ((k * 31) % 9) - 4f); // (none quite straight)
+        var stone = GeneratedMaterial("HoldGate_Stone", "MyGame/Toon");
+        stone.SetColor("_BaseColor", new Color(0.3f, 0.295f, 0.32f));
+        EditorUtility.SetDirty(stone);
+        pole.GetComponent<Renderer>().sharedMaterial = stone;
+        Object.DestroyImmediate(pole.GetComponent<Collider>());
+        var solid = pole.AddComponent<CapsuleCollider>();
+        solid.radius = 0.5f;
+        solid.height = 2f;
+        pole.AddComponent<NavMeshIgnore>();
+        Vector3 top = pole.transform.position + pole.transform.up * tall / 2f;
+        // (its face looks mostly to the camera, a little the way in, turned up 20 degrees, as the faces in the walls did)
+        Vector3 toward = new Vector3(inward.x * 0.5f, 0f, -1f).normalized;
+        Vector3 look = (toward * Mathf.Cos(20f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
+        string variant = "hold_gen_face_" + (1 + k % 3);
+        var face = Place("Environment/" + variant, top + look * 0.02f, 0f);
+        PaintGenerated(face, variant);
+        foreach (var r in face.GetComponentsInChildren<Renderer>())
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.name.Contains(variant))
+                {
+                    m.SetColor("_BaseColor", new Color(0.78f, 0.74f, 0.86f));
+                    EditorUtility.SetDirty(m);
+                }
+        face.name = "Mask";
+        face.transform.rotation = Quaternion.LookRotation(-look, Vector3.up);
+        face.transform.localScale *= 0.85f;
+        foreach (var c in face.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c);
+        face.transform.SetParent(pole.transform, true);
+        face.AddComponent<NavMeshIgnore>();
     }
 
     // The shortcut gate in pale stone (2026-12-10, the user: "the gate which we open should be stone as well"): its leaf

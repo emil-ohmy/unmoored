@@ -207,8 +207,8 @@ namespace MyGame.Tests
             Assert.GreaterOrEqual(doorEyes, 5 * doors, "the door's eyes (five on the code-built one, six on the generated)");
             Assert.AreEqual(TheSpots.eyes.Length + doorEyes, Count<WallEye>(), "the eyes in the walls, and the door's");
             Assert.GreaterOrEqual(TheSpots.eyes.Length, Markers("EYE").Length - 1, "every eye drawn found its wall (or all but one)");
-            // (the faces' masks off since 2026-12-10: the hands)
-            Assert.AreEqual(TheSpots.presences.Count(p => p.what != "face"), Count<WallPresence>(), "the hands (the faces' masks are off)");
+            // (the faces and the hands off the walls since 2026-12-10: only the eyes)
+            Assert.AreEqual(0, Count<WallPresence>(), "nothing presses out of the walls (only the eyes)");
             Assert.IsNotNull(UnityEngine.Object.FindAnyObjectByType<Drips>(), "drips all through it");
             yield return null;
         }

@@ -33,6 +33,9 @@ DOOR_HALF = 3.4        # a door of eyes' flat wall: half its width
 # The kept's faces in relief: not carved in the wall but the generated faces (hold_gen.py) set where they'd be (spots'
 # "reliefs"; the user, 2026-12-04: "all the faces doesnt seem replaced?"). False: carved, as before. Hands stay carved.
 GEN_FACES = True
+# The kept's hands carved in the walls: off since 2026-12-10 (the user: "the weird stuff on the walls can be removed, so we
+# only keep the eyes").
+CARVED_HANDS = False
 # Tar running down the walls (hold_gen.py's tar runs; the user, 2026-12-04, "make the walls flow like some sort of
 # sludge", then: real tar): on the tall walls the camera sees, so far apart at the least, clear of the eyes and faces.
 TAR_APART = 5.0
@@ -41,7 +44,10 @@ TAR_APART = 5.0
 # fence, a section every FENCE_STEP m end to end, FENCE_IN m in from the walls' foot; none across a way through (a gate,
 # the seal, an illusory wall, the door) nor before the Boss's wall.
 FENCE_STEP, FENCE_IN = 2.2, 0.55
-FENCE_CLEAR = {"IW": 3.4, "SG": 2.8, "AG": 4.0, "EYED": 4.2}
+# (only the door, which stands in the wall the fence would run along, and the signs, leant on the wall there: the ways
+# through (gates, the seal, the illusory walls) the fence never crosses: the floor runs on through them. 2026-12-10: wider
+# clearings round those cut the corridors' sides bare, "spots where there is no fence, makes it look weird")
+FENCE_CLEAR = {"EYED": 3.3, "SIGN": 1.5}
 
 
 def fence(plan, marks, NS):
@@ -64,9 +70,9 @@ def fence(plan, marks, NS):
             if g is None:
                 return None
             p = p - (O(p) - target) * g
-        return p if abs(O(p) - target) < 0.2 else None
+        return p if abs(O(p) - target) < 0.35 else None   # (loose enough to follow a tight corner)
 
-    E, N, Ov = plan.E[::3, ::3], plan.N[::3, ::3], plan.O[::3, ::3]
+    E, N, Ov = plan.E[::2, ::2], plan.N[::2, ::2], plan.O[::2, ::2]
     near = np.abs(Ov - target) < 0.2
     cands = list(zip(E[near].ravel(), N[near].ravel()))
     placed = []                       # (e, n, te, tn)
@@ -74,9 +80,11 @@ def fence(plan, marks, NS):
     def taken(p, apart):
         return any((p[0] - a) ** 2 + (p[1] - b) ** 2 < apart * apart for a, b, _, _ in placed)
 
+    # (2026-12-10, the user: "there are spots where there is no fence, makes it look weird": a walk round a tight bend
+    # used to stop where a whole step missed the line; now it tries a shorter one first, and sections join closer)
     for c in cands:
         p = snap(np.array(c, float))
-        if p is None or taken(p, FENCE_STEP * 0.8):
+        if p is None or taken(p, FENCE_STEP * 0.55):
             continue
         g = grad(p)
         placed.append((p[0], p[1], -g[1], g[0]))
@@ -87,8 +95,12 @@ def fence(plan, marks, NS):
                 if g is None:
                     break
                 t = np.array([-g[1], g[0]]) * direction
-                nq = snap(q + t * FENCE_STEP)
-                if nq is None or taken(nq, FENCE_STEP * 0.7):
+                nq = None
+                for k in (1.0, 0.75, 0.5):
+                    nq = snap(q + t * FENCE_STEP * k)
+                    if nq is not None:
+                        break
+                if nq is None or taken(nq, FENCE_STEP * 0.45):
                     break
                 g2 = grad(nq)
                 placed.append((nq[0], nq[1], -g2[1], g2[0]))
@@ -101,8 +113,14 @@ def fence(plan, marks, NS):
         if n > NS["BOSS_N"] - 1.6 and abs(e - NS["BOSS_E"]) < NS["BOSS_HALF"] + 0.8:
             continue                  # (the Boss's wall: it comes out of it)
         u = float(plan.sample(plan.level, e, n))
-        out.append(dict(at=[round(e, 3), round(n, 3), round(u, 3)], yaw=round(math.degrees(math.atan2(tn, te)), 1)))
-    print(f"[hold_drawn] fence: {len(out)} sections")
+        g = grad(np.array([e, n]))
+        inward = [round(-float(g[0]), 3), round(-float(g[1]), 3)] if g is not None else [0.0, 0.0]
+        out.append(dict(at=[round(e, 3), round(n, 3), round(u, 3)], yaw=round(math.degrees(math.atan2(tn, te)), 1), inward=inward))
+    # (the edge left bare: points on the line more than a section's half from any section, clear of the ways through)
+    bare = [c for c in cands if not taken(np.array(c), FENCE_STEP * 0.75)
+            and not any((c[0] - a) ** 2 + (c[1] - b) ** 2 < r * r for a, b, r in clear)]
+    print(f"[hold_drawn] fence: {len(out)} sections; {len(bare)} points of edge bare" +
+          (": " + ", ".join(f"({e:.1f}, {n:.1f})" for e, n in bare[:: max(1, len(bare) // 12)][:12]) if bare else ""))
     return out
 
 
@@ -825,7 +843,8 @@ def build():
     rng = random.Random(2611)
     mesh = H["Mesh"]()
     cols, sites = H["build_walls"](plan, mesh, MT, rng)
-    H["place_reliefs"](cols, [st for st in sites if not (GEN_FACES and st["kind"] == "face")], mesh, MT, rng)
+    H["place_reliefs"](cols, [st for st in sites if not (GEN_FACES and st["kind"] == "face") and (CARVED_HANDS or st["kind"] != "hand")],
+                       mesh, MT, rng)
     build_ground(H, NS, plan, mesh, MT, chamber)
     a_end = build_tunnel(H, NS, cols, plan, mesh, MT) if chamber is not None else 0.0
     # (no stalactites: hold.py places them for its own cave; here they'd hang over the way)
