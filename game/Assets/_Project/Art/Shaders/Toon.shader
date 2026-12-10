@@ -52,6 +52,16 @@ Shader "MyGame/Toon"
         _WallMap("Painted wall", 2D) = "white" {}
         _WallMapScale("Painted wall: metres a tile (0 none)", Float) = 0
         _WallMapTint("Painted wall: tint", Color) = (1, 1, 1, 1)
+        [Header(The Hold walls shaded, darker to their foot, a pale crest, a wet foot)]
+        _WallShade("Darker toward the foot (0 none .. 1)", Range(0, 1)) = 0
+        _WallShadeHeight("Over this height (m) from the floor", Float) = 2.5
+        _Crest("Pale crest where it turns over (0 none .. 1)", Range(0, 1)) = 0
+        _CrestColor("Crest colour", Color) = (0.42, 0.4, 0.46, 1)
+        _CrestFrom("Crest: from this much facing up (0..1)", Range(0, 1)) = 0.45
+        _CrestWidth("Crest: how far on (in facing up)", Range(0, 1)) = 0.15
+        _TopDark("Its top, beyond the crest (times the colour)", Range(0, 1)) = 1
+        _FootGloss("Wet foot: its glints (0 none)", Range(0, 2)) = 0
+        _BreathPulse("Its glow with the breath (0 steady .. 1 out between breaths)", Range(0, 1)) = 0.9
     }
 
     SubShader
@@ -97,6 +107,15 @@ Shader "MyGame/Toon"
             half _SludgeAmount;
             float _WallMapScale;
             half4 _WallMapTint;
+            half _WallShade;
+            float _WallShadeHeight;
+            half _Crest;
+            half4 _CrestColor;
+            half _CrestFrom;
+            half _CrestWidth;
+            half _TopDark;
+            half _FootGloss;
+            half _BreathPulse;
             float4 _BaseMap_ST;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -389,7 +408,16 @@ Shader "MyGame/Toon"
                 half sludgeCover = 0.0, sludgeGloss = 0.0, sludgeBead = 0.0;
                 if (_Sludge > 0.0)
                     normalWS = Sludged(input.positionWS, normalWS, sludgeCover, sludgeGloss, sludgeBead);
-                half spec = max(_Specular, sludgeGloss * _Sludge);
+                // (a wall's wet foot glints: the same wavering line as Mottled's darkening)
+                half wetFoot = 0.0;
+                if (_FootGloss > 0.0)
+                {
+                    float3 pf = input.positionWS;
+                    float footLine = _MottleFootY + 0.45 + 0.4 * DissolveNoise(float3(pf.x, 0.0, pf.z) * 0.9) + 0.25 * DissolveNoise(pf * 2.3);
+                    half uprightF = 1.0 - saturate(abs(normalWS.y) * 1.4 - 0.2);
+                    wetFoot = (1.0 - PatchEdge(pf.y, footLine)) * uprightF;
+                }
+                half spec = max(max(_Specular, sludgeGloss * _Sludge), wetFoot * _FootGloss);
                 half specSize = _Specular > 0.0 ? _SpecularSize : 0.035; // (the sludge: small hard glints, not a sheet of light)
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
 
@@ -402,6 +430,19 @@ Shader "MyGame/Toon"
                 if (_WallMapScale > 0.0)
                     albedo = PaintedWall(input.positionWS, normalize(input.normalWS)) * input.tint;
                 albedo = Mottled(albedo, input.positionWS, normalize(input.normalWS));
+                // The Hold's walls (2026-12-04: told from the floor by value and edge, not detail): darker toward their
+                // foot, and a pale crest where they turn over into the dark above, crisp-edged, as a drawn contour.
+                if (_WallShade > 0.0)
+                    albedo *= lerp(1.0 - _WallShade, 1.0, saturate((input.positionWS.y - _MottleFootY) / _WallShadeHeight));
+                if (_Crest > 0.0)
+                {
+                    // (a thin band where it turns over; beyond it, its top, dark: the mass it belongs to)
+                    float up = normalize(input.normalWS).y;
+                    half top = PatchEdge(up, _CrestFrom + _CrestWidth);
+                    half band = PatchEdge(up, _CrestFrom) * (1.0 - top);
+                    albedo = lerp(albedo, _CrestColor.rgb, band * _Crest);
+                    albedo *= lerp(1.0, _TopDark, top * _Crest);
+                }
                 albedo = lerp(albedo, _SludgeColor.rgb, sludgeCover * _Sludge);
                 half3 direct = albedo * lerp(_ShadowTint.rgb, 1.0, lit) * light.color;
                 half3 ambient = albedo * SampleSH(normalWS) * _AmbientStrength;
@@ -443,7 +484,7 @@ Shader "MyGame/Toon"
 
                 // Its glow (and a dissolve's edge) kept apart: time stopped drains the rest, fog and all, to grey.
                 // (a living wall's glow swells as it draws breath and fades as it lets it go)
-                half3 emission = _EmissionColor.rgb * (_Breathe > 0.0 ? 0.55 + 0.45 * _WallBreath : 1.0);
+                half3 emission = _EmissionColor.rgb * (_Breathe > 0.0 ? 1.0 - _BreathPulse * 0.5 * (1.0 - _WallBreath) : 1.0);
                 half3 glow = lerp(emission, _DissolveEdgeColor.rgb, edge);
                 color *= 1.0 - edge;
                 half3 bare = MixFog(color, input.fogFactor);

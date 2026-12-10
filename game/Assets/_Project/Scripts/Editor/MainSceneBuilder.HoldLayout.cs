@@ -102,7 +102,8 @@ public static partial class MainSceneBuilder
         PrefabUtility.UnpackPrefabInstance(cave, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); // (its seal is taken out of it)
         cave.transform.SetParent(root, true);
         // (the walls their plain colour: painted, "they are suddenly too detailed compared to the floor", the user,
-        // 2026-12-04; PaintHoldWalls kept for another try)
+        // 2026-12-04; PaintHoldWalls kept for another try. Then, 2026-12-10: told from the floor by value and edge)
+        ShadeHoldWalls(cave);
         var living = new GameObject("The Living Walls").AddComponent<LivingWalls>();
         living.transform.SetParent(root, true);
         living.inSound = Clips("hold_breath_in");
@@ -739,6 +740,70 @@ public static partial class MainSceneBuilder
                 painted.SetFloat("_MottleFoot", 1f);
                 EditorUtility.SetDirty(painted);
                 mats[i] = painted;
+                changed = true;
+            }
+            if (changed)
+                renderer.sharedMaterials = mats;
+        }
+    }
+
+    // The Hold's walls told from its floor by value and edge, not detail (2026-12-10, the user: "We need to solve the
+    // walls somehow", and then: "go with your recommendation"): the floor the lit stage, a little lighter; the walls
+    // near-black violet, darker still toward their wet, glinting foot; a thin pale crest where each turns over into the
+    // dark above (a drawn contour), its top beyond it dark; the veins in them glowing faintly, swelling with each breath
+    // and fading between (Toon's _WallShade, _Crest, _FootGloss, _BreathPulse). Copies of the cave's own materials.
+    // (Colours here are linear: the cave's are as Blender exported them.)
+    static void ShadeHoldWalls(GameObject cave)
+    {
+        var crest = new Color(0.46f, 0.43f, 0.52f);
+        void Wall(Material m, bool vein)
+        {
+            m.SetColor("_BaseColor", vein ? new Color(0.2f, 0.19f, 0.24f) : new Color(0.05f, 0.038f, 0.07f));
+            m.SetFloat("_WallShade", vein ? 0.35f : 0.45f);
+            m.SetFloat("_WallShadeHeight", 2.6f);
+            m.SetFloat("_Mottle", 0.001f); // (no patches: only the wet foot)
+            m.SetFloat("_MottleFoot", 1f);
+            m.SetFloat("_MottleFootY", 0.5f);
+            m.SetFloat("_Crest", 1f);
+            m.SetColor("_CrestColor", crest);
+            m.SetFloat("_CrestFrom", 0.3f);
+            m.SetFloat("_CrestWidth", 0.14f);
+            m.SetFloat("_TopDark", 0.35f);
+            m.SetFloat("_FootGloss", vein ? 0f : 0.9f);
+            m.SetFloat("_SpecularSize", 0.05f);
+            m.SetFloat("_Sludge", 0f);
+            if (vein)
+            {
+                m.SetColor("_EmissionColor", new Color(0.22f, 0.32f, 0.42f));
+                m.SetFloat("_BreathPulse", 1f);
+            }
+        }
+        var made = new Dictionary<Material, Material>();
+        foreach (var renderer in cave.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = renderer.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || !(m.name == "HoldWall_Breathe" || m.name == "HoldWallVein_Breathe" || m.name == "HoldRock" || m.name == "HoldRockWet" || m.name == "HoldRockDark"))
+                    continue;
+                if (!made.TryGetValue(m, out var shaded))
+                {
+                    shaded = GeneratedMaterial(m.name + "_Shaded", "MyGame/Toon");
+                    shaded.CopyPropertiesFromMaterial(m);
+                    if (m.name == "HoldWall_Breathe" || m.name == "HoldWallVein_Breathe")
+                        Wall(shaded, m.name.StartsWith("HoldWallVein"));
+                    else if (m.name == "HoldRock")
+                        shaded.SetColor("_BaseColor", new Color(0.1f, 0.102f, 0.11f)); // (a little lighter: the stage)
+                    else if (m.name == "HoldRockWet")
+                        shaded.SetColor("_BaseColor", new Color(0.04f, 0.042f, 0.047f));
+                    else
+                        shaded.SetFloat("_Mottle", 0f); // (the dark mass behind: plain, so the walls' crest reads)
+                    EditorUtility.SetDirty(shaded);
+                    made[m] = shaded;
+                }
+                mats[i] = shaded;
                 changed = true;
             }
             if (changed)

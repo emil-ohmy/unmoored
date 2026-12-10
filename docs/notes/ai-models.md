@@ -199,3 +199,10 @@ walls + real tar):
 - The Hold's own pale pieces: signs as pale ore tablets leant on the nearest wall (read from the floor in front), the
   Mooring post a pale torch with white flames (fire_basket recoloured: M_PaleFlame_*), the Apprentice's lantern
   generated (lantern_gen.py) and hung from its Lantern bone, the code-built one drawing nothing (MyGame/Nothing).
+
+**The Hold's walls, round four** (2026-12-10; the painted walls were "too detailed compared to the floor"): told from
+the floor by **value and edge, not detail** (MainSceneBuilder.ShadeHoldWalls, on copies of the cave's materials): the
+floor a little lighter (the lit stage), the walls near-black violet, darker toward a wet, glinting foot, a thin pale
+crest where each turns over, its top beyond dark (Toon's _Crest: what the camera sees of a wall is mostly its top, so a
+crest on everything facing up turned whole tops pale), the veins glowing faintly with the breath (_BreathPulse).
+Tune by stages, live, from the game camera, then write it down. Colours set from code here are linear.
