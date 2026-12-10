@@ -36,6 +36,74 @@ GEN_FACES = True
 # Tar running down the walls (hold_gen.py's tar runs; the user, 2026-12-04, "make the walls flow like some sort of
 # sludge", then: real tar): on the tall walls the camera sees, so far apart at the least, clear of the eyes and faces.
 TAR_APART = 5.0
+# A low fence of pale stone along the edge of every floor (the user, 2026-12-10: "Instead of walls, perhaps make it a
+# stony fence, which works with the signpost-design in coloring"; the walls are windows onto the stars below): hold_gen.py's
+# fence, a section every FENCE_STEP m end to end, FENCE_IN m in from the walls' foot; none across a way through (a gate,
+# the seal, an illusory wall, the door) nor before the Boss's wall.
+FENCE_STEP, FENCE_IN = 2.2, 0.55
+FENCE_CLEAR = {"IW": 3.4, "SG": 2.8, "AG": 4.0, "EYED": 4.2}
+
+
+def fence(plan, marks, NS):
+    """Sections of fence along the floors' edges: walked along each edge from wherever it starts, a section a step, each
+    snapped back onto the line FENCE_IN in from the walls' foot. Each: its middle (e, n, the floor's height) and its
+    turn (degrees: along the edge)."""
+    target = -FENCE_IN
+
+    def O(p):
+        return float(plan.sample(plan.O, p[0], p[1]))
+
+    def grad(p):
+        g = np.array([float(plan.sample(plan.gx, p[0], p[1])), float(plan.sample(plan.gy, p[0], p[1]))])
+        n = np.linalg.norm(g)
+        return g / n if n > 1e-6 else None
+
+    def snap(p):
+        for _ in range(8):
+            g = grad(p)
+            if g is None:
+                return None
+            p = p - (O(p) - target) * g
+        return p if abs(O(p) - target) < 0.2 else None
+
+    E, N, Ov = plan.E[::3, ::3], plan.N[::3, ::3], plan.O[::3, ::3]
+    near = np.abs(Ov - target) < 0.2
+    cands = list(zip(E[near].ravel(), N[near].ravel()))
+    placed = []                       # (e, n, te, tn)
+
+    def taken(p, apart):
+        return any((p[0] - a) ** 2 + (p[1] - b) ** 2 < apart * apart for a, b, _, _ in placed)
+
+    for c in cands:
+        p = snap(np.array(c, float))
+        if p is None or taken(p, FENCE_STEP * 0.8):
+            continue
+        g = grad(p)
+        placed.append((p[0], p[1], -g[1], g[0]))
+        for direction in (1.0, -1.0):
+            q = p
+            for _ in range(600):
+                g = grad(q)
+                if g is None:
+                    break
+                t = np.array([-g[1], g[0]]) * direction
+                nq = snap(q + t * FENCE_STEP)
+                if nq is None or taken(nq, FENCE_STEP * 0.7):
+                    break
+                g2 = grad(nq)
+                placed.append((nq[0], nq[1], -g2[1], g2[0]))
+                q = nq
+    clear = [(m["e"], m["n"], FENCE_CLEAR[m["code"]]) for m in marks if m["code"] in FENCE_CLEAR]
+    out = []
+    for e, n, te, tn in placed:
+        if any((e - a) ** 2 + (n - b) ** 2 < r * r for a, b, r in clear):
+            continue
+        if n > NS["BOSS_N"] - 1.6 and abs(e - NS["BOSS_E"]) < NS["BOSS_HALF"] + 0.8:
+            continue                  # (the Boss's wall: it comes out of it)
+        u = float(plan.sample(plan.level, e, n))
+        out.append(dict(at=[round(e, 3), round(n, 3), round(u, 3)], yaw=round(math.degrees(math.atan2(tn, te)), 1)))
+    print(f"[hold_drawn] fence: {len(out)} sections")
+    return out
 
 
 def lib():
@@ -511,6 +579,7 @@ def spots(H, NS, cols, sites, marks, plan, chamber, a_end, floors):
             gleams.append(r3((f["e"], f["n"])))
     out["gleams"] = [v for g in gleams for v in g]   # (flat: e, n, e, n... for Unity's JSON)
     out["details"] = scatter(plan, marks, chamber, random.Random(2612))
+    out["fence"] = fence(plan, marks, NS)
     x = [extent(f) for f in floors]
     out["extent"] = r3((min(v[0] for v in x), max(v[1] for v in x), min(v[2] for v in x), max(v[3] for v in x)))
     if chamber is not None:

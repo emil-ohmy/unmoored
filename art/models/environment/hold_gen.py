@@ -47,6 +47,13 @@ THINGS = {
     "tablet": ("hold_stone_tablet", dict(height=1.25, triangles=4000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     # (the torch 1.25 m: at 2.1 m it was "way too big", the user, 2026-12-04)
     "torch": ("hold_pale_torch", dict(height=1.25, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    # (2026-12-10, the user: "Instead of walls, perhaps make it a stony fence, which works with the signpost-design in
+    # coloring"; "the gate which we open should be stone as well"; the Mooring post "a version of the one we use above,
+    # but a stone version"): the fence a section 2.2 m long (hold_drawn.py's FENCE_STEP), laid end to end; the gate's
+    # leaf, swung as the wooden one; the Hub's three piles in pale stone.
+    "fence": ("hold_stone_fence", dict(width=2.2, triangles=3000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    "gate": ("hold_stone_gate", dict(height=2.2, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
+    "piles": ("hold_stone_piles", dict(height=2.1, triangles=6000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     "tar": ("hold_tar_drips", dict(height=1.6, triangles=5000, voxel=0.008, lift=(1.0, 1.0, 1.05))),
     # (its back 0.45 m behind the origin: the door's depth is 1.89 m of 7.91 as generated, centred on y = 0)
     "eye_door": ("hold_eye_door", dict(height=DOOR_H, triangles=14000, voxel=0.012, lift=(1.0, 1.0, 1.05),

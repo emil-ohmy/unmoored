@@ -1,0 +1,17 @@
+{
+ "title": "a section of low pale stone fence",
+ "kind": "prop",
+ "description": "A short straight section of a low old fence of pale chalky ore stone: two squat rough square posts with a thick rough stone rail laid between them, a few chips and cracks, a little pale crystal at a post's foot.",
+ "pose": "standing on the ground, seen from the front and a little above, the whole of it in view",
+ "keeps_code_built": "",
+ "context": "The Hold: a cave under the Ferryman's island whose walls open onto a starry void; the floor an island of grey slate over it. Its built things are of a pale chalky ore stone (its signs are pale stone tablets).",
+ "next": "mesh; laid end to end along the edge of the Hold's floor (hold_drawn spots' fence)",
+ "history": [
+  "2026-12-10 the user: 'Instead of walls, perhaps make it a stony fence, which works with the signpost-design in coloring'",
+  "2026-12-10 18:52 4 concepts (FLUX.2-dev, 0 references): 20261210-185053-1..4",
+  "2026-12-10 18:53 picked 20261210-185053-2-picked.png",
+  "2026-12-10 18:54 mesh: TRELLIS.2 at 1024, seed 1530901560, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a section of low pale stone fence: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing on the ground, seen from the front and a little above, the whole of it in view. A short straight section of a low old fence of pale chalky ore stone: two squat rough square posts with a thick rough stone rail laid between them, a few chips and cracks, a little pale crystal at a post's foot. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

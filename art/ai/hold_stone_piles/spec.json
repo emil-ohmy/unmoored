@@ -1,0 +1,17 @@
+{
+ "title": "a mooring post of three stone pillars",
+ "kind": "prop",
+ "description": "A mooring post made of three tall rough pillars of pale chalky ore stone of different heights, bound together with a thick old rope, a shallow stone fire bowl full of pale ash on top of the tallest, a few pale crystals at their foot.",
+ "pose": "standing upright on the ground, the whole of it in view",
+ "keeps_code_built": "its flames (white: fire_basket recoloured)",
+ "context": "The Hold: a cave under the Ferryman's island whose walls open onto a starry void; the floor an island of grey slate over it. Its built things are of a pale chalky ore stone (its signs are pale stone tablets).",
+ "next": "mesh; the Hold's Mooring post (and the lab's Tester's Post): the Hub's three piles, in stone",
+ "history": [
+  "2026-12-10 the user: 'The moring post, can we create a version of the one we use above, but a stone version?'",
+  "2026-12-10 18:56 4 concepts (FLUX.2-dev, 0 references): 20261210-185422-1..4",
+  "2026-12-10 18:57 picked 20261210-185422-4-picked.png",
+  "2026-12-10 18:58 mesh: TRELLIS.2 at 1024, seed 1841376227, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a mooring post of three stone pillars: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright on the ground, the whole of it in view. A mooring post made of three tall rough pillars of pale chalky ore stone of different heights, bound together with a thick old rope, a shallow stone fire bowl full of pale ash on top of the tallest, a few pale crystals at their foot. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

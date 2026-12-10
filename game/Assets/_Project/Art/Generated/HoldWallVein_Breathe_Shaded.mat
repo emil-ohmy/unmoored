@@ -45,7 +45,7 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _Crest: 1
+    - _Crest: 0
     - _CrestAbove: 1.2
     - _CrestFrom: 0.3
     - _CrestWidth: 0.14

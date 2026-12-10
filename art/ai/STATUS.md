@@ -38,7 +38,7 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | widow | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged at 2.6 m, shifted back over her origin (her train); the dial goes with her head; the veil's bones curve round to her right flank. |
 | wound | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | · | · | Rigged; into the game (MainSceneBuilder.GeneratedVersions) at the next scene rebuild, then judge it in play. Rigged: built otherwise than the code-built hound (taller, legs 0.36 m apart): its legs patched in; the code-built key at 0.6 size. |
 
-## Environment (55 of 111 started)
+## Environment (58 of 114 started)
 
 | Model | Spec | Concepts | Picked | 3D mesh | Game-ready | Rigged | In the game | Approved | Next / notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -65,6 +65,9 @@ Written by `tools/ai-model.sh status` from art/ai/<name>/spec.json and the files
 | hold_pale_torch | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's Mooring post: lit white when you Rest |
 | hold_pieces | · | · | · | · | · | · | · | · | not started |
 | hold_signpost | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces signpost.py at the Hold's SIGN markers |
+| hold_stone_fence | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; laid end to end along the edge of the Hold's floor (hold_drawn spots' fence) |
+| hold_stone_gate | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's shortcut gate (ShortcutGate swings it) |
+| hold_stone_piles | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's Mooring post (and the lab's Tester's Post): the Hub's three piles, in stone |
 | hold_stone_tablet | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; the Hold's signposts, leaning against the nearest wall |
 | hold_tar_drips | ✔ | ✔ | ✔ | ✔ | · | · | · | · | mesh; hung on the Hold's walls (hold_drawn spots), sagging slowly |
 | hold_wall_face | ✔ | ✔ | ✔ | ✔ | · | · | · | · | concepts, pick, mesh; replaces hold.py's face reliefs at the Hold's FACE markers (WallPresence presses it out of the wall) |

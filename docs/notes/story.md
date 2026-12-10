@@ -68,3 +68,6 @@ Tried in the Hold (2026-12-10, the user: "the walls being stars, or space-like i
 walls and make the eyes more cosmic"): its walls are windows onto a starry sky below (Toon's _Space: the sky seen along
 each ray, far off, so it holds still as you move), the floor an island over it; the eyes violet with a cold teal iris
 and a void for a pupil; the masks off the walls (MainSceneBuilder.HoldLayout's HoldMasks, HoldSpace), kept for elsewhere.
+Then (the user: "Instead of walls, perhaps make it a stony fence, which works with the signpost-design in coloring"):
+no crest on the walls, a low fence of pale stone along every floor's edge (hold_drawn.py's fence, hold_gen.py's fence),
+the shortcut gate and its jambs pale stone, the Mooring post the Hub's three lashed piles in pale stone (white flame).

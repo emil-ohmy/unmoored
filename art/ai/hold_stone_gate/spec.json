@@ -1,0 +1,17 @@
+{
+ "title": "a gate of pale stone bars",
+ "kind": "prop",
+ "description": "A single tall gate leaf made of pale chalky ore stone: thick rough upright stone bars held by two heavy stone cross-bars, a squared stone frame round it, a heavy stone ring for a handle, chipped edges.",
+ "pose": "standing upright, seen straight from the front, the whole of it in view",
+ "keeps_code_built": "",
+ "context": "The Hold: a cave under the Ferryman's island whose walls open onto a starry void; the floor an island of grey slate over it. Its built things are of a pale chalky ore stone (its signs are pale stone tablets).",
+ "next": "mesh; the Hold's shortcut gate (ShortcutGate swings it)",
+ "history": [
+  "2026-12-10 the user: 'the gate which we open should be stone as well'",
+  "2026-12-10 18:54 4 concepts (FLUX.2-dev, 0 references): 20261210-185248-1..4",
+  "2026-12-10 18:54 picked 20261210-185248-2-picked.png",
+  "2026-12-10 18:56 mesh: TRELLIS.2 at 1024, seed 555226333, from concept.png"
+ ],
+ "style_refs": [],
+ "last_prompt": "A concept of a gate of pale stone bars: one single object alone on a plain light grey background, the whole of it in view, front three-quarter view from a little above, standing upright, seen straight from the front, the whole of it in view. A single tall gate leaf made of pale chalky ore stone: thick rough upright stone bars held by two heavy stone cross-bars, a squared stone frame round it, a heavy stone ring for a handle, chipped edges. Style: a stylised 3D game prop, hand-painted, made of a few big, simple, chunky shapes with a clean, bold silhouette and deep grooves between its parts, so each part reads on its own; clear blocks of warm, earthy, slightly muted colour; a little painted wear, no fine detail, no small trinkets, no noisy texture. Soft even lighting, no cast shadows, no drawn outlines, no scenery, no text, nothing else in the image."
+}

@@ -33,6 +33,7 @@ public static partial class MainSceneBuilder
     // Where hold_drawn.py put the set pieces in its cave (its metres: the scene's; e, n, u).
     [System.Serializable] sealed class LevelSpot { public string what; public float[] at, normal; }
     [System.Serializable] sealed class LevelRelief { public float[] at, normal; public float size; }
+    [System.Serializable] sealed class LevelFenceSpot { public float[] at; public float yaw; }
     [System.Serializable] sealed class LevelKept { public float[] spot, foot, @out; }
     [System.Serializable] sealed class LevelDoor { public float[] foot, @out; }
     [System.Serializable] sealed class LevelGate { public string code; public float[] spot, a, b; }
@@ -42,7 +43,7 @@ public static partial class MainSceneBuilder
     [System.Serializable] sealed class LevelSpots
     {
         public LevelSpot[] eyes, presences; public LevelKept[] kept; public LevelDoor[] doors; public LevelGate[] gates;
-        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details; public LevelRelief[] reliefs, tar;
+        public LevelBoss boss; public float[] gleams, extent; public LevelDetail[] details; public LevelRelief[] reliefs, tar; public LevelFenceSpot[] fence;
     }
 
     // The door of eyes: its eyes' places on its leaves (x across from the middle, u up) and their scale over the Hold's
@@ -122,6 +123,14 @@ public static partial class MainSceneBuilder
         int kind = 0;
         foreach (var p in spots.presences.Where(p => HoldMasks || p.what != "face"))
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
+        // A low fence of pale stone along the floors' edges (hold_drawn.py's fence): the island's rail over the stars.
+        if (spots.fence != null && HoldPieceMade("hold_gen_fence"))
+        {
+            var rail = new GameObject("The Fence (pale stone)").transform;
+            rail.SetParent(root, true);
+            foreach (var f in spots.fence)
+                FenceAt(rail, new Vector3(f.at[0], f.at[2], f.at[1]), f.yaw);
+        }
         // Tar running down the walls, where the cave says (hold_drawn.py's TAR_APART: spots' "tar").
         if (HoldTar && spots.tar != null && HoldPieceMade("hold_gen_tar"))
         {
@@ -177,7 +186,8 @@ public static partial class MainSceneBuilder
 
         // Mooring posts (Rest, and its lantern is lit); the finds.
         foreach (var m in Markers("MP"))
-            (HoldPieceMade("hold_gen_torch") ? HoldTorchPostAt(At(m), Yaw(m, 180f)) : MooringPostAt(At(m), Yaw(m, 180f)))
+            (HoldPieceMade("hold_gen_piles") ? HoldTorchPostAt(At(m), Yaw(m, 180f), "hold_gen_piles")
+             : HoldPieceMade("hold_gen_torch") ? HoldTorchPostAt(At(m), Yaw(m, 180f)) : MooringPostAt(At(m), Yaw(m, 180f)))
                 .transform.SetParent(Entry(m, Yaw(m, 180f)), true);
         foreach (var m in Markers("WS"))
             UpgradePieceAt(UpgradePiece.Kind.WarmStone, At(m), Yaw(m, 0f)).transform.SetParent(Entry(m, Yaw(m, 0f)), true);
@@ -352,7 +362,8 @@ public static partial class MainSceneBuilder
         var entrance = new GameObject("Area Entrance").AddComponent<AreaEntrance>();
         entrance.transform.position = start.position + Vector3.up;
         entrance.areaName = "The Hold";
-        var tester = HoldPieceMade("hold_gen_torch") ? HoldTesterTorchAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f)
+        var tester = HoldPieceMade("hold_gen_piles") ? HoldTesterTorchAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f, "hold_gen_piles")
+            : HoldPieceMade("hold_gen_torch") ? HoldTesterTorchAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f)
             : TesterPostAt(start.position + new Vector3(1.8f, 0f, 0.8f), 200f);
         tester.spawner = LabTemplates();
         var apprentice = Apprentice(start.position);
@@ -556,6 +567,8 @@ public static partial class MainSceneBuilder
     {
         float yaw = Mathf.Atan2(across.x, across.z) * Mathf.Rad2Deg - 90f;
         var go = Place("Environment/shortcut_gate", mid, yaw);
+        if (HoldPieceMade("hold_gen_gate"))
+            StoneGate(go);
         go.name = "Shortcut Gate";
         go.transform.SetParent(parent, true);
         go.AddComponent<ShortcutGate>().openFrom = through;
@@ -773,7 +786,7 @@ public static partial class MainSceneBuilder
             m.SetFloat("_Mottle", 0.001f); // (no patches: only the wet foot)
             m.SetFloat("_MottleFoot", 1f);
             m.SetFloat("_MottleFootY", 0.5f);
-            m.SetFloat("_Crest", 1f);
+            m.SetFloat("_Crest", HoldSpace && HoldPieceMade("hold_gen_fence") ? 0f : 1f); // (the fence marks the edge now)
             m.SetColor("_CrestColor", crest);
             m.SetFloat("_CrestFrom", 0.3f);
             m.SetFloat("_CrestWidth", 0.14f);
@@ -793,6 +806,15 @@ public static partial class MainSceneBuilder
         {
             var mats = renderer.sharedMaterials;
             bool changed = false;
+            if (HoldSpace && renderer.name.StartsWith("GateWall") && HoldPieceMade("hold_gen_gate"))
+            {
+                // (the shortcut gate's jambs: its stone, not the void)
+                var jamb = GeneratedMaterial("HoldGate_Stone", "MyGame/Toon");
+                jamb.SetColor("_BaseColor", new Color(0.3f, 0.295f, 0.32f));
+                EditorUtility.SetDirty(jamb);
+                renderer.sharedMaterials = Enumerable.Repeat(jamb, mats.Length).ToArray();
+                continue;
+            }
             for (int i = 0; i < mats.Length; i++)
             {
                 var m = mats[i];
@@ -944,11 +966,14 @@ public static partial class MainSceneBuilder
     // The Hold's Mooring post (2026-12-04, the user: the lamppost where you wake "should have some other design,
     // pale-like, like the signpost. Perhaps its not a lamppost but a pale torch instead, and the flame is white/pale"):
     // a torch of pale ore (hold_gen.py's torch), its flames white (fire_basket's, recoloured), dark until you Rest.
-    static MooringPost HoldTorchPostAt(Vector3 position, float yaw)
+    // (2026-12-10, the user: "can we create a version of the one we use above, but a stone version?": `model`
+    // hold_gen_piles, the Hub's three lashed piles in pale stone, its flame on the tallest)
+    static MooringPost HoldTorchPostAt(Vector3 position, float yaw, string model = "hold_gen_torch")
     {
-        var go = Place("Environment/hold_gen_torch", position, yaw);
-        PaintGenerated(go, "hold_gen_torch");
-        go.name = "Mooring Post (a pale torch)";
+        var go = Place("Environment/" + model, position, yaw);
+        PaintGenerated(go, model);
+        TintPale(go, model);
+        go.name = model == "hold_gen_piles" ? "Mooring Post (pale stone)" : "Mooring Post (a pale torch)";
         var post = go.AddComponent<MooringPost>();
         var respawn = new GameObject("Respawn Point").transform;
         respawn.SetParent(go.transform, false);
@@ -957,9 +982,10 @@ public static partial class MainSceneBuilder
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
         var core = go.AddComponent<CapsuleCollider>();
-        core.center = new Vector3(0f, 0.6f, 0f);
-        core.height = 1.2f;
-        core.radius = 0.25f;
+        bool piles = model == "hold_gen_piles";
+        core.center = new Vector3(0f, piles ? 1f : 0.6f, 0f);
+        core.height = piles ? 2f : 1.2f;
+        core.radius = piles ? 0.45f : 0.25f;
         var fire = PaleFlame(go, yaw);
         fire.name = "Pale Flame";
         post.flames = fire;
@@ -971,17 +997,19 @@ public static partial class MainSceneBuilder
 
     // The lab's Tester's Post in the Hold (the user, 2026-12-04: the lamppost where you wake "should have some other
     // design, pale-like... a pale torch instead, and the flame is white/pale"): the pale torch, always alight.
-    static TesterPost HoldTesterTorchAt(Vector3 at, float yaw)
+    static TesterPost HoldTesterTorchAt(Vector3 at, float yaw, string model = "hold_gen_torch")
     {
-        var go = Place("Environment/hold_gen_torch", at, yaw);
-        PaintGenerated(go, "hold_gen_torch");
-        go.name = "Tester's Post (a pale torch)";
+        var go = Place("Environment/" + model, at, yaw);
+        PaintGenerated(go, model);
+        TintPale(go, model);
+        go.name = "Tester's Post (pale stone)";
         foreach (var mesh in go.GetComponentsInChildren<MeshCollider>())
             Object.DestroyImmediate(mesh);
         var core = go.AddComponent<CapsuleCollider>();
-        core.center = new Vector3(0f, 0.6f, 0f);
-        core.height = 1.2f;
-        core.radius = 0.25f;
+        bool piles = model == "hold_gen_piles";
+        core.center = new Vector3(0f, piles ? 1f : 0.6f, 0f);
+        core.height = piles ? 2f : 1.2f;
+        core.radius = piles ? 0.45f : 0.25f;
         PaleFlame(go, yaw).name = "Pale Flame";
         return go.AddComponent<TesterPost>();
     }
@@ -989,9 +1017,8 @@ public static partial class MainSceneBuilder
     // White flames in a pale torch's bowl (fire_basket's, recoloured), their light cold.
     static GameObject PaleFlame(GameObject go, float yaw)
     {
-        // (the bowl: the top of it, its middle)
-        var b = go.GetComponentInChildren<Renderer>().bounds;
-        Vector3 bowl = new Vector3(b.center.x, b.max.y - 0.06f, b.center.z);
+        // (the bowl: the top of its highest part, its middle: of the piles, the tallest's)
+        Vector3 bowl = TopCentre(go) + Vector3.down * 0.06f;
         var fire = FireAt("fire_basket", bowl, yaw, 0f, 0.35f, 6f, 2.8f, PaleFlameLight, 0.2f, 0.35f, true, go.transform);
         foreach (var collider in fire.GetComponentsInChildren<Collider>())
             Object.DestroyImmediate(collider);
@@ -1015,6 +1042,83 @@ public static partial class MainSceneBuilder
         return fire;
     }
     static readonly Color PaleFlameLight = Hex("#dfe9ff");
+
+    // The middle of a model's highest 12 cm (its vertices, in the world).
+    static Vector3 TopCentre(GameObject go)
+    {
+        var points = new List<Vector3>();
+        foreach (var f in go.GetComponentsInChildren<MeshFilter>())
+            foreach (var v in f.sharedMesh.vertices)
+                points.Add(f.transform.TransformPoint(v));
+        float top = points.Max(p => p.y);
+        var near = points.Where(p => p.y > top - 0.12f).ToList();
+        return new Vector3(near.Average(p => p.x), top, near.Average(p => p.z));
+    }
+
+    // The Hold's pale stone pieces, tinted back from the near white they're painted (lit up close, it glared).
+    static void TintPale(GameObject go, string model)
+    {
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.name.Contains(model))
+                {
+                    m.SetColor("_BaseColor", new Color(0.66f, 0.64f, 0.7f));
+                    EditorUtility.SetDirty(m);
+                }
+    }
+
+    // A section of the pale stone fence (hold_gen.py's fence), along the floor's edge: `yaw` the edge's way (degrees from
+    // east towards north, as the cave measures it).
+    static void FenceAt(Transform parent, Vector3 at, float yaw)
+    {
+        var along = new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad), 0f, Mathf.Sin(yaw * Mathf.Deg2Rad));
+        var go = Place("Environment/hold_gen_fence", at, 0f);
+        PaintGenerated(go, "hold_gen_fence");
+        TintPale(go, "hold_gen_fence");
+        go.name = "Fence";
+        go.transform.rotation = Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up) * go.transform.rotation;
+        go.transform.SetParent(parent, true);
+        foreach (var c in go.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c); // (the walls behind it hold the way)
+        go.AddComponent<NavMeshIgnore>();
+        Static(go);
+    }
+
+    // The shortcut gate in pale stone (2026-12-10, the user: "the gate which we open should be stone as well"): its leaf
+    // the generated stone gate (hold_gen.py's gate), swinging as the wooden one did (in its place under GateDoor); its
+    // frame pale stone.
+    static void StoneGate(GameObject gate)
+    {
+        var door = gate.transform.Find("GateDoor");
+        var stone = GeneratedMaterial("HoldGate_Stone", "MyGame/Toon");
+        stone.SetColor("_BaseColor", new Color(0.3f, 0.295f, 0.32f));
+        EditorUtility.SetDirty(stone);
+        var nothing = GeneratedMaterial("M_Nothing", "MyGame/Nothing");
+        foreach (var r in gate.GetComponentsInChildren<Renderer>())
+        {
+            bool leaf = door != null && r.transform.IsChildOf(door);
+            r.sharedMaterials = Enumerable.Repeat(leaf ? nothing : stone, r.sharedMaterials.Length).ToArray();
+        }
+        if (door == null)
+            return;
+        var b = door.GetComponentInChildren<Renderer>().bounds;
+        var model = Place("Environment/hold_gen_gate", new Vector3(b.center.x, b.min.y, b.center.z), 0f);
+        PaintGenerated(model, "hold_gen_gate");
+        TintPale(model, "hold_gen_gate");
+        // (turned to lie across the way as the leaf does: its width along the leaf's wider side)
+        Vector3 across = b.size.x >= b.size.z ? Vector3.right : Vector3.forward;
+        model.transform.rotation = Quaternion.LookRotation(Vector3.Cross(across, Vector3.up), Vector3.up) * model.transform.rotation;
+        // (stretched to the wooden leaf's width and height: the stone gate was drawn narrower than the way)
+        var mb = model.GetComponentInChildren<Renderer>().bounds;
+        float w = across == Vector3.right ? b.size.x / Mathf.Max(0.01f, mb.size.x) : b.size.z / Mathf.Max(0.01f, mb.size.z);
+        float h = b.size.y / Mathf.Max(0.01f, mb.size.y);
+        model.transform.localScale = Vector3.Scale(model.transform.localScale, new Vector3(w, h, Mathf.Min(w, h)));
+        mb = model.GetComponentInChildren<Renderer>().bounds;
+        model.transform.position += new Vector3(b.center.x - mb.center.x, b.min.y - mb.min.y, b.center.z - mb.center.z);
+        foreach (var c in model.GetComponentsInChildren<Collider>())
+            Object.DestroyImmediate(c); // (the wooden leaf's collider, under it, is the one that holds the way)
+        model.transform.SetParent(door, true);
+    }
 
     // A message on the floor: a faint warm scrawl you stand on and read (FloorMessage).
     static void FloorMessageAt(Transform parent, Vector3 at, string message, string line)
