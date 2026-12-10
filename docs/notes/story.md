@@ -58,9 +58,13 @@ only about 18 by 15 m of water; test what's on screen while rowing, in the real 
 apprentice"; shut, it read as "more like a circle": it must open; 3 + 9 + 6 s "lingered for too long".
 
 **Falling: the death screen hints at the Witness** (2026-12-04, the user: "relate to the lore-talk we had earlier... hint to
-something here, using the death"): "No One Saw You Fall"; now and then "Unwitnessed", and (2026-12-10, the user: "more related to cosmic things") "The Stars
-Looked Away", "Not Written in the Stars", "The Sky Kept Its Eyes Shut", "As Below, Unseen" (Hud.DeathPhrase, DeathVariants). An ending is only real once it's seen, and no one has ever seen the Apprentice:
+something here, using the death"): "No One Saw You Fall"; now and then "Unwitnessed" or "As Below, Unseen" (2026-12-10, the user's pick of
+the cosmic ones: "As above, so below") (Hud.DeathPhrase, DeathVariants). An ending is only real once it's seen, and no one has ever seen the Apprentice:
 so it wakes again. Never explained.
 
 **The strange place** (the user, 2026-12-04, to be worked on): **the Hold is the strange place that connects all the
 Areas**, and perhaps **a sky that connects them too, where the gods dwell. "As above, so below."**
+Tried in the Hold (2026-12-10, the user: "the walls being stars, or space-like in nature... remove the masks from the
+walls and make the eyes more cosmic"): its walls are windows onto a starry sky below (Toon's _Space: the sky seen along
+each ray, far off, so it holds still as you move), the floor an island over it; the eyes violet with a cold teal iris
+and a void for a pupil; the masks off the walls (MainSceneBuilder.HoldLayout's HoldMasks, HoldSpace), kept for elsewhere.

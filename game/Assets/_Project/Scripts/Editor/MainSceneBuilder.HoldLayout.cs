@@ -54,6 +54,13 @@ public static partial class MainSceneBuilder
     // 2026-12-04: "The signs should be made using trellis, also the faces in the walls. The giant door can be made using
     // trellis as well"). False: the code-built ones back (signpost.py, hold.py's faces, hold_pieces' eye_door).
     const bool HoldGenerated = true;
+    // The masks in the walls (the generated faces: the FACE markers' and the cave's reliefs): off since 2026-12-10 (the
+    // user: "We should probably remove the masks from the walls and make the eyes more cosmic instead. The masks can be
+    // used elsewhere"). The hands stay.
+    const bool HoldMasks = false;
+    // The walls a window onto the sky below, the eyes cosmic (2026-12-10, the user: "the walls being stars, or
+    // space-like in nature"; "As above, so below"). False: the walls as round four left them (ShadeHoldWalls).
+    const bool HoldSpace = true;
     // The tar runs hung on the walls (hold_gen.py's tar): off with the painted walls (2026-12-04).
     const bool HoldTar = false;
 
@@ -113,7 +120,7 @@ public static partial class MainSceneBuilder
         foreach (var eye in spots.eyes)
             WallEyeAt(root, V(eye.at), V(eye.normal));
         int kind = 0;
-        foreach (var p in spots.presences)
+        foreach (var p in spots.presences.Where(p => HoldMasks || p.what != "face"))
             PresenceAt(root, V(p.at), V(p.normal), p.what == "face" ? (HoldGenerated ? "gen_" : "") + new[] { "face_1", "face_2", "face_3" }[kind++ % 3] : new[] { "hand_1", "hand_2" }[kind++ % 2]);
         // Tar running down the walls, where the cave says (hold_drawn.py's TAR_APART: spots' "tar").
         if (HoldTar && spots.tar != null && HoldPieceMade("hold_gen_tar"))
@@ -126,7 +133,7 @@ public static partial class MainSceneBuilder
         // The kept's faces all along the walls, where the cave once carved them (hold_drawn.py's GEN_FACES: their places
         // in spots' "reliefs"): the generated faces, still, sunk in the stone. (the user, 2026-12-04: "all the faces doesnt
         // seem replaced?")
-        if (spots.reliefs != null)
+        if (HoldMasks && spots.reliefs != null)
         {
             var faces = new GameObject("The Kept's Faces (in the walls)").transform;
             faces.SetParent(root, true);
@@ -360,6 +367,8 @@ public static partial class MainSceneBuilder
         Debug.Log($"[MainSceneBuilder] The Hold, the level ({data.name}): {data.markers.Length} markers, {spots.kept.Length} Kept in {groups} groups, " +
                   $"{spots.eyes.Length} eyes, {spots.presences.Length} presences, {spots.gates.Length} gates, {spots.doors.Length} doors");
 
+        if (HoldSpace)
+            CosmicEyes(root);
         FinishScene(scene, HoldLayoutLabPath, start, apprentice, "music_hold");
     }
 
@@ -768,6 +777,7 @@ public static partial class MainSceneBuilder
             m.SetColor("_CrestColor", crest);
             m.SetFloat("_CrestFrom", 0.3f);
             m.SetFloat("_CrestWidth", 0.14f);
+            m.SetFloat("_CrestAbove", 1.2f); // (only along its top: the sloped faces at its foot lit up in patches)
             m.SetFloat("_TopDark", 0.35f);
             m.SetFloat("_FootGloss", vein ? 0f : 0.9f);
             m.SetFloat("_SpecularSize", 0.05f);
@@ -786,7 +796,8 @@ public static partial class MainSceneBuilder
             for (int i = 0; i < mats.Length; i++)
             {
                 var m = mats[i];
-                if (m == null || !(m.name == "HoldWall_Breathe" || m.name == "HoldWallVein_Breathe" || m.name == "HoldRock" || m.name == "HoldRockWet" || m.name == "HoldRockDark"))
+                if (m == null || !(m.name == "HoldWall_Breathe" || m.name == "HoldWallVein_Breathe" || m.name == "HoldRock" || m.name == "HoldRockWet" || m.name == "HoldRockDark"
+                                   || (HoldSpace && m.name == "HoldKept_Breathe")))
                     continue;
                 if (!made.TryGetValue(m, out var shaded))
                 {
@@ -798,8 +809,12 @@ public static partial class MainSceneBuilder
                         shaded.SetColor("_BaseColor", new Color(0.1f, 0.102f, 0.11f)); // (a little lighter: the stage)
                     else if (m.name == "HoldRockWet")
                         shaded.SetColor("_BaseColor", new Color(0.04f, 0.042f, 0.047f));
+                    else if (m.name == "HoldKept_Breathe")
+                        Shadowed(shaded); // (the hands carved in the walls: shadows reaching out of the dark)
                     else
                         shaded.SetFloat("_Mottle", 0f); // (the dark mass behind: plain, so the walls' crest reads)
+                    if (HoldSpace && (m.name.StartsWith("HoldWall") || m.name == "HoldRockDark"))
+                        Spaced(shaded);
                     EditorUtility.SetDirty(shaded);
                     made[m] = shaded;
                 }
@@ -809,6 +824,82 @@ public static partial class MainSceneBuilder
             if (changed)
                 renderer.sharedMaterials = mats;
         }
+    }
+
+    // Space (Toon's _Space): the wall a window onto the sky below, far off, holding still as the wall moves past it: a
+    // deep, a violet nebula and a cold one, stars twinkling. (2026-12-10, tuned live from the game camera)
+    static void Spaced(Material m)
+    {
+        m.SetFloat("_Space", 1f);
+        m.SetColor("_SpaceDeep", new Color(0.012f, 0.008f, 0.03f));
+        m.SetColor("_SpaceNebulaA", new Color(0.22f, 0.06f, 0.36f));
+        m.SetColor("_SpaceNebulaB", new Color(0.04f, 0.2f, 0.3f));
+        m.SetFloat("_SpaceStars", 3f);
+        m.SetFloat("_SpaceStarScale", 42f);
+        m.SetColor("_EmissionColor", Color.black); // (the veins gone into it)
+    }
+
+    // The kept's stone against the void (the hands in the walls, the eyes' lids): near black, a faint violet glow and rim.
+    static void Shadowed(Material m)
+    {
+        m.SetColor("_BaseColor", new Color(0.03f, 0.02f, 0.05f));
+        m.SetColor("_EmissionColor", new Color(0.05f, 0.025f, 0.1f));
+        m.SetFloat("_RimStrength", 0.5f);
+        m.SetColor("_RimColor", new Color(0.6f, 0.45f, 1f));
+        m.SetFloat("_Mottle", 0f);
+    }
+
+    // The eyes made cosmic (the user, 2026-12-10: "make the eyes more cosmic"): every WallEye under `root` (the walls',
+    // the door's): its socket the walls' own space, its lids shadowed, its eyeball a violet glow, its iris a cold bright
+    // teal, its pupil a void.
+    static void CosmicEyes(Transform root)
+    {
+        var made = new Dictionary<Material, Material>();
+        Material For(Material m)
+        {
+            if (made.TryGetValue(m, out var c))
+                return c;
+            string name = m.name;
+            if (name.StartsWith("HoldWall"))
+                c = GeneratedMaterial("HoldWall_Breathe_Shaded", "MyGame/Toon"); // (the walls' own: ShadeHoldWalls made it)
+            else
+            {
+                c = GeneratedMaterial(name + "_Cosmic", "MyGame/Toon");
+                c.CopyPropertiesFromMaterial(m);
+                if (name.StartsWith("HoldKept"))
+                    Shadowed(c);
+                else if (name.StartsWith("HoldEyeWhite"))
+                {
+                    c.SetColor("_BaseColor", new Color(0.02f, 0.015f, 0.04f));
+                    c.SetColor("_EmissionColor", new Color(0.2f, 0.1f, 0.42f));
+                }
+                else if (name.StartsWith("HoldEyeIris"))
+                {
+                    c.SetColor("_BaseColor", new Color(0.05f, 0.1f, 0.12f));
+                    c.SetColor("_EmissionColor", new Color(0.35f, 1.1f, 1.4f));
+                }
+                else if (name.StartsWith("HoldEyePupil"))
+                {
+                    c.SetColor("_BaseColor", Color.black);
+                    c.SetColor("_EmissionColor", Color.black);
+                }
+                else
+                    c = m;
+                if (c != m)
+                    EditorUtility.SetDirty(c);
+            }
+            made[m] = c;
+            return c;
+        }
+        foreach (var eye in root.GetComponentsInChildren<WallEye>(true))
+            foreach (var r in eye.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                    if (mats[i] != null)
+                        mats[i] = For(mats[i]);
+                r.sharedMaterials = mats;
+            }
     }
 
     // Tar running down a wall (hold_gen.py's tar run): its top at `top` on the wall, hanging down it, its back to the

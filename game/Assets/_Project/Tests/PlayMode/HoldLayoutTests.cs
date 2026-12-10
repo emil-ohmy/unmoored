@@ -24,7 +24,7 @@ namespace MyGame.Tests
 
         [Serializable] sealed class Marker { public string code, label; public float e, n; }
         [Serializable] sealed class Level { public float scale = 1f; public Marker[] markers; }
-        [Serializable] sealed class Spot { public float[] at; }
+        [Serializable] sealed class Spot { public float[] at; public string what; }
         [Serializable] sealed class Spots { public Spot[] eyes, presences; }
 
         static string LevelFile => Path.Combine(Application.dataPath, "_Project/Levels/the_hold_spiral.json");
@@ -207,7 +207,8 @@ namespace MyGame.Tests
             Assert.GreaterOrEqual(doorEyes, 5 * doors, "the door's eyes (five on the code-built one, six on the generated)");
             Assert.AreEqual(TheSpots.eyes.Length + doorEyes, Count<WallEye>(), "the eyes in the walls, and the door's");
             Assert.GreaterOrEqual(TheSpots.eyes.Length, Markers("EYE").Length - 1, "every eye drawn found its wall (or all but one)");
-            Assert.AreEqual(TheSpots.presences.Length, Count<WallPresence>(), "the faces and hands");
+            // (the faces' masks off since 2026-12-10: the hands)
+            Assert.AreEqual(TheSpots.presences.Count(p => p.what != "face"), Count<WallPresence>(), "the hands (the faces' masks are off)");
             Assert.IsNotNull(UnityEngine.Object.FindAnyObjectByType<Drips>(), "drips all through it");
             yield return null;
         }

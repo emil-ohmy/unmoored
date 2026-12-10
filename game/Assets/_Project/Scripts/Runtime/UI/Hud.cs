@@ -359,7 +359,7 @@ namespace MyGame
         }
 
         // Now and then another hint of the same, never the first time.
-        static readonly string[] DeathVariants = { "Unwitnessed", "The Stars Looked Away", "Not Written in the Stars", "The Sky Kept Its Eyes Shut", "As Below, Unseen" };
+        static readonly string[] DeathVariants = { "Unwitnessed", "As Below, Unseen" };
         const float VariantChance = 0.3f;
         int deaths, lanternsLit;
 

@@ -60,8 +60,16 @@ Shader "MyGame/Toon"
         _CrestFrom("Crest: from this much facing up (0..1)", Range(0, 1)) = 0.45
         _CrestWidth("Crest: how far on (in facing up)", Range(0, 1)) = 0.15
         _TopDark("Its top, beyond the crest (times the colour)", Range(0, 1)) = 1
+        _CrestAbove("Crest: only this high over the floor (m)", Float) = 0
         _FootGloss("Wet foot: its glints (0 none)", Range(0, 2)) = 0
         _BreathPulse("Its glow with the breath (0 steady .. 1 out between breaths)", Range(0, 1)) = 0.9
+        [Header(Space (the Hold walls, a window onto the sky below, as above so below))]
+        _Space("Space (0 none .. 1)", Range(0, 1)) = 0
+        _SpaceDeep("Space: its deep", Color) = (0.008, 0.006, 0.02, 1)
+        _SpaceNebulaA("Space: a nebula", Color) = (0.09, 0.03, 0.16, 1)
+        _SpaceNebulaB("Space: another", Color) = (0.02, 0.09, 0.13, 1)
+        _SpaceStars("Space: its stars' brightness", Float) = 1.6
+        _SpaceStarScale("Space: how many stars (per radian)", Float) = 55
     }
 
     SubShader
@@ -114,8 +122,15 @@ Shader "MyGame/Toon"
             half _CrestFrom;
             half _CrestWidth;
             half _TopDark;
+            float _CrestAbove;
             half _FootGloss;
             half _BreathPulse;
+            half _Space;
+            half4 _SpaceDeep;
+            half4 _SpaceNebulaA;
+            half4 _SpaceNebulaB;
+            half _SpaceStars;
+            float _SpaceStarScale;
             float4 _BaseMap_ST;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -332,6 +347,39 @@ Shader "MyGame/Toon"
             return normalize(normalWS + float3(0.0, 1.0, 0.0) * bulge * 0.45 * thick);
         }
 
+        // Space (_Space: the Hold's walls; the user, 2026-12-10: "the walls being stars, or space-like in nature", "As
+        // above, so below"): not a picture on the wall but a window through it: what's drawn is the sky the camera would
+        // see along that ray, far off, so it holds still while the wall moves past it. A deep, two faint nebulae, two
+        // layers of stars twinkling slowly.
+        half3 SpaceAt(float3 dir)
+        {
+            half3 c = _SpaceDeep.rgb;
+            float n1 = DissolveNoise(dir * 2.6 + 7.1) * 0.7 + DissolveNoise(dir * 6.0 + 3.3) * 0.3;
+            float n2 = DissolveNoise(dir * 3.4 + 19.0) * 0.7 + DissolveNoise(dir * 8.0 + 11.0) * 0.3;
+            c += _SpaceNebulaA.rgb * smoothstep(0.48, 0.82, n1);
+            c += _SpaceNebulaB.rgb * smoothstep(0.55, 0.88, n2);
+            [unroll]
+            for (int layer = 0; layer < 2; layer++)
+            {
+                float scale = _SpaceStarScale * (layer == 0 ? 1.0 : 2.3);
+                float3 q = dir * scale;
+                float3 cell = floor(q);
+                float3 f = frac(q) - 0.5;
+                float h = DissolveHash(cell + layer * 31.0);
+                if (h > (layer == 0 ? 0.88 : 0.82))
+                {
+                    float3 off = (float3(DissolveHash(cell + 1.7), DissolveHash(cell + 5.3), DissolveHash(cell + 9.1)) - 0.5) * 0.5;
+                    float d = length(f - off);
+                    float size = (layer == 0 ? 0.13 : 0.08) * (0.6 + 0.8 * frac(h * 17.0));
+                    float star = smoothstep(size, size * 0.25, d);
+                    float twinkle = 0.65 + 0.35 * sin(_Time.y * (0.7 + 2.0 * frac(h * 7.0)) + h * 50.0);
+                    half3 tint = lerp(half3(0.75, 0.82, 1.0), half3(1.0, 0.88, 0.95), frac(h * 23.0));
+                    c += tint * star * twinkle * _SpaceStars * (layer == 0 ? 1.0 : 0.55);
+                }
+            }
+            return c;
+        }
+
         // Discards this fragment if it's architecture standing between the camera and the Apprentice. `grow` widens the
         // hole (the outline pass: its hull stands proud of the surface, so it's cut a little wider, leaving no scraps).
         void CutawayClip(float3 positionWS, float grow = 0.0)
@@ -434,13 +482,17 @@ Shader "MyGame/Toon"
                 // foot, and a pale crest where they turn over into the dark above, crisp-edged, as a drawn contour.
                 if (_WallShade > 0.0)
                     albedo *= lerp(1.0 - _WallShade, 1.0, saturate((input.positionWS.y - _MottleFootY) / _WallShadeHeight));
+                half crestBand = 0.0;
                 if (_Crest > 0.0)
                 {
                     // (a thin band where it turns over; beyond it, its top, dark: the mass it belongs to)
                     float up = normalize(input.normalWS).y;
                     half top = PatchEdge(up, _CrestFrom + _CrestWidth);
                     half band = PatchEdge(up, _CrestFrom) * (1.0 - top);
+                    // (never down where it meets the floor: its foot's sloped faces aren't its top)
+                    band *= PatchEdge(input.positionWS.y, _MottleFootY + _CrestAbove);
                     albedo = lerp(albedo, _CrestColor.rgb, band * _Crest);
+                    crestBand = band * _Crest;
                     albedo *= lerp(1.0, _TopDark, top * _Crest);
                 }
                 albedo = lerp(albedo, _SludgeColor.rgb, sludgeCover * _Sludge);
@@ -485,6 +537,9 @@ Shader "MyGame/Toon"
                 // Its glow (and a dissolve's edge) kept apart: time stopped drains the rest, fog and all, to grey.
                 // (a living wall's glow swells as it draws breath and fades as it lets it go)
                 half3 emission = _EmissionColor.rgb * (_Breathe > 0.0 ? 1.0 - _BreathPulse * 0.5 * (1.0 - _WallBreath) : 1.0);
+                // (the wall a window onto the sky below: all of it but its crest)
+                if (_Space > 0.0)
+                    color = lerp(color, SpaceAt(-GetWorldSpaceNormalizeViewDir(input.positionWS)), _Space * (1.0 - crestBand));
                 half3 glow = lerp(emission, _DissolveEdgeColor.rgb, edge);
                 color *= 1.0 - edge;
                 half3 bare = MixFog(color, input.fogFactor);
