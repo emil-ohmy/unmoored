@@ -1175,11 +1175,13 @@ public static partial class MainSceneBuilder
         solid.height = 2f;
         pole.AddComponent<NavMeshIgnore>();
         Vector3 top = pole.transform.position + pole.transform.up * tall / 2f;
-        // (its face looks straight at the camera, which looks down at 50 degrees from the south: turned up only 20, as
-        // the faces in the walls were, they read as faces lying back, looking up: "they just look strange", the user)
-        Vector3 look = new Vector3(inward.x * 0.15f, Mathf.Sin(50f * Mathf.Deg2Rad), -Mathf.Cos(50f * Mathf.Deg2Rad)).normalized;
+        // (at the angle the faces had in the walls, which "looked fine" (the user, 2026-12-10): out to the south, to the
+        // camera, turned up 20 degrees; aimed at the camera itself (50 degrees), or in over the floor, they looked up at
+        // the sky)
+        Vector3 look = new Vector3(0f, Mathf.Sin(20f * Mathf.Deg2Rad), -Mathf.Cos(20f * Mathf.Deg2Rad));
         string variant = "hold_gen_face_" + (1 + k % 3);
-        var face = Place("Environment/" + variant, top + look * 0.02f, 0f);
+        // (on a stake: the pole meets the middle of its back, as the wall held it, not its chin)
+        var face = Place("Environment/" + variant, top + Vector3.up * 0.32f + look * 0.04f, 0f);
         PaintGenerated(face, variant);
         foreach (var r in face.GetComponentsInChildren<Renderer>())
             foreach (var m in r.sharedMaterials)
